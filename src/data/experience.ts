@@ -32,6 +32,7 @@ export const experienceData: ExperienceItem[] = [
     location: "Surakarta, Indonesia",
     type: "Robotics & Competition",
     achievements: [
+      "Bagian dari tim Bengawan UV Team UNS (prestasi tim: Juara 1 Divisi Racing Plane Kontes Robot Terbang Indonesia / KRTI Nasional).",
       "Mengembangkan antarmuka Ground Control Station (GCS) berbasis web untuk visualisasi data telemetri wahana Narash BUV.",
       "Mengimplementasikan integrasi protokol MAVLink untuk membaca parameter attitude, altitude, koordinat GPS, dan status daya.",
       "Bekerja sama secara lintas disiplin dengan anggota tim mekanik dan avionik dalam pengujian komunikasi radio telemetri darat."

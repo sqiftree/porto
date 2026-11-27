@@ -1,0 +1,510 @@
+"use client";
+
+import * as THREE from "three";
+
+export interface PBRTextureSet {
+  map: THREE.CanvasTexture;
+  bumpMap: THREE.CanvasTexture;
+}
+
+const cache = new Map<string, unknown>();
+
+function createCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] | null {
+  if (typeof document === "undefined") return null;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  return [canvas, ctx];
+}
+
+function finalizeTexture(
+  canvas: HTMLCanvasElement,
+  repeatX = 1,
+  repeatY = 1,
+  isColor = true
+): THREE.CanvasTexture {
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(repeatX, repeatY);
+  tex.anisotropy = 4;
+  if (isColor) {
+    tex.colorSpace = THREE.SRGBColorSpace;
+  }
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Weathered Carpathian ashlar limestone blocks with dark mortar & chisel grain.
+ */
+export function getStoneWallTextures(repeatX = 3, repeatY = 2): PBRTextureSet | null {
+  const key = `stone-${repeatX}-${repeatY}`;
+  if (cache.has(key)) return cache.get(key) as PBRTextureSet;
+
+  const diff = createCanvas(512, 512);
+  const bump = createCanvas(512, 512);
+  if (!diff || !bump) return null;
+
+  const [cDiff, ctxD] = diff;
+  const [cBump, ctxB] = bump;
+
+  // Mortar base
+  ctxD.fillStyle = "#161920";
+  ctxD.fillRect(0, 0, 512, 512);
+  ctxB.fillStyle = "#181818";
+  ctxB.fillRect(0, 0, 512, 512);
+
+  const rows = 8;
+  const rowH = 512 / rows;
+  let seed = 42;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) % 4294967296;
+    return seed / 4294967296;
+  };
+
+  for (let r = 0; r < rows; r++) {
+    const cols = 4 + (r % 2);
+    const colW = 512 / cols;
+    const offset = r % 2 === 1 ? colW * 0.45 : 0;
+
+    for (let c = -1; c <= cols; c++) {
+      const x = c * colW + offset;
+      const y = r * rowH;
+      const tone = 38 + Math.floor(rand() * 20);
+      const blueTint = 4 + Math.floor(rand() * 8);
+
+      ctxD.fillStyle = `rgb(${tone}, ${tone + 2}, ${tone + blueTint})`;
+      ctxD.fillRect(x + 3, y + 3, colW - 6, rowH - 6);
+
+      const bumpVal = 140 + Math.floor(rand() * 65);
+      ctxB.fillStyle = `rgb(${bumpVal}, ${bumpVal}, ${bumpVal})`;
+      ctxB.fillRect(x + 3, y + 3, colW - 6, rowH - 6);
+
+      // Subtle weathering / moss speckles
+      for (let s = 0; s < 18; s++) {
+        const sx = x + 6 + rand() * (colW - 12);
+        const sy = y + 6 + rand() * (rowH - 12);
+        const sz = 2 + rand() * 5;
+        ctxD.fillStyle = rand() > 0.5 ? "rgba(18,22,28,0.28)" : "rgba(110,120,135,0.12)";
+        ctxD.fillRect(sx, sy, sz, sz);
+        ctxB.fillStyle = rand() > 0.5 ? "rgba(70,70,70,0.35)" : "rgba(235,235,235,0.25)";
+        ctxB.fillRect(sx, sy, sz, sz);
+      }
+    }
+  }
+
+  const res: PBRTextureSet = {
+    map: finalizeTexture(cDiff, repeatX, repeatY, true),
+    bumpMap: finalizeTexture(cBump, repeatX, repeatY, false),
+  };
+  cache.set(key, res);
+  return res;
+}
+
+/**
+ * Winter snow courtyard & cobblestone texture
+ */
+export function getSnowCourtyardTextures(repeatX = 6, repeatY = 6): PBRTextureSet | null {
+  const key = `snow-${repeatX}-${repeatY}`;
+  if (cache.has(key)) return cache.get(key) as PBRTextureSet;
+
+  const diff = createCanvas(512, 512);
+  const bump = createCanvas(512, 512);
+  if (!diff || !bump) return null;
+
+  const [cDiff, ctxD] = diff;
+  const [cBump, ctxB] = bump;
+
+  ctxD.fillStyle = "#BAC6D4";
+  ctxD.fillRect(0, 0, 512, 512);
+  ctxB.fillStyle = "#888888";
+  ctxB.fillRect(0, 0, 512, 512);
+
+  let seed = 109;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) % 4294967296;
+    return seed / 4294967296;
+  };
+
+  // Subtle snow drifts & frozen stones peeking through
+  for (let i = 0; i < 650; i++) {
+    const x = rand() * 512;
+    const y = rand() * 512;
+    const r = 4 + rand() * 18;
+    const bright = rand() > 0.25;
+    ctxD.fillStyle = bright
+      ? `rgba(218, 228, 240, ${0.15 + rand() * 0.25})`
+      : `rgba(82, 92, 108, ${0.18 + rand() * 0.2})`;
+    ctxD.beginPath();
+    ctxD.arc(x, y, r, 0, Math.PI * 2);
+    ctxD.fill();
+
+    ctxB.fillStyle = bright ? "rgba(220,220,220,0.22)" : "rgba(50,50,50,0.22)";
+    ctxB.beginPath();
+    ctxB.arc(x, y, r, 0, Math.PI * 2);
+    ctxB.fill();
+  }
+
+  const res: PBRTextureSet = {
+    map: finalizeTexture(cDiff, repeatX, repeatY, true),
+    bumpMap: finalizeTexture(cBump, repeatX, repeatY, false),
+  };
+  cache.set(key, res);
+  return res;
+}
+
+/**
+ * Cobblestone approach path
+ */
+export function getCobbleTextures(repeatX = 2, repeatY = 8): PBRTextureSet | null {
+  const key = `cobble-${repeatX}-${repeatY}`;
+  if (cache.has(key)) return cache.get(key) as PBRTextureSet;
+
+  const diff = createCanvas(256, 256);
+  const bump = createCanvas(256, 256);
+  if (!diff || !bump) return null;
+
+  const [cDiff, ctxD] = diff;
+  const [cBump, ctxB] = bump;
+
+  ctxD.fillStyle = "#191E26";
+  ctxD.fillRect(0, 0, 256, 256);
+  ctxB.fillStyle = "#202020";
+  ctxB.fillRect(0, 0, 256, 256);
+
+  let seed = 77;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) % 4294967296;
+    return seed / 4294967296;
+  };
+
+  for (let row = 0; row < 8; row++) {
+    for (let col = 0; col < 6; col++) {
+      const cx = col * 42 + (row % 2 ? 18 : 4);
+      const cy = row * 32 + 4;
+      const v = 50 + Math.floor(rand() * 30);
+      ctxD.fillStyle = `rgb(${v}, ${v + 4}, ${v + 12})`;
+      ctxD.beginPath();
+      ctxD.roundRect(cx, cy, 34, 24, 6);
+      ctxD.fill();
+
+      const bv = 140 + Math.floor(rand() * 80);
+      ctxB.fillStyle = `rgb(${bv}, ${bv}, ${bv})`;
+      ctxB.beginPath();
+      ctxB.roundRect(cx, cy, 34, 24, 6);
+      ctxB.fill();
+    }
+  }
+
+  // Dusting of frost along edges
+  ctxD.fillStyle = "rgba(210, 224, 238, 0.14)";
+  ctxD.fillRect(0, 0, 22, 256);
+  ctxD.fillRect(234, 0, 22, 256);
+
+  const res: PBRTextureSet = {
+    map: finalizeTexture(cDiff, repeatX, repeatY, true),
+    bumpMap: finalizeTexture(cBump, repeatX, repeatY, false),
+  };
+  cache.set(key, res);
+  return res;
+}
+
+/**
+ * Veined obsidian & slate gothic marble checkerboard floor
+ */
+export function getMarbleFloorTextures(repeatX = 7, repeatY = 5): PBRTextureSet | null {
+  const key = `marble-${repeatX}-${repeatY}`;
+  if (cache.has(key)) return cache.get(key) as PBRTextureSet;
+
+  const diff = createCanvas(512, 512);
+  const bump = createCanvas(512, 512);
+  if (!diff || !bump) return null;
+
+  const [cDiff, ctxD] = diff;
+  const [cBump, ctxB] = bump;
+
+  const tiles = 4;
+  const sz = 512 / tiles;
+
+  for (let y = 0; y < tiles; y++) {
+    for (let x = 0; x < tiles; x++) {
+      const dark = (x + y) % 2 === 0;
+      ctxD.fillStyle = dark ? "#12151D" : "#222834";
+      ctxD.fillRect(x * sz, y * sz, sz, sz);
+
+      ctxB.fillStyle = "#B8B8B8";
+      ctxB.fillRect(x * sz + 2, y * sz + 2, sz - 4, sz - 4);
+
+      // Marble veins
+      ctxD.strokeStyle = dark ? "rgba(180,190,210,0.12)" : "rgba(200,162,82,0.16)";
+      ctxD.lineWidth = 1.5;
+      ctxD.beginPath();
+      ctxD.moveTo(x * sz, y * sz + sz * 0.3);
+      ctxD.bezierCurveTo(
+        x * sz + sz * 0.4,
+        y * sz + sz * 0.1,
+        x * sz + sz * 0.6,
+        y * sz + sz * 0.85,
+        x * sz + sz,
+        y * sz + sz * 0.6
+      );
+      ctxD.stroke();
+
+      // Grout border
+      ctxD.strokeStyle = "#080A0F";
+      ctxD.lineWidth = 3;
+      ctxD.strokeRect(x * sz, y * sz, sz, sz);
+    }
+  }
+
+  const res: PBRTextureSet = {
+    map: finalizeTexture(cDiff, repeatX, repeatY, true),
+    bumpMap: finalizeTexture(cBump, repeatX, repeatY, false),
+  };
+  cache.set(key, res);
+  return res;
+}
+
+/**
+ * Royal crimson velvet carpet runner with antique-gold brocade edges
+ */
+export function getCrimsonCarpetTexture(): THREE.CanvasTexture | null {
+  const key = "carpet";
+  if (cache.has(key)) return cache.get(key) as THREE.CanvasTexture;
+
+  const res = createCanvas(256, 512);
+  if (!res) return null;
+  const [canvas, ctx] = res;
+
+  ctx.fillStyle = "#5B1218";
+  ctx.fillRect(0, 0, 256, 512);
+
+  // Subtle velvet weave
+  for (let y = 0; y < 512; y += 8) {
+    ctx.fillStyle = y % 16 === 0 ? "rgba(0,0,0,0.14)" : "rgba(255,210,180,0.03)";
+    ctx.fillRect(0, y, 256, 4);
+  }
+
+  // Gold filigree trim bands
+  ctx.fillStyle = "#C8A252";
+  ctx.fillRect(14, 0, 6, 512);
+  ctx.fillRect(236, 0, 6, 512);
+  ctx.fillStyle = "#8C1D24";
+  ctx.fillRect(26, 0, 4, 512);
+  ctx.fillRect(226, 0, 4, 512);
+
+  // Repeating gothic diamond crest down center
+  ctx.strokeStyle = "rgba(200, 162, 82, 0.38)";
+  ctx.lineWidth = 2;
+  for (let y = 40; y < 512; y += 96) {
+    ctx.beginPath();
+    ctx.moveTo(128, y - 28);
+    ctx.lineTo(156, y);
+    ctx.lineTo(128, y + 28);
+    ctx.lineTo(100, y);
+    ctx.closePath();
+    ctx.stroke();
+  }
+
+  const tex = finalizeTexture(canvas, 1, 5, true);
+  cache.set(key, tex);
+  return tex;
+}
+
+/**
+ * Dark carved oak wood texture
+ */
+export function getDarkWoodTextures(repeatX = 2, repeatY = 2): PBRTextureSet | null {
+  const key = `wood-${repeatX}-${repeatY}`;
+  if (cache.has(key)) return cache.get(key) as PBRTextureSet;
+
+  const diff = createCanvas(256, 256);
+  const bump = createCanvas(256, 256);
+  if (!diff || !bump) return null;
+
+  const [cDiff, ctxD] = diff;
+  const [cBump, ctxB] = bump;
+
+  ctxD.fillStyle = "#2A1E17";
+  ctxD.fillRect(0, 0, 256, 256);
+  ctxB.fillStyle = "#888888";
+  ctxB.fillRect(0, 0, 256, 256);
+
+  for (let i = 0; i < 64; i++) {
+    const y = i * 4;
+    ctxD.fillStyle = i % 3 === 0 ? "rgba(18,11,8,0.45)" : "rgba(70,50,36,0.22)";
+    ctxD.fillRect(0, y, 256, 2);
+    ctxB.fillStyle = i % 3 === 0 ? "#505050" : "#B0B0B0";
+    ctxB.fillRect(0, y, 256, 2);
+  }
+
+  // Plank seams
+  ctxD.fillStyle = "#120B08";
+  ctxD.fillRect(0, 126, 256, 4);
+  ctxB.fillStyle = "#222222";
+  ctxB.fillRect(0, 126, 256, 4);
+
+  const res: PBRTextureSet = {
+    map: finalizeTexture(cDiff, repeatX, repeatY, true),
+    bumpMap: finalizeTexture(cBump, repeatX, repeatY, false),
+  };
+  cache.set(key, res);
+  return res;
+}
+
+/**
+ * Glowing Gothic Stained Glass Lancet Window
+ */
+export function getStainedGlassTexture(): THREE.CanvasTexture | null {
+  const key = "stained-glass";
+  if (cache.has(key)) return cache.get(key) as THREE.CanvasTexture;
+
+  const res = createCanvas(256, 512);
+  if (!res) return null;
+  const [canvas, ctx] = res;
+
+  const grad = ctx.createLinearGradient(0, 0, 0, 512);
+  grad.addColorStop(0, "#E6C983");
+  grad.addColorStop(0.35, "#C87A32");
+  grad.addColorStop(0.7, "#8C1D24");
+  grad.addColorStop(1, "#243554");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 256, 512);
+
+  // Lead tracery grid
+  ctx.strokeStyle = "#090B10";
+  ctx.lineWidth = 6;
+  for (let x = 0; x <= 256; x += 64) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, 512);
+    ctx.stroke();
+  }
+  for (let y = 0; y <= 512; y += 64) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(256, y);
+    ctx.stroke();
+  }
+
+  // Gothic rose rosette near top
+  ctx.beginPath();
+  ctx.arc(128, 128, 56, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(230, 201, 131, 0.55)";
+  ctx.fill();
+  ctx.stroke();
+
+  const tex = finalizeTexture(canvas, 1, 1, true);
+  cache.set(key, tex);
+  return tex;
+}
+
+/**
+ * MAVLink Ground Control Station Screen Texture (Narash BUV)
+ */
+export function getTelemetryScreenTexture(): THREE.CanvasTexture | null {
+  const key = "gcs-screen";
+  if (cache.has(key)) return cache.get(key) as THREE.CanvasTexture;
+
+  const res = createCanvas(512, 320);
+  if (!res) return null;
+  const [canvas, ctx] = res;
+
+  ctx.fillStyle = "#07131B";
+  ctx.fillRect(0, 0, 512, 320);
+
+  // Artificial Horizon
+  ctx.fillStyle = "#0C3B59";
+  ctx.fillRect(28, 42, 210, 110);
+  ctx.fillStyle = "#3E2A1B";
+  ctx.fillRect(28, 152, 210, 110);
+  ctx.strokeStyle = "#E6C983";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(28, 152);
+  ctx.lineTo(238, 152);
+  ctx.stroke();
+
+  // Pitch ladder
+  ctx.strokeStyle = "#7CE3FF";
+  ctx.lineWidth = 1.5;
+  for (const offset of [-45, -22, 22, 45]) {
+    ctx.beginPath();
+    ctx.moveTo(100, 152 + offset);
+    ctx.lineTo(166, 152 + offset);
+    ctx.stroke();
+  }
+
+  // Waypoint Leaflet map box on right
+  ctx.fillStyle = "#0B1F1A";
+  ctx.fillRect(260, 42, 224, 220);
+  ctx.strokeStyle = "#2E6F5E";
+  ctx.strokeRect(260, 42, 224, 220);
+
+  ctx.strokeStyle = "#C8A252";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(290, 220);
+  ctx.lineTo(340, 140);
+  ctx.lineTo(420, 100);
+  ctx.lineTo(450, 180);
+  ctx.stroke();
+
+  // Header text
+  ctx.fillStyle = "#E6C983";
+  ctx.font = "bold 15px monospace";
+  ctx.fillText("NARASH BUV · MAVLINK GCS · 50Hz OK", 28, 26);
+  ctx.fillStyle = "#8DF5B6";
+  ctx.font = "13px monospace";
+  ctx.fillText("ALT: 124m   SPD: 19.4 m/s   BAT: 22.8V", 28, 294);
+
+  const tex = finalizeTexture(canvas, 1, 1, true);
+  cache.set(key, tex);
+  return tex;
+}
+
+/**
+ * Parchment engineering blueprint texture
+ */
+export function getBlueprintTexture(): THREE.CanvasTexture | null {
+  const key = "blueprint";
+  if (cache.has(key)) return cache.get(key) as THREE.CanvasTexture;
+
+  const res = createCanvas(256, 256);
+  if (!res) return null;
+  const [canvas, ctx] = res;
+
+  ctx.fillStyle = "#182436";
+  ctx.fillRect(0, 0, 256, 256);
+
+  ctx.strokeStyle = "rgba(154, 180, 204, 0.25)";
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 256; i += 24) {
+    ctx.beginPath();
+    ctx.moveTo(i, 0);
+    ctx.lineTo(i, 256);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, i);
+    ctx.lineTo(256, i);
+    ctx.stroke();
+  }
+
+  ctx.strokeStyle = "#E6C983";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(28, 28, 200, 200);
+  ctx.beginPath();
+  ctx.arc(128, 128, 54, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(40, 128);
+  ctx.lineTo(216, 128);
+  ctx.stroke();
+
+  const tex = finalizeTexture(canvas, 1, 1, true);
+  cache.set(key, tex);
+  return tex;
+}

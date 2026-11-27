@@ -1,159 +1,356 @@
 /**
- * World definitions for 3D "The House" (Blueprint 8.1 & 8.2)
- * Room A: WORKSHOP (UAV & Telemetry)
- * Room B: WEB STUDIO (Bingilo, Jetis, HaloMBG, NEO)
- * Room C: PROFIL & KONTAK (Stand Stats, Race Log, Mailbox)
- * Room D: LOBBY & SPAWN (Turntable, Front Door)
+ * Spatial World Definitions for "CASTLE SQIFTREE"
+ * Inspired by Resident Evil 8 Village Gothic Castle atmosphere & dramatic perspective.
+ *
+ * Coordinate System (meters):
+ * - z: +22 (Snowy Carpathian Ridge) -> +12 (Courtyard Gate) -> 0 (Grand Castle Facade & Doors) -> -16 (Back Wall)
+ * - x: -14 (West Wing: UAV Observatory & Grand Library) .. 0 (Main Hall) .. +14 (East Wing: Atelier, Chronicles, Study)
  */
 
-export interface HotspotDef {
+export type PanelType =
+  | "about"
+  | "uav"
+  | "projects"
+  | "skills"
+  | "experience"
+  | "contact"
+  | "labyrinth";
+
+export interface ChamberDef {
   id: string;
-  room: "WORKSHOP" | "WEB STUDIO" | "PROFIL & KONTAK" | "LOBBY";
+  wing: string;
+  shortName: string;
   title: string;
-  label: string;
-  position: [number, number, number]; // [x, y, z]
-  targetPosition?: [number, number, number]; // Floating diamond target position
-  projectId?: string;
-  type: "project" | "skills" | "experience" | "contact" | "turntable" | "exit";
-  icon?: string;
+  subtitle: string;
+  crestName: string;
+  position: [number, number, number]; // Pedestal/hotspot center
+  waypoint: [number, number]; // Walkable arrival point [x, z]
+  lookAt: [number, number, number]; // Camera/player focus point
+  panelType: PanelType;
+  isPortfolioChamber: boolean; // True for the 6 core codex chambers
 }
 
-export const ROOM_BOUNDS = {
-  WORKSHOP: { minX: -8, maxX: 0, minZ: -5, maxZ: 0 },
-  WEB_STUDIO: { minX: 0, maxX: 8, minZ: -5, maxZ: 0 },
-  LOBBY: { minX: -8, maxX: 0, minZ: 0, maxZ: 5 },
-  PROFIL: { minX: 0, maxX: 8, minZ: 0, maxZ: 5 },
+export interface MedallionDef {
+  id: string;
+  locationName: string;
+  hint: string;
+  position: [number, number, number];
+  rewardLei: number;
+}
+
+export interface ExplorerLoadout {
+  id: "winter" | "crimson" | "obsidian";
+  name: string;
+  subtitle: string;
+  coatColor: string;
+  trimColor: string;
+  lanternColor: string;
+}
+
+export const EXPLORER_LOADOUTS: ExplorerLoadout[] = [
+  {
+    id: "winter",
+    name: "Winter Trench",
+    subtitle: "Charcoal coat & warm tallow lantern",
+    coatColor: "#1D2129",
+    trimColor: "#C8A252",
+    lanternColor: "#FFB347",
+  },
+  {
+    id: "crimson",
+    name: "Crimson Inquisitor",
+    subtitle: "Velvet burgundy cloak & ember flame",
+    coatColor: "#4A1319",
+    trimColor: "#E6C983",
+    lanternColor: "#FF7847",
+  },
+  {
+    id: "obsidian",
+    name: "Frost Sentinel",
+    subtitle: "Midnight slate cloak & pale silver-blue glow",
+    coatColor: "#141D29",
+    trimColor: "#9AB4CC",
+    lanternColor: "#9AD2FF",
+  },
+];
+
+/**
+ * AABB Collision Wall Segments: [centerX, centerZ, widthX, depthZ]
+ * Every interior doorway is >= 3.6m wide so movement & auto-walk never snag.
+ */
+export const CASTLE_WALLS: [number, number, number, number][] = [
+  // Exterior Courtyard Parapets (x = -11..+11, z = 0..15)
+  [-11, 7.5, 0.6, 15], // West courtyard wall
+  [11, 7.5, 0.6, 15], // East courtyard wall
+  [-6.8, 15, 9.0, 0.6], // South-west gate wall (gap x: -2.3..2.3)
+  [6.8, 15, 9.0, 0.6], // South-east gate wall
+
+  // Castle Front Facade (z = 0, doorway gap x: -2.2..+2.2)
+  [-8.1, 0, 11.8, 0.8], // West front facade
+  [8.1, 0, 11.8, 0.8], // East front facade
+
+  // Castle Outer Perimeter (x = -14..+14, z = -16..0)
+  [0, -16, 28.6, 0.8], // North back wall
+  [-14, -8, 0.8, 16.4], // West outer wall
+  [14, -8, 0.8, 16.4], // East outer wall
+
+  // West Wing Divider (x = -6, z = -16..0) with two 3.6m doorways at z = -4 & z = -12
+  [-6, -0.9, 0.5, 1.8],
+  [-6, -8.0, 0.5, 4.4],
+  [-6, -15.1, 0.5, 1.8],
+
+  // West Wing Horizontal Partition (z = -8, x = -14..-6)
+  [-10, -8, 8.0, 0.45],
+
+  // East Wing Divider (x = +6, z = -16..0) with two 3.6m doorways at z = -4 & z = -12
+  [6, -0.9, 0.5, 1.8],
+  [6, -8.0, 0.5, 4.4],
+  [6, -15.1, 0.5, 1.8],
+
+  // East Wing Horizontal Partition (z = -8, x = +6..+14)
+  [10, -8, 8.0, 0.45],
+];
+
+export const CHAMBERS: ChamberDef[] = [
+  {
+    id: "about",
+    wing: "MAIN HALL",
+    shortName: "Main Hall",
+    title: "Hall of Identity — Yashif Victoriawan",
+    subtitle: "Profil, Pendidikan Informatika UNS '24 & Prinsip Rekayasa",
+    crestName: "Crest of Origins",
+    position: [0, 1.2, -12.6],
+    waypoint: [0, -10.5],
+    lookAt: [0, 2.2, -14.8],
+    panelType: "about",
+    isPortfolioChamber: true,
+  },
+  {
+    id: "uav",
+    wing: "CLOCKWORK OBSERVATORY",
+    shortName: "Observatory (UAV)",
+    title: "Clockwork Observatory — Narash BUV GCS",
+    subtitle: "Simulasi Telemetri MAVLink & Hangar Wahana Tanpa Awak",
+    crestName: "Crest of Flight",
+    position: [-11.2, 1.1, -12.8],
+    waypoint: [-9.2, -12.0],
+    lookAt: [-11.5, 1.5, -13.2],
+    panelType: "uav",
+    isPortfolioChamber: true,
+  },
+  {
+    id: "skills",
+    wing: "GRAND LIBRARY",
+    shortName: "Grand Library",
+    title: "Grand Library — Technical Arsenal",
+    subtitle: "Peringkat Keahlian, Capability Radar & Stack Rekayasa",
+    crestName: "Crest of Knowledge",
+    position: [-11.0, 1.1, -3.5],
+    waypoint: [-9.0, -3.8],
+    lookAt: [-11.5, 1.5, -3.5],
+    panelType: "skills",
+    isPortfolioChamber: true,
+  },
+  {
+    id: "projects",
+    wing: "ARTISAN ATELIER",
+    shortName: "Artisan Atelier",
+    title: "Artisan Atelier — Software Artifacts",
+    subtitle: "Bingilo Ledger, Desa Jetis, HaloMBG Android & NEO Prototype",
+    crestName: "Crest of Craft",
+    position: [11.0, 1.1, -12.6],
+    waypoint: [9.0, -12.0],
+    lookAt: [11.5, 1.5, -12.8],
+    panelType: "projects",
+    isPortfolioChamber: true,
+  },
+  {
+    id: "experience",
+    wing: "HALL OF CHRONICLES",
+    shortName: "Chronicles & QA",
+    title: "Hall of Chronicles — Experience & QA Audit",
+    subtitle: "Jejak Bengawan UV KRTI, Proyek Klien & Audit Kualitas",
+    crestName: "Crest of Valor",
+    position: [11.2, 1.1, -5.0],
+    waypoint: [9.0, -4.4],
+    lookAt: [11.5, 1.3, -5.2],
+    panelType: "experience",
+    isPortfolioChamber: true,
+  },
+  {
+    id: "contact",
+    wing: "MERCHANT'S STUDY",
+    shortName: "Merchant's Study",
+    title: "Merchant's Study — Dispatch Raven",
+    subtitle: "Kontak Langsung, Kolaborasi Magang & Jejaring Sosial",
+    crestName: "Crest of Pact",
+    position: [11.2, 1.1, -1.6],
+    waypoint: [9.2, -2.2],
+    lookAt: [11.5, 1.2, -1.6],
+    panelType: "contact",
+    isPortfolioChamber: true,
+  },
+  {
+    id: "labyrinth",
+    wing: "MAIN HALL",
+    shortName: "Castle Labyrinth",
+    title: "The Architect's Clockwork Labyrinth",
+    subtitle: "Mini-Game Fisika Bola Perak — Selesaikan untuk +500 Lei",
+    crestName: "Labyrinth Seal",
+    position: [0, 1.0, -6.2],
+    waypoint: [0, -4.6],
+    lookAt: [0, 1.0, -6.2],
+    panelType: "labyrinth",
+    isPortfolioChamber: false,
+  },
+];
+
+export const BLUE_MEDALLIONS: MedallionDef[] = [
+  {
+    id: "med-gate",
+    locationName: "Outer Iron Gate Arch",
+    hint: "Tergantung tinggi di gapura gerbang depan luar istana.",
+    position: [0, 3.6, 14.5],
+    rewardLei: 150,
+  },
+  {
+    id: "med-fountain",
+    locationName: "Frozen Courtyard Fountain",
+    hint: "Berpendar biru di puncak air mancur beku halaman istana.",
+    position: [-5.4, 2.7, 7.5],
+    rewardLei: 150,
+  },
+  {
+    id: "med-chandelier",
+    locationName: "Main Hall Grand Chandelier",
+    hint: "Menggantung di bawah lampu gantung besi raksasa Main Hall.",
+    position: [0, 3.8, -8.5],
+    rewardLei: 150,
+  },
+  {
+    id: "med-observatory",
+    locationName: "Observatory Rafters",
+    hint: "Tersembunyi di dekat sayap wahana Narash BUV, sayap barat utara.",
+    position: [-12.6, 3.1, -10.0],
+    rewardLei: 150,
+  },
+  {
+    id: "med-atelier",
+    locationName: "Atelier Corner Alcove",
+    hint: "Berkilau di sudut langit-langit Artisan Atelier, sayap timur.",
+    position: [12.6, 3.1, -14.5],
+    rewardLei: 150,
+  },
+];
+
+// ─── WAYPOINT GRAPH FOR COLLISION-FREE AUTO-WALK ────────────────────────────
+interface WaypointNode {
+  id: string;
+  x: number;
+  z: number;
+  neighbors: string[];
+}
+
+export const WAYPOINT_GRAPH: WaypointNode[] = [
+  { id: "wp-ridge", x: 0, z: 18.5, neighbors: ["wp-gate"] },
+  { id: "wp-gate", x: 0, z: 13.0, neighbors: ["wp-ridge", "wp-courtyard"] },
+  { id: "wp-courtyard", x: 0, z: 7.5, neighbors: ["wp-gate", "wp-portico"] },
+  { id: "wp-portico", x: 0, z: 1.8, neighbors: ["wp-courtyard", "wp-hall-south"] },
+  {
+    id: "wp-hall-south",
+    x: 0,
+    z: -3.5,
+    neighbors: ["wp-portico", "wp-hall-mid", "wp-west-door-s", "wp-east-door-s", "wp-labyrinth"],
+  },
+  { id: "wp-labyrinth", x: 0, z: -4.6, neighbors: ["wp-hall-south", "wp-hall-mid"] },
+  {
+    id: "wp-hall-mid",
+    x: 0,
+    z: -10.5,
+    neighbors: ["wp-hall-south", "wp-labyrinth", "wp-about", "wp-west-door-n", "wp-east-door-n"],
+  },
+  { id: "wp-about", x: 0, z: -10.5, neighbors: ["wp-hall-mid"] },
+
+  // West Wing doors & chambers
+  { id: "wp-west-door-s", x: -6.0, z: -3.8, neighbors: ["wp-hall-south", "wp-skills"] },
+  { id: "wp-skills", x: -9.0, z: -3.8, neighbors: ["wp-west-door-s"] },
+  { id: "wp-west-door-n", x: -6.0, z: -12.0, neighbors: ["wp-hall-mid", "wp-uav"] },
+  { id: "wp-uav", x: -9.2, z: -12.0, neighbors: ["wp-west-door-n"] },
+
+  // East Wing doors & chambers
+  { id: "wp-east-door-s", x: 6.0, z: -3.8, neighbors: ["wp-hall-south", "wp-experience", "wp-contact"] },
+  { id: "wp-experience", x: 9.0, z: -4.4, neighbors: ["wp-east-door-s", "wp-contact"] },
+  { id: "wp-contact", x: 9.2, z: -2.2, neighbors: ["wp-east-door-s", "wp-experience"] },
+  { id: "wp-east-door-n", x: 6.0, z: -12.0, neighbors: ["wp-hall-mid", "wp-projects"] },
+  { id: "wp-projects", x: 9.0, z: -12.0, neighbors: ["wp-east-door-n"] },
+];
+
+const CHAMBER_TO_NODE: Record<string, string> = {
+  about: "wp-about",
+  uav: "wp-uav",
+  skills: "wp-skills",
+  projects: "wp-projects",
+  experience: "wp-experience",
+  contact: "wp-contact",
+  labyrinth: "wp-labyrinth",
 };
 
-// Dinding AABB: [pusatX, pusatZ, lebar, dalam]
-// Plafon 3m, tebal dinding 0.3m
-export const WALL_DEFS: [number, number, number, number][] = [
-  // Dinding luar (Keliling rumah 16m x 10m)
-  [0, -5, 16, 0.3],     // Dinding Utara (Workshop & Web Studio)
-  [0, 5, 16, 0.3],      // Dinding Selatan (Lobby & Profil)
-  [-8, 0, 0.3, 10],     // Dinding Barat
-  [8, 0, 0.3, 10],      // Dinding Timur
+export function findWaypointPath(
+  startX: number,
+  startZ: number,
+  targetChamberId: string
+): [number, number][] {
+  const goalId = CHAMBER_TO_NODE[targetChamberId];
+  if (!goalId) return [];
 
-  // Pembagi Ruang Utara-Selatan (z = 0) dengan pintu lebar 2.2m di tengah koridor
-  [-5, 0, 6, 0.3],      // Pembagi Workshop & Lobby (bagian kiri)
-  [5, 0, 6, 0.3],       // Pembagi Web Studio & Profil (bagian kanan)
+  // Pick nearest visible/accessible waypoint to player
+  let startNode = WAYPOINT_GRAPH[0];
+  let bestDist = Infinity;
+  for (const node of WAYPOINT_GRAPH) {
+    const d = Math.hypot(node.x - startX, node.z - startZ);
+    if (d < bestDist) {
+      bestDist = d;
+      startNode = node;
+    }
+  }
 
-  // Pembagi Ruang Barat-Timur (x = 0)
-  [0, -2.5, 0.3, 5],    // Pembagi Workshop & Web Studio (dengan bukaan pintu di z = -0.5)
-  [0, 3.5, 0.3, 3],     // Pembagi Lobby & Profil (dengan bukaan pintu di z = 1.0)
-];
+  // BFS shortest path
+  const queue: string[][] = [[startNode.id]];
+  const visited = new Set<string>([startNode.id]);
 
-export const HOTSPOTS_DATA: HotspotDef[] = [
-  // ─── ROOM A: WORKSHOP (UAV & TELEMETRY) ──────────────────────────
-  {
-    id: "gcs-desk",
-    room: "WORKSHOP",
-    title: "Narash BUV — Ground Control Station",
-    label: "GCS Telemetry Workstation",
-    position: [-5.5, 0.8, -3.8],
-    targetPosition: [-5.5, 2.0, -3.8],
-    projectId: "narash-buv",
-    type: "project",
-  },
-  {
-    id: "rc-plane",
-    room: "WORKSHOP",
-    title: "Wahana Nirawak Narash BUV",
-    label: "Bengawan UV Fixed-Wing Hangar",
-    position: [-2.5, 1.8, -3.2],
-    targetPosition: [-2.5, 2.3, -3.2],
-    projectId: "narash-buv",
-    type: "project",
-  },
+  while (queue.length > 0) {
+    const path = queue.shift()!;
+    const currentId = path[path.length - 1];
+    if (currentId === goalId) {
+      return path.map((id) => {
+        const n = WAYPOINT_GRAPH.find((w) => w.id === id)!;
+        return [n.x, n.z];
+      });
+    }
+    const currentNode = WAYPOINT_GRAPH.find((w) => w.id === currentId);
+    if (!currentNode) continue;
 
-  // ─── ROOM B: WEB STUDIO (SOFTWARE & APPS) ────────────────────────
-  {
-    id: "kas-terminal",
-    room: "WEB STUDIO",
-    title: "Bingilo — Aplikasi Pembukuan Kas",
-    label: "UMKM Ledger POS Terminal",
-    position: [2.5, 0.8, -3.8],
-    targetPosition: [2.5, 2.0, -3.8],
-    projectId: "bingilo-ledger",
-    type: "project",
-  },
-  {
-    id: "window-desa",
-    room: "WEB STUDIO",
-    title: "Website Desa Jetis Karanganyar",
-    label: "Peta & Portal Layanan Publik",
-    position: [6.2, 1.3, -4.7],
-    targetPosition: [6.2, 2.1, -4.7],
-    projectId: "website-desa-jetis",
-    type: "project",
-  },
-  {
-    id: "phone-halombg",
-    room: "WEB STUDIO",
-    title: "HaloMBG — Mobile App Interface",
-    label: "Android Kotlin Test Device",
-    position: [6.5, 0.8, -2.0],
-    targetPosition: [6.5, 2.0, -2.0],
-    projectId: "halombg-mobile",
-    type: "project",
-  },
-  {
-    id: "neo-board",
-    room: "WEB STUDIO",
-    title: "Prototype NEO MyPertamina",
-    label: "UX Flow Exploration Board",
-    position: [3.2, 1.3, -0.2],
-    targetPosition: [3.2, 2.1, -0.2],
-    projectId: "prototype-neomypertamina",
-    type: "project",
-  },
+    for (const neighborId of currentNode.neighbors) {
+      if (!visited.has(neighborId)) {
+        visited.add(neighborId);
+        queue.push([...path, neighborId]);
+      }
+    }
+  }
 
-  // ─── ROOM C: PROFIL & KONTAK ─────────────────────────────────────
-  {
-    id: "stats-board",
-    room: "PROFIL & KONTAK",
-    title: "Stand Stats & Tech Skills",
-    label: "Engineering Capabilities Radar",
-    position: [5.8, 1.4, 3.2],
-    targetPosition: [5.8, 2.1, 3.2],
-    type: "skills",
-  },
-  {
-    id: "race-log",
-    room: "PROFIL & KONTAK",
-    title: "Race Log — Rekam Jejak & Pengalaman",
-    label: "Bengawan UV & Informatics UNS",
-    position: [2.8, 1.4, 4.7],
-    targetPosition: [2.8, 2.1, 4.7],
-    type: "experience",
-  },
-  {
-    id: "mailbox",
-    room: "PROFIL & KONTAK",
-    title: "Kotak Kontak — yashif.vkt@gmail.com",
-    label: "Kirim Pesan / Salin Email",
-    position: [6.5, 0.8, 4.5],
-    targetPosition: [6.5, 1.8, 4.5],
-    type: "contact",
-  },
+  const chamber = CHAMBERS.find((c) => c.id === targetChamberId);
+  return chamber ? [chamber.waypoint] : [];
+}
 
-  // ─── ROOM D: LOBBY & SPAWN ───────────────────────────────────────
-  {
-    id: "turntable",
-    room: "LOBBY",
-    title: "Turntable Ambient Audio",
-    label: "Toggle Suara Latar",
-    position: [-4.5, 0.8, 3.8],
-    targetPosition: [-4.5, 1.8, 3.8],
-    type: "turntable",
-  },
-  {
-    id: "front-door",
-    room: "LOBBY",
-    title: "Pintu Depan — Kembali ke Portofolio Klasik",
-    label: "Keluar dari The House (Classic Mode)",
-    position: [0, 1.2, 4.7],
-    targetPosition: [0, 2.2, 4.7],
-    type: "exit",
-  },
-];
+export function getWingName(x: number, z: number): string {
+  if (z > 15) return "CARPATHIAN RIDGE";
+  if (z > 0.4) return "CASTLE COURTYARD";
+  if (x < -6) {
+    return z < -8 ? "CLOCKWORK OBSERVATORY" : "GRAND LIBRARY";
+  }
+  if (x > 6) {
+    if (z < -8) return "ARTISAN ATELIER";
+    return z < -3.2 ? "HALL OF CHRONICLES" : "MERCHANT'S STUDY";
+  }
+  return "GRAND MAIN HALL";
+}

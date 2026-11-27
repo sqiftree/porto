@@ -1,22 +1,23 @@
 import type { Metadata } from "next";
-import { Bebas_Neue, DM_Serif_Display, DM_Sans, JetBrains_Mono } from "next/font/google";
+import { Cinzel, Cormorant_Garamond, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const bebas = Bebas_Neue({
-  weight: "400",
+const cinzel = Cinzel({
+  weight: ["400", "600", "700"],
   subsets: ["latin"],
   variable: "--ff-display",
   display: "swap",
 });
 
-const dmSerif = DM_Serif_Display({
-  weight: "400",
+const cormorant = Cormorant_Garamond({
+  weight: ["400", "600", "700"],
+  style: ["normal", "italic"],
   subsets: ["latin"],
   variable: "--ff-serif",
   display: "swap",
 });
 
-const dmSans = DM_Sans({
+const inter = Inter({
   subsets: ["latin"],
   variable: "--ff-body",
   display: "swap",
@@ -31,15 +32,17 @@ const jetbrainsMono = JetBrains_Mono({
 export const viewport = {
   width: "device-width",
   initialScale: 1,
+  themeColor: "#090B10",
 };
 
 export const metadata: Metadata = {
-  title: "Yashif Victoriawan — Portofolio Rekayasa | Frontend & UAV Telemetry",
+  title: "Castle Sqiftree — Yashif Victoriawan | Interactive Gothic Portfolio",
   description:
-    "Portofolio rekayasa Yashif Victoriawan (@sqiftree). Mahasiswa S1 Informatika UNS '24, Programmer GCS di Bengawan UV Team (Tim Narash BUV).",
+    "Jelajahi Castle Sqiftree: portofolio rekayasa 3D interaktif Yashif Victoriawan (@sqiftree). Mahasiswa S1 Informatika UNS '24 & Programmer GCS Bengawan UV Team (Narash BUV).",
   keywords: [
     "Yashif Victoriawan",
     "sqiftree",
+    "Castle Sqiftree",
     "Informatika UNS",
     "Bengawan UV Team",
     "Narash BUV",
@@ -47,7 +50,8 @@ export const metadata: Metadata = {
     "Ground Control Station",
     "MAVLink",
     "Next.js",
-    "TypeScript"
+    "Three.js",
+    "TypeScript",
   ],
   authors: [{ name: "Yashif Victoriawan", url: "https://github.com/sqiftree" }],
   icons: {
@@ -61,27 +65,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className="light" suppressHydrationWarning>
-      <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              try {
-                const savedTheme = localStorage.getItem('yashif-theme');
-                if (savedTheme === 'dark') {
-                  document.documentElement.classList.add('dark');
-                  document.documentElement.classList.remove('light');
-                } else {
-                  document.documentElement.classList.add('light');
-                  document.documentElement.classList.remove('dark');
-                }
-              } catch (_) {}
-            `,
-          }}
-        />
-      </head>
+    <html lang="id" className="dark" suppressHydrationWarning>
       <body
-        className={`${bebas.variable} ${dmSerif.variable} ${dmSans.variable} ${jetbrainsMono.variable} antialiased min-h-screen`}
+        className={`${cinzel.variable} ${cormorant.variable} ${inter.variable} ${jetbrainsMono.variable} antialiased min-h-screen bg-obsidian text-parchment`}
       >
         {children}
       </body>
