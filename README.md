@@ -1,55 +1,82 @@
-# Castle Sqiftree: Portofolio Yashif Victoriawan
+<div align="center">
 
-Portofolio web pribadi Yashif Victoriawan (`@sqiftree`), mahasiswa S1 Informatika Universitas Sebelas Maret (UNS) angkatan 2024. Dibangun dengan Next.js, TypeScript, Tailwind CSS, dan Three.js.
+# Castle Sqiftree
+
+**Portofolio Web Interaktif Yashif Victoriawan (`@sqiftree`)**
+
+Mahasiswa S1 Informatika Universitas Sebelas Maret (UNS) angkatan 2024.  
+Dibangun dengan Next.js, TypeScript, Tailwind CSS, dan Three.js.
+
+<p>
+  <img src="https://img.shields.io/badge/Next.js-14.2-111111?style=flat-square&logo=next.js&logoColor=white" alt="Next.js" />
+  <img src="https://img.shields.io/badge/Three.js-0.169-111111?style=flat-square&logo=three.js&logoColor=white" alt="Three.js" />
+  <img src="https://img.shields.io/badge/TypeScript-5.7-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-3.4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/Docker-WSL2-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker" />
+</p>
+
+<p>
+  <a href="mailto:yashif.vkt@gmail.com">
+    <img src="https://img.shields.io/badge/Email-yashif.vkt%40gmail.com-EA4335?style=flat-square&logo=gmail&logoColor=white" alt="Email" />
+  </a>
+  <a href="https://github.com/sqiftree">
+    <img src="https://img.shields.io/badge/GitHub-%40sqiftree-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub" />
+  </a>
+  <a href="https://www.linkedin.com/in/yashif-victoriawan/">
+    <img src="https://img.shields.io/badge/LinkedIn-Yashif_Victoriawan-0A66C2?style=flat-square&logo=linkedin&logoColor=white" alt="LinkedIn" />
+  </a>
+  <a href="https://instagram.com/yashifvictoriawan">
+    <img src="https://img.shields.io/badge/Instagram-%40yashifvictoriawan-E4405F?style=flat-square&logo=instagram&logoColor=white" alt="Instagram" />
+  </a>
+</p>
+
+</div>
+
+---
 
 ## Fitur Utama
 
 - **Mode Kastel 3D (default):** Eksplorasi ruang portofolio 3D berbasis Three.js (`@react-three/fiber` dan `@react-three/drei`) lengkap dengan HUD, peta, audio, dan mini-game labirin.
 - **Mode Klasik (`/?mode=classic`):** Tampilan halaman statis untuk membaca profil, proyek, pengalaman, dan kontak secara langsung.
 
+---
+
 ## Proyek
 
-Daftar proyek mengacu pada `src/data/projects.ts`:
+### 1. Bingilo: Pembukuan Kas untuk Klien UMKM (`2024 - Sekarang`)
+- **Peran:** Frontend Developer & Desain Merek
+- **Stack:** `Next.js` `TypeScript` `Tailwind CSS` `Zod`
+- **Ringkasan:** Aplikasi pencatatan kas harian dengan validasi form Zod, daftar transaksi, rekap harian, serta identitas merek klien.
 
-1. **Narash BUV: Ground Control Station** (`2024 - Sekarang`)
-   - Peran: GCS & Telemetry Programmer (Bengawan UV UNS)
-   - Stack: React, TypeScript, MAVLink, Leaflet, WebSockets
-   - Ringkasan: Dashboard stasiun darat untuk memantau attitude, posisi GPS, altitude, dan tegangan baterai wahana secara langsung pada sesi uji darat.
+### 2. Narash BUV: Ground Control Station (`2025 - Sekarang`)
+- **Peran:** GCS & Telemetry Programmer (Bengawan UV UNS)
+- **Stack:** `React` `TypeScript` `MAVLink` `Leaflet` `WebSockets`
+- **Ringkasan:** Dashboard stasiun darat untuk memantau attitude, posisi GPS, altitude, dan tegangan baterai wahana secara langsung pada sesi uji darat.
 
-2. **Bingilo: Pembukuan Kas untuk Klien UMKM** (`2024`)
-   - Peran: Frontend Developer dan desain merek
-   - Stack: Next.js, TypeScript, Tailwind CSS, Zod
-   - Ringkasan: Aplikasi pencatatan kas harian dengan validasi form Zod, daftar transaksi, rekap harian, serta identitas merek klien.
+### 3. TapClinic: Prototipe Antarmuka Klinik (`2026`)
+- **Peran:** UI/UX & Frontend
+- **Stack:** `HTML` `Tailwind CSS` `JavaScript`
+- **Ringkasan:** Prototipe antarmuka web layanan klinik yang menerjemahkan alur pasien dari paper ke rangkaian layar interaktif.
 
-3. **TapClinic: Prototipe Antarmuka Klinik** (`2025`)
-   - Peran: UI/UX dan frontend
-   - Stack: HTML, Tailwind CSS, JavaScript
-   - Ringkasan: Prototipe antarmuka web layanan klinik yang menerjemahkan alur pasien dari paper ke rangkaian layar interaktif.
+### 4. HermesBot: Remote Control untuk Agent Lokal (`2026`)
+- **Peran:** Personal Project
+- **Stack:** `Python` `Bash` `systemd` `Telegram Bot API` `WebSocket`
+- **Repo:** [github.com/sqiftree/HermesBot](https://github.com/sqiftree/HermesBot)
+- **Ringkasan:** Jembatan antara agent lokal di WSL2 dan Telegram menggunakan systemd user service dengan linger aktif agar tetap berjalan tanpa terminal terbuka.
 
-4. **HermesBot: Remote Control untuk Agent Lokal** (`2025`)
-   - Peran: Personal project
-   - Stack: Python, Bash, systemd, Telegram Bot API, WebSocket
-   - Repo: [github.com/sqiftree/HermesBot](https://github.com/sqiftree/HermesBot)
-   - Ringkasan: Jembatan antara agent lokal di WSL2 dan Telegram menggunakan systemd user service dengan linger aktif agar tetap berjalan tanpa terminal terbuka.
+---
 
 ## Pengalaman & Pendidikan
 
-Mengacu pada `src/data/experience.ts`:
-
 - **S1 Informatika, Universitas Sebelas Maret (UNS)** (`2024 - Sekarang`)
   - Fokus pada algoritma, struktur data, rekayasa perangkat lunak, serta praktik pengembangan web (antarmuka, validasi data, integrasi API).
-- **Programmer Divisi GCS, Bengawan UV Team UNS (tim Narash BUV)** (`2024 - Sekarang`)
+- **Programmer Divisi GCS, Bengawan UV Team UNS (tim Narash BUV)** (`2025 - Sekarang`)
   - Anggota tim yang meraih Juara 1 Divisi Racing Plane pada KRTI Nasional.
   - Membangun antarmuka GCS berbasis web untuk membaca telemetri MAVLink dan memetakan posisi wahana ke peta Leaflet, serta berkolaborasi dengan tim mekanik dan avionik saat uji komunikasi radio telemetri darat.
-- **Frontend Developer dan Desain Merek, Bingilo** (`2024`)
+- **Frontend Developer & Desain Merek, Bingilo** (`2024 - Sekarang`)
   - Membangun antarmuka pencatatan kas dengan Next.js, Tailwind CSS, dan validasi Zod, serta membuat identitas merek klien.
 
-## Tech Stack
-
-- Next.js 14.2 (App Router), React 18, TypeScript 5.7
-- Three.js 0.169, `@react-three/fiber`, `@react-three/drei`
-- Tailwind CSS 3.4, Lucide React
-- Docker & Docker Compose (WSL2)
+---
 
 ## Menjalankan Secara Lokal
 
@@ -69,6 +96,8 @@ npm install
 npm run dev
 ```
 
+---
+
 ## Struktur Direktori
 
 ```text
@@ -85,9 +114,11 @@ porto/
 └── package.json
 ```
 
-## Kontak
+---
 
-- Email: [yashif.vkt@gmail.com](mailto:yashif.vkt@gmail.com)
-- GitHub: [@sqiftree](https://github.com/sqiftree)
-- LinkedIn: [linkedin.com/in/yashif-victoriawan](https://www.linkedin.com/in/yashif-victoriawan/)
-- Instagram: [@yashifvictoriawan](https://instagram.com/yashifvictoriawan)
+<div align="center">
+
+**Yashif Victoriawan**  
+[Email](mailto:yashif.vkt@gmail.com) &middot; [GitHub](https://github.com/sqiftree) &middot; [LinkedIn](https://www.linkedin.com/in/yashif-victoriawan/) &middot; [Instagram](https://instagram.com/yashifvictoriawan)
+
+</div>
