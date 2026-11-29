@@ -16,7 +16,12 @@ export interface Project {
   id: string;
   title: string;
   tagline: string;
-  category: "Robotics & UAV" | "Frontend & Web" | "Mobile & Apps" | "Client & Public Sector";
+  category:
+    | "Robotics & UAV"
+    | "Frontend & Web"
+    | "Mobile & Apps"
+    | "Client & Public Sector"
+    | "Personal & Tooling";
   year: string;
   role: string;
   stack: string[];
@@ -128,6 +133,41 @@ export const projectsData: Project[] = [
       lessons:
         "Kalau alurnya sudah ditentukan paper, pekerjaan desain berubah menjadi soal urutan dan kejelasan, bukan soal selera.",
       links: {},
+    },
+  },
+  {
+    id: "hermesbot",
+    title: "HermesBot: Remote Control untuk Agent Lokal",
+    tagline:
+      "Menjembatani agent lokal di WSL2 ke Telegram, jadi perintah bisa dikirim dari HP tanpa membuka terminal.",
+    category: "Personal & Tooling",
+    // TODO(isi): sesuaikan tahun kalau bukan 2025.
+    year: "2025",
+    role: "Personal project",
+    stack: ["Python", "Bash", "systemd", "Telegram Bot API", "WebSocket"],
+    featured: true,
+    coverAccent: "#F5A524",
+    scopeTag: "Self project",
+    caseStudy: {
+      problem:
+        "Agent hanya hidup selama terminal terbuka. Begitu laptop ditinggal atau tab ditutup, sesi mati dan pekerjaan berhenti.",
+      role: "Membangun jembatan antara agent di WSL2 dan Telegram, termasuk urusan service supaya tetap hidup.",
+      solution:
+        "Agent dijalankan sebagai systemd user service dengan linger aktif, lalu dihubungkan ke Telegram. Sebagian script kecil menangani port, sinkron skill, dan notifikasi hasil kerja.",
+      myContribution: [
+        "Menyiapkan unit systemd dan linger agar gateway tetap jalan setelah terminal ditutup.",
+        "Menyusun pemetaan port dan script pendukung untuk dashboard serta API internal.",
+        "Menulis prosedur operasional: restart aman, pemulihan, dan audit akses repo.",
+      ],
+      results: [
+        "Dipakai harian untuk memberi perintah ke agent dari HP, termasuk saat sedang di luar.",
+        "Sesi tetap hidup tanpa terminal terbuka setelah linger dan keepalive dipasang.",
+      ],
+      lessons:
+        "Masalah \"gateway mati\" ternyata bukan bug kode, tapi soal lifecycle proses. Menaruhnya di systemd dan mengaktifkan linger menyelesaikannya lebih rapi daripada menambah retry.",
+      links: {
+        github: "https://github.com/sqiftree/HermesBot",
+      },
     },
   },
 ];

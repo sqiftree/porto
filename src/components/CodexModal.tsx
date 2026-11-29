@@ -208,6 +208,8 @@ function CapabilityRadarSVG() {
   );
 }
 
+const WEB_CATEGORIES: string[] = ["Frontend & Web", "Client & Public Sector", "Personal & Tooling"];
+
 export function CodexModal({ panelType, onClose, onOpenProject }: CodexModalProps) {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
@@ -235,8 +237,7 @@ export function CodexModal({ panelType, onClose, onOpenProject }: CodexModalProp
       if (!matchSearch) return false;
       if (category === "all") return true;
       if (category === "uav") return p.category === "Robotics & UAV";
-      if (category === "web")
-        return p.category === "Frontend & Web" || p.category === "Client & Public Sector";
+      if (category === "web") return WEB_CATEGORIES.includes(p.category);
       if (category === "mobile") return p.category === "Mobile & Apps";
       return true;
     });

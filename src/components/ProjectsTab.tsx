@@ -19,6 +19,7 @@ export function ProjectsTab({ onSelectProject }: ProjectsTabProps) {
     "Frontend & Web",
     "Mobile & Apps",
     "Client & Public Sector",
+    "Personal & Tooling",
   ];
 
   const filteredProjects = projectsData.filter((project) => {

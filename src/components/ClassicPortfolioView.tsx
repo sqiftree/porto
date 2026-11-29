@@ -39,6 +39,8 @@ const SNOW_SPECS = Array.from({ length: 28 }).map((_, i) => ({
   opacity: 0.25 + (i % 4) * 0.14,
 }));
 
+const WEB_CATEGORIES: string[] = ["Frontend & Web", "Client & Public Sector", "Personal & Tooling"];
+
 export function ClassicPortfolioView({
   onEnterCastle,
   onOpenProject,
@@ -70,8 +72,7 @@ export function ClassicPortfolioView({
       if (!matchSearch) return false;
       if (selectedCategory === "all") return true;
       if (selectedCategory === "uav") return p.category === "Robotics & UAV";
-      if (selectedCategory === "web")
-        return p.category === "Frontend & Web" || p.category === "Client & Public Sector";
+      if (selectedCategory === "web") return WEB_CATEGORIES.includes(p.category);
       if (selectedCategory === "mobile") return p.category === "Mobile & Apps";
       return true;
     });
