@@ -27,174 +27,107 @@ export interface Project {
   caseStudy: ProjectCaseStudy;
 }
 
+// Tiga proyek yang dijual. Tugas kuliah dan prototipe latihan tidak dimuat
+// karena tidak menambah sinyal untuk perekrut.
 export const projectsData: Project[] = [
   {
     id: "narash-buv",
-    title: "Narash BUV — Ground Control Station (GCS)",
-    tagline: "Antarmuka Ground Control Station berbasis web untuk visualisasi telemetri wahana Narash BUV pada tim Bengawan UV UNS.",
+    title: "Narash BUV: Ground Control Station",
+    tagline:
+      "Dashboard stasiun darat untuk tim UAV Bengawan UV UNS. Attitude, posisi GPS, altitude, dan tegangan baterai terbaca dalam satu layar.",
     category: "Robotics & UAV",
     year: "2024–Sekarang",
     role: "GCS & Telemetry Programmer",
-    stack: ["React", "TypeScript", "MAVLink", "Leaflet", "WebSockets", "Tailwind CSS"],
+    stack: ["React", "TypeScript", "MAVLink", "Leaflet", "WebSockets"],
     featured: true,
     coverAccent: "#0062FF",
     scopeTag: "Bengawan UV UNS",
-    repoUrl: "https://github.com/sqiftree",
     caseStudy: {
       problem:
-        "Operator darat wahana tanpa awak membutuhkan dashboard pemantau data penerbangan (attitude horizon, koordinat GPS, altitude, dan status daya) yang mudah dibaca secara langsung dari stasiun darat.",
-      role: "Programmer GCS pada sub-tim Narash BUV (Bengawan UV Team UNS), berfokus pada pengembangan antarmuka visual stasiun kendali darat dan integrasi pembacaan telemetri MAVLink.",
+        "Operator butuh membaca kondisi wahana saat uji lapangan. Data mentah MAVLink tidak praktis dibaca sambil mengawasi pesawat.",
+      role: "Programmer GCS di sub-tim Narash BUV, mengerjakan antarmuka stasiun darat dan pembacaan telemetri.",
       solution:
-        "Membangun dashboard stasiun kendali darat berbasis web yang memetakan data koordinat ke peta interaktif Leaflet serta instrumen status wahana yang bersih dan mudah dipantau.",
+        "Dashboard web yang memetakan koordinat ke Leaflet dan menampilkan instrumen terbang: artificial horizon, heading, altitude, dan voltase baterai.",
       myContribution: [
-        "Merancang antarmuka pemantauan status penerbangan (altitude, heading, artificial horizon, voltase baterai).",
-        "Mengintegrasikan peta interaktif Leaflet untuk pelacakan pergerakan koordinat wahana.",
-        "Menyusun tata letak dashboard yang responsif dan mengutamakan kenyamanan pandangan operator saat pengujian."
+        "Membangun instrumen penerbangan: artificial horizon, heading, altitude, dan voltase baterai.",
+        "Menghubungkan posisi wahana ke peta Leaflet dari aliran data MAVLink.",
+        "Menyusun layout dashboard agar terbaca di layar laptop saat uji lapangan.",
       ],
       results: [
-        "Membantu sub-tim Narash BUV dalam proses uji coba komunikasi data telemetri darat.",
-        "Memberikan alternatif antarmuka visual yang ringan untuk keperluan observasi pengujian wahana."
+        // TODO(isi): ganti dengan jumlah sesi uji yang benar-benar diikuti.
+        "Dipakai tim untuk memantau telemetri pada sesi uji darat.",
+        "Posisi wahana diperbarui langsung dari aliran MAVLink tanpa muat ulang halaman.",
       ],
       lessons:
-        "Dalam sistem kendali darat, kejelasan pembacaan instrumen dan kestabilan tampilan jauh lebih krusial dibandingkan efek visual yang terlalu padat.",
-      links: {
-        github: "https://github.com/sqiftree"
-      }
-    }
+        "Di stasiun darat, keterbacaan instrumen lebih menentukan daripada animasi. Satu angka yang salah baca lebih mahal daripada tampilan yang membosankan.",
+      // TODO(isi): kalau repo GCS private, biarkan kosong. Jangan arahkan ke profil.
+      links: {},
+    },
   },
   {
     id: "bingilo-ledger",
-    title: "Bingilo — Aplikasi Pembukuan Kas",
-    tagline: "Aplikasi web pembukuan kas dan pencatatan transaksi terstruktur untuk membantu pengelolaan keuangan harian UMKM.",
-    category: "Frontend & Web",
+    title: "Bingilo: Pembukuan Kas untuk Klien UMKM",
+    tagline:
+      "Aplikasi pencatatan kas harian untuk klien usaha mikro, termasuk identitas merek yang dipakai di produknya.",
+    category: "Client & Public Sector",
     year: "2024",
-    role: "Frontend Developer",
+    role: "Frontend Developer dan desain merek",
     stack: ["Next.js", "TypeScript", "Tailwind CSS", "Zod"],
     featured: true,
     coverAccent: "#FF5500",
-    scopeTag: "Web App Solution",
-    repoUrl: "https://github.com/sqiftree",
+    scopeTag: "Klien UMKM",
     caseStudy: {
       problem:
-        "Pelaku usaha mikro dan staf non-teknis membutuhkan aplikasi pencatatan kas masuk dan keluar yang sederhana, cepat diinput, dan minim potensi salah catat nominal.",
-      role: "Frontend Developer yang merancang tata letak dan logika form interaktif pencatatan kas harian.",
+        "Pemilik usaha mencatat kas secara manual. Salah nominal sulit dilacak dan rekap bulanan memakan waktu.",
+      role: "Frontend developer yang mengerjakan alur input kas sekaligus identitas merek klien.",
       solution:
-        "Membangun antarmuka berbasis Next.js dengan validasi form Zod real-time untuk memastikan setiap transaksi kas memiliki format nominal dan tanggal yang benar.",
+        "Form pencatatan kas dengan validasi Zod, daftar transaksi, dan rekap harian. Identitas merek dibuat agar aplikasi terasa sebagai produk klien, bukan template.",
       myContribution: [
-        "Membangun komponen UI dashboard transaksi kas menggunakan Next.js dan Tailwind CSS.",
-        "Menerapkan validasi skema form berbasis Zod untuk mencegah kesalahan input pengguna.",
-        "Mengoptimalkan alur interaksi pencatatan agar nyaman digunakan melalui keyboard pada perangkat desktop dan laptop."
+        "Membangun form kas masuk dan keluar dengan validasi nominal serta tanggal.",
+        "Menyusun daftar transaksi dan rekap harian yang bisa dibaca tanpa istilah akuntansi.",
+        "Membuat identitas merek: logo, palet warna, dan penerapannya di antarmuka.",
       ],
       results: [
-        "Mempermudah pengguna dalam mencatat arus kas harian tanpa kebingungan fungsi akuntansi yang rumit.",
-        "Tampilan form bersih dengan pesan validasi yang jelas bagi pengguna."
+        // TODO(isi): sebut siapa kliennya dan dipakai untuk apa, kalau boleh disebut.
+        "Dipakai klien untuk mencatat arus kas harian.",
+        "Nominal yang salah format tertahan di form sebelum tersimpan.",
       ],
       lessons:
-        "Mendengarkan kebiasaan input data pengguna secara nyata sangat membantu dalam merancang formulir yang cepat dan tidak melelahkan.",
-      links: {
-        github: "https://github.com/sqiftree"
-      }
-    }
+        "Klien menilai aplikasi dari seberapa cepat dia bisa mencatat satu transaksi, bukan dari jumlah fitur.",
+      // TODO(isi): tautan repo atau demo kalau ada yang boleh dibuka publik.
+      links: {},
+    },
   },
   {
-    id: "website-desa-jetis",
-    title: "Website Desa Jetis Karanganyar",
-    tagline: "Portal layanan informasi publik, profil wilayah, dan transparansi kegiatan warga Desa Jetis, Jaten, Karanganyar.",
-    category: "Client & Public Sector",
-    year: "2024",
-    role: "Web Developer",
-    stack: ["HTML5", "CSS3", "JavaScript", "Tailwind CSS", "Responsive Design"],
-    featured: true,
-    coverAccent: "#059669",
-    scopeTag: "Portal Layanan Publik",
-    repoUrl: "https://github.com/sqiftree/website-desa-jetis",
-    caseStudy: {
-      problem:
-        "Masyarakat Desa Jetis dan pihak luar memerlukan sarana informasi digital resmi yang mudah diakses lewat ponsel pintar untuk mengetahui profil, pengumuman, dan kontak layanan desa.",
-      role: "Web Developer yang merancang dan membangun website profil dan informasi desa.",
-      solution:
-        "Mengembangkan website profil desa berbasis web statis yang ringan, mudah dibaca di layar ponsel, dan terstruktur dengan rapi.",
-      myContribution: [
-        "Merancang struktur informasi profil desa, susunan perangkat desa, dan publikasi pengumuman kegiatan.",
-        "Mengoptimalkan tata letak responsif agar nyaman dibaca warga melalui koneksi seluler.",
-        "Mempublikasikan kode secara terbuka dan terdokumentasi di repositori GitHub `sqiftree/website-desa-jetis`."
-      ],
-      results: [
-        "Website resmi profil desa dapat diakses oleh masyarakat umum secara online.",
-        "Repositori kode terdokumentasi secara publik di GitHub."
-      ],
-      lessons:
-        "Membangun situs layanan masyarakat mengutamakan navigasi yang ramah pembaca awam dan pemilihan ukuran font yang mudah dibaca.",
-      links: {
-        github: "https://github.com/sqiftree/website-desa-jetis"
-      }
-    }
-  },
-  {
-    id: "halombg-mobile",
-    title: "HaloMBG — Mobile App Interface",
-    tagline: "Eksplorasi antarmuka aplikasi seluler berbasis Android Kotlin dengan prinsip Material Design.",
-    category: "Mobile & Apps",
-    year: "2024",
-    role: "Android Developer",
-    stack: ["Kotlin", "Android SDK", "Material Design", "Gradle"],
-    featured: true,
-    coverAccent: "#8B5CF6",
-    scopeTag: "Kotlin Android",
-    repoUrl: "https://github.com/sqiftree/HaloMBG-mobile",
-    caseStudy: {
-      problem:
-        "Kebutuhan eksplorasi antarmuka seluler yang modern dan terstruktur untuk alur layanan interaktif pada platform Android.",
-      role: "Android Developer mengeksplorasi perancangan antarmuka aplikasi seluler menggunakan Kotlin dan Android SDK.",
-      solution:
-        "Mengimplementasikan komponen UI native Android dengan berpedoman pada panduan Material Design agar konsisten dan nyaman dipandang.",
-      myContribution: [
-        "Menyusun komponen antarmuka pengguna berbasis Kotlin dan XML/Material Components.",
-        "Mengatur navigasi antar layar dan alur interaksi form dasar pada aplikasi.",
-        "Mengelola struktur repositori dan konfigurasi build Gradle di GitHub `sqiftree/HaloMBG-mobile`."
-      ],
-      results: [
-        "Prototipe antarmuka aplikasi berhasil dijalankan pada perangkat pengujian Android.",
-        "Repositori kode terbuka dan tersusun rapi di GitHub."
-      ],
-      lessons:
-        "Memahami arsitektur Activity dan Fragment pada Kotlin menjadi fondasi penting dalam membangun aplikasi mobile Android yang stabil.",
-      links: {
-        github: "https://github.com/sqiftree/HaloMBG-mobile"
-      }
-    }
-  },
-  {
-    id: "prototype-neomypertamina",
-    title: "Prototype NEO MyPertamina",
-    tagline: "Eksplorasi konsep antarmuka interaktif web untuk perbaikan alur pemilihan produk bahan bakar dan pembayaran digital.",
+    id: "tapclinic",
+    title: "TapClinic: Prototipe Antarmuka Klinik",
+    tagline:
+      "Prototipe antarmuka layanan klinik yang diturunkan dari paper, dengan alur pasien yang sudah ditentukan sebelum desain dimulai.",
     category: "Frontend & Web",
-    year: "2024",
-    role: "Frontend & UI Prototyper",
-    stack: ["HTML5", "CSS3", "JavaScript", "Figma", "UI/UX"],
-    featured: false,
-    coverAccent: "#EC4899",
-    scopeTag: "Eksplorasi UI/UX",
-    repoUrl: "https://github.com/sqiftree/prototype_NEOMyPertamina",
+    year: "2025",
+    role: "UI/UX dan frontend",
+    stack: ["HTML", "Tailwind CSS", "JavaScript"],
+    featured: true,
+    coverAccent: "#0EA5E9",
+    scopeTag: "Berbasis paper",
     caseStudy: {
       problem:
-        "Mengeksplorasi perbaikan pengalaman pengguna (UX) pada transaksi aplikasi layanan publik agar alur pembayaran lebih ringkas dan jelas bagi pengendara.",
-      role: "UI Prototyper yang mengeksplorasi konsep tata letak baru dan menerjemahkannya ke dalam prototipe web interaktif.",
+        "Alur layanan klinik sering membingungkan pasien baru. Paper yang mendasarinya sudah memetakan langkahnya, tapi belum ada bentuk interaktif yang bisa dicoba.",
+      role: "Menerjemahkan alur pada paper menjadi prototipe antarmuka yang bisa diklik.",
       solution:
-        "Membangun prototipe web interaktif 'NEO MyPertamina' yang mendemonstrasikan penyederhanaan langkah pada proses pengisian saldo dan pemilihan bahan bakar.",
+        "Prototipe web yang mengikuti urutan langkah dari paper, dari pendaftaran sampai antrean, tanpa menambah fitur di luar cakupan paper.",
       myContribution: [
-        "Mengeksplorasi wireframe dan tata letak UI yang lebih bersih dan minim distraksi.",
-        "Membangun prototipe berbasis web dengan interaksi tombol dan feedback transaksi yang jelas.",
-        "Mendokumentasikan konsep pada repositori GitHub `sqiftree/prototype_NEOMyPertamina`."
+        "Memetakan alur dari paper menjadi rangkaian layar.",
+        "Membangun prototipe interaktif dengan navigasi antar langkah.",
+        "Menjaga bentuk visual tetap konsisten di setiap layar.",
       ],
       results: [
-        "Menjadi bahan studi perancangan antarmuka dan portofolio eksplorasi UI/UX interaktif."
+        "Alur dari paper bisa dicoba langsung, bukan hanya dibaca.",
+        // TODO(isi): tautkan paper atau dokumentasinya kalau ada.
       ],
       lessons:
-        "Desain antarmuka yang baik berfokus pada pengurangan kebingungan pengguna di setiap langkah transaksi.",
-      links: {
-        github: "https://github.com/sqiftree/prototype_NEOMyPertamina"
-      }
-    }
-  }
+        "Kalau alurnya sudah ditentukan paper, pekerjaan desain berubah menjadi soal urutan dan kejelasan, bukan soal selera.",
+      links: {},
+    },
+  },
 ];
