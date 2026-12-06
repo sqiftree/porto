@@ -38,7 +38,7 @@ export const viewport = {
 export const metadata: Metadata = {
   title: "Castle Sqiftree · Yashif Victoriawan | Portofolio Rekayasa Web & 3D",
   description:
-    "Jelajahi Castle Sqiftree: portofolio rekayasa 3D dan ringkasan studi kasus Yashif Victoriawan (@sqiftree). Mahasiswa S1 Informatika UNS '24 & Programmer GCS Bengawan UV Team (Narash BUV).",
+    "Jelajahi Castle Sqiftree: portofolio rekayasa 3D dan ringkasan studi kasus Yashif Victoriawan (@sqiftree). Mahasiswa S1 Informatika UNS '24 & Divisi Aero GCS Programming di Bengawan UV Team UNS (Narash BUV).",
   keywords: [
     "Yashif Victoriawan",
     "sqiftree",

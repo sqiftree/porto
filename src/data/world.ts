@@ -111,6 +111,49 @@ export const CASTLE_WALLS: [number, number, number, number][] = [
   [10, -8, 8.0, 0.45],
 ];
 
+/**
+ * Solid prop & column AABB obstacles: [centerX, centerZ, widthX, depthZ]
+ * Checked for player movement & auto-walk routing (camera sweep uses CASTLE_WALLS only).
+ */
+export const CASTLE_OBSTACLES: [number, number, number, number][] = [
+  // Courtyard Frozen Fountain
+  [-5.4, 7.5, 3.6, 3.6],
+  // Central Clockwork Labyrinth Pedestal
+  [0, -6.2, 1.35, 1.35],
+  // Main Hall Raised Dais & Lectern back edge
+  [0, -13.9, 4.8, 2.0],
+  // 6 Main Hall Stone Columns
+  [-4.2, -2.5, 0.95, 0.95],
+  [4.2, -2.5, 0.95, 0.95],
+  [-4.2, -8.0, 0.95, 0.95],
+  [4.2, -8.0, 0.95, 0.95],
+  [-4.2, -13.2, 0.95, 0.95],
+  [4.2, -13.2, 0.95, 0.95],
+];
+
+/**
+ * Clamps any floor click coordinate to valid walkable Castle & Courtyard areas
+ * so clicking distant snowy mountains never traps auto-walk behind parapets.
+ */
+export function clampFloorTarget(x: number, z: number): [number, number] {
+  if (z > 15) {
+    return [
+      Math.max(-3.2, Math.min(3.2, x)),
+      Math.max(15.1, Math.min(21.2, z)),
+    ];
+  }
+  if (z > 0.4) {
+    return [
+      Math.max(-10.2, Math.min(10.2, x)),
+      Math.max(0.5, Math.min(14.5, z)),
+    ];
+  }
+  return [
+    Math.max(-13.2, Math.min(13.2, x)),
+    Math.max(-15.2, Math.min(0.4, z)),
+  ];
+}
+
 export const CHAMBERS: ChamberDef[] = [
   {
     id: "about",
@@ -260,14 +303,16 @@ export const WAYPOINT_GRAPH: WaypointNode[] = [
     id: "wp-hall-south",
     x: 0,
     z: -3.5,
-    neighbors: ["wp-portico", "wp-hall-mid", "wp-west-door-s", "wp-east-door-s", "wp-labyrinth"],
+    neighbors: ["wp-portico", "wp-aisle-w", "wp-aisle-e", "wp-west-door-s", "wp-east-door-s", "wp-labyrinth"],
   },
-  { id: "wp-labyrinth", x: 0, z: -4.6, neighbors: ["wp-hall-south", "wp-hall-mid"] },
+  { id: "wp-labyrinth", x: 0, z: -4.6, neighbors: ["wp-hall-south", "wp-aisle-w", "wp-aisle-e"] },
+  { id: "wp-aisle-w", x: -2.2, z: -6.2, neighbors: ["wp-hall-south", "wp-labyrinth", "wp-hall-mid"] },
+  { id: "wp-aisle-e", x: 2.2, z: -6.2, neighbors: ["wp-hall-south", "wp-labyrinth", "wp-hall-mid"] },
   {
     id: "wp-hall-mid",
     x: 0,
     z: -10.5,
-    neighbors: ["wp-hall-south", "wp-labyrinth", "wp-about", "wp-west-door-n", "wp-east-door-n"],
+    neighbors: ["wp-aisle-w", "wp-aisle-e", "wp-about", "wp-west-door-n", "wp-east-door-n"],
   },
   { id: "wp-about", x: 0, z: -10.5, neighbors: ["wp-hall-mid"] },
 
@@ -302,7 +347,7 @@ function segmentCrossesWall(x1: number, z1: number, x2: number, z2: number): boo
     const t = i / steps;
     const px = x1 + (x2 - x1) * t;
     const pz = z1 + (z2 - z1) * t;
-    for (const [cx, cz, w, d] of CASTLE_WALLS) {
+    for (const [cx, cz, w, d] of [...CASTLE_WALLS, ...CASTLE_OBSTACLES]) {
       if (Math.abs(px - cx) < w / 2 + radius && Math.abs(pz - cz) < d / 2 + radius) {
         return true;
       }

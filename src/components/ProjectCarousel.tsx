@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { Project, projectsData } from "@/data/projects";
-import { ChevronLeft, ChevronRight, ArrowUpRight, Cpu, Sparkles, ShieldCheck, Layers, ExternalLink } from "lucide-react";
+import { ChevronLeft, ChevronRight, ArrowUpRight, Cpu, Sparkles, ShieldCheck, Layers } from "lucide-react";
 
 interface ProjectCarouselProps {
   onSelectProject: (project: Project) => void;
@@ -18,17 +18,17 @@ export function ProjectCarousel({ onSelectProject }: ProjectCarouselProps) {
   // Show 3 items per view on desktop, 1 on mobile
   const visibleCount = 3;
 
-  const nextSlide = () => {
+  const nextSlide = useCallback(() => {
     setDirection("next");
     setStartIndex((prev) => (prev + 1) % total);
     setAnimatingKey((k) => k + 1);
-  };
+  }, [total]);
 
-  const prevSlide = () => {
+  const prevSlide = useCallback(() => {
     setDirection("prev");
     setStartIndex((prev) => (prev - 1 + total) % total);
     setAnimatingKey((k) => k + 1);
-  };
+  }, [total]);
 
   const goToSlide = (idx: number) => {
     if (idx === startIndex) return;
@@ -46,7 +46,7 @@ export function ProjectCarousel({ onSelectProject }: ProjectCarouselProps) {
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  }, [nextSlide, prevSlide]);
 
   // Compute visible projects with cyclic wrap-around
   const visibleProjects = Array.from({ length: visibleCount }, (_, i) => {

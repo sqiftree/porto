@@ -17,7 +17,7 @@ export function ProjectCard({ project, onSelect, index }: ProjectCardProps) {
       case "Mobile & Apps":
         return <Sparkles className="w-3.5 h-3.5 text-highlight" />;
       case "Client & Public Sector":
-        return <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />;
+        return <ShieldCheck className="w-3.5 h-3.5 text-gold" />;
       default:
         return <Layers className="w-3.5 h-3.5 text-indigo-400" />;
     }

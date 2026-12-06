@@ -20,6 +20,7 @@ const config: Config = {
           bright: "var(--clr-crimson-bright)",
         },
         frost: "var(--clr-frost)",
+        verdigris: "var(--clr-verdigris)",
         gold: {
           DEFAULT: "var(--clr-gold)",
           light: "var(--clr-gold-light)",

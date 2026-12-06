@@ -46,7 +46,7 @@ Buka / (Mode Kastel 3D)
      - Klik "Continue (N/6)" (muncul bila ada progres tersimpan di localStorage "castle-sqiftree-save-v1") -> langsung ke Fase "play"
      - Klik "OPEN CLASSIC CODEX" -> pindah instan ke /?mode=classic
   -> Fase "play": navigasi ruang kastel
-     - Gerak manual: WASD + Shift (lari dengan bar stamina), drag mouse rotasi kamera, klik lantai untuk berjalan, atau D-pad sentuh di layar mobile
+     - Gerak manual: WASD + Shift (lari dengan bar stamina), drag mouse rotasi kamera, atau analog virtual sentuh di layar mobile
      - Navigasi cepat bebas tersangkut: klik nama ruang di bilah atas, jurnal "EXPEDITION LOG", atau peta cetak biru SVG [M] (`CastleMapModal`) untuk menjalankan auto-walk berbasis BFS (`findWaypointPath` pada `WAYPOINT_GRAPH`, lebar pintu >= 3.6m)
   -> Interaksi Meja Artefak / Pedestal Ruang (radius < 3.0m atau tekan [E]):
      - 6 Ruang Inti (`about`, `uav`, `skills`, `projects`, `experience`, `contact`) -> membuka `CodexModal` (+100 Lei saat pertama ditemukan)
@@ -62,13 +62,13 @@ Buka / (Mode Kastel 3D)
 
 Halaman memakai pembungkus pusat `max-w-6xl mx-auto px-5` dengan pemisah antarbagian `border-t border-border/60` dan lima penanda bagian bernomor Romawi:
 
-1. **Header Navigasi Tetap (`fixed top-0 z-40`):** merek `SQIFTREE · Mode Baca Perekrut`, tautan jangkar (`#about`, `#projects`, `#skills`, `#experience`, `#contact`), tombol aksen merah-emas `MASUK KASTEL 3D`, serta menu lipat mobile (`md:hidden`).
-2. **Hero (`min-h-[88vh]`):** latar ilustrasi `/castle-village-hero.png` berlapis gradien gelap `obsidian` untuk menjaga keterbacaan teks, identitas utama, strip 4 kotak ringkasan cepat (`4 Proyek Terverifikasi`, `Juara 1 KRTI`, `Next.js & Zod`, `MAVLink GCS`), dan dua CTA utama.
-3. **Bagian I · Profil & Fokus Rekayasa (`#about`):** grid `lg:grid-cols-12` yang membagi narasi fokus teknis + kutipan prinsip desain (`lg:col-span-7`) dengan panel `LINIMASA AKTIF` (`lg:col-span-5`).
-4. **Bagian II · Studi Kasus Terverifikasi (`#projects`):** bilah pencarian teks + grup tombol filter ber-atribut `aria-pressed`, diikuti grid `md:grid-cols-2` berisi kartu studi kasus lengkap dengan penanda `scopeTag`, kutipan `paperTitle` (bila ada), daftar `stack`, tombol `Buka Studi Kasus`, serta tombol tautan langsung (`Demo`, `Paper`, `Repo`).
-5. **Bagian III · Bukti Keahlian (`#skills`):** grid `lg:grid-cols-12` yang memasangkan `RankedSkillList` (`lg:col-span-8`) dengan panel samping `Sebaran Bukti per Domain` (`lg:col-span-4`) yang memvisualisasikan `capabilityRadarData` sebagai 4 kotak indikator bertingkat (`grid-cols-4`) beserta penjelasan `basis`.
-6. **Bagian IV · Riwayat & Verifikasi (`#experience`):** pita penghargaan tim Juara 1 KRTI Nasional (ditulis jujur sebagai capaian tim Bengawan UV Team UNS), diikuti grid `lg:grid-cols-12` antara daftar `experienceData` (`lg:col-span-7`) dan kartu `CATATAN MUTU PROYEK` (`lg:col-span-5`).
-7. **Bagian V · Kontak Langsung (`#contact`) & Footer:** kartu kontak ringkas dengan tombol salin alamat email (`navigator.clipboard.writeText`), tautan `mailto:`, tautan profil eksternal (`GitHub`, `LinkedIn`, `Instagram`), footer pengalih mode, dan tombol mengambang `Kembali ke atas` saat guliran melewati `420px`.
+1. **Header Mengambang Transparan & Waypoint Rail:** `fixed top-0 z-40` transparan di puncak Hero dan berubah menjadi kaca gelap berlapis `backdrop-blur-xl` saat gulir, dilengkapi logo perisai gotik `SQIFTREE`, indikator titik berlian emas aktif, bilah progres gulir `1.5px`, tombol chamfered portal `.btn-filigree-portal` (`KASTEL 3D`), serta rel navigasi titik berlian (`Chapter Waypoint Rail`) di sisi kanan layar lebar (`xl:flex`).
+2. **Hero Sinematik Satu Layar (`min-h-[100dvh]`):** latar kastel `/castle-village-hero.png` dengan paralaks kedalaman gulir, cahaya hangat mengikuti kursor, partikel bara emas naik halus (`.gold-ember`), tipografi bertopeng (`MaskTextReveal`), dua tombol chamfered `.btn-filigree-gold` dan `.btn-filigree-glass`, serta strip jangkar arsitektural berisi 3 pilar fakta (`Kompetisi Tim`, `Divisi Riset`, `Fokus Utama`) tanpa teks berjalan.
+3. **Bagian I · Profil & Fokus Karya (`#about`):** dibuka `ChapterHeading` berangka Romawi sebaris di atas judul tanpa margin negatif tumpang-tindih, memadukan pelat potret berbingkai garis emas (`.medieval-plate`) dengan narasi ringkas dan linimasa horizontal (`2024`, `2025`, `2026`).
+4. **Bagian II · Karya Pilihan (`#projects`):** bilah tab garis bawah minimalis dan pencarian bergaris bawah, diikuti grid `md:grid-cols-2` berisi `SpotlightCard` bermuatan header SVG arsitektural unik tiap proyek (`ProjectPlateArt`), spotlight kursor radial, tilt 3D ringan, penanda `scopeTag`, daftar `stack`, tombol `Buka Studi Kasus`, serta tautan langsung (`Demo`, `Paper`, `Repo`).
+5. **Bagian III · Arsenal Teknis (`#skills`):** grid `lg:grid-cols-12` yang memasangkan `RankedSkillList` terbuka bertab garis bawah (`lg:col-span-8`) dengan stele samping `Sebaran Bukti per Domain` (`lg:col-span-4`) yang memvisualisasikan `capabilityRadarData` (`grid-cols-4`).
+6. **Bagian IV · Kronik & Mutu Rekayasa (`#experience`):** plakat tim KRTI 2026 (`Bengawan UV Team UNS`, wahana `Narash BUV`, `Divisi Racing Plane`, `Divisi Aero GCS Programming`), diikuti tulang linimasa vertikal terbuka (`experienceData`, `lg:col-span-7`) dan daftar `CATATAN MUTU PROYEK` (`lg:col-span-5`).
+7. **Bagian V · Kontak (`#contact`) & Cathedral Footer:** komposisi terpusat simetris dengan tombol salin email (`.btn-filigree-gold`), `mailto:` (`.btn-filigree-glass`), tautan profil eksternal (`GitHub`, `LinkedIn`, `Instagram`), footer dengan garis cakrawala emas memudar dari tengah ke tepi, dan tombol mengambang `Kembali ke atas` saat guliran melewati `420px`.
 
 ### 3.2 Matriks Bukti Keahlian (`RankedSkillList.tsx`)
 
@@ -77,7 +77,7 @@ Halaman memakai pembungkus pusat `max-w-6xl mx-auto px-5` dengan pemisah antarba
   - `Utama` (emas): dipakai berulang di beberapa proyek aktif.
   - `Aktif` (biru es `frost`): teruji pada proyek nyata atau riset tim.
   - `Fondasi` (abu batu `crypt`): dasar akademik kurikulum Informatika UNS atau eksplorasi mandiri.
-- Menyediakan filter kategori (`Semua`, `Frontend & Web`, `UAV & Telemetri`, `Validasi & QA`, `Bahasa & Tooling`) lengkap dengan jumlah item per kategori dan status `aria-pressed`.
+- Menyediakan filter kategori bersih (`Semua`, `Frontend & Web`, `UAV & Telemetri`, `Validasi & QA`, `Bahasa & Tooling`) dengan status `aria-pressed`.
 - Merender setiap `SkillProof` secara kontekstual:
   1. Jika `proof.projectId` cocok dengan `projectsData` dan `onSelectProject` tersedia, dirender sebagai `<button>` berikon panah yang langsung membuka `ProjectModal` studi kasus terkait.
   2. Jika `proof.href` tersedia, dirender sebagai tautan `<a>` eksternal aman (`target="_blank" rel="noopener noreferrer"`).
@@ -90,18 +90,18 @@ Halaman memakai pembungkus pusat `max-w-6xl mx-auto px-5` dengan pemisah antarba
   - Header metadata: `category`, `scopeTag`, `year`, judul, tagline, dan tombol tutup.
   - Pita ringkas 3 kolom: `Peran`, `Periode`, dan `Konteks`.
   - Kotak rujukan naskah studi (`paperTitle`) khusus proyek berbasis riset seperti TapClinic.
-  - Lima seksi bernomor tetap: `01 / Masalah & Kebutuhan Sistem`, `02 / Arsitektur & Pendekatan Teknis`, `03 / Kontribusi Nyata`, `04 / Hasil Terverifikasi`, dan `05 / Catatan Rekayasa`, diikuti daftar `Tech Stack & Libraries`.
-  - Footer aksi yang jujur: hanya menampilkan tombol `Coba Demo Langsung`, `Baca Naskah Studi`, atau `Repositori GitHub` apabila field tautannya terisi. Bila ketiganya kosong (seperti pada artefak internal tim atau klien privat), footer menampilkan keterangan eksplisit `"Artefak internal tim / klien privat (tanpa tautan publik)"`.
+  - Lima seksi bernomor tetap: `01 / Masalah & Kebutuhan Sistem`, `02 / Arsitektur & Pendekatan Teknis`, `03 / Kontribusi Nyata`, `04 / Dampak & Implementasi`, dan `05 / Catatan Rekayasa`, diikuti daftar `Tech Stack & Libraries`.
+  - Footer aksi yang jujur: hanya menampilkan tombol `Coba Demo Langsung`, `Baca Naskah Studi`, atau `Repositori GitHub` apabila field tautannya terisi. Bila ketiganya kosong (seperti pada artefak internal tim atau klien privat), footer menampilkan keterangan eksplisit `"Repositori internal tim & klien privat"`.
 
 ### 3.4 Panel Arsip Ruang Kastel (`CodexModal.tsx`)
 
 - Dialog berlapis `z-[65]` yang memetakan 6 ruang kastel (`CHAMBERS` dengan `isPortfolioChamber: true`) ke panel antarmuka terfokus:
   - `about` (Main Hall): potret lanskap kastel, tabel ringkas domisili/studi/tim/status magang, dan ringkasan fokus rekayasa.
   - `uav` (Clockwork Observatory): menyematkan `MavlinkSimulatorWidget` berupa instrumen SVG Artificial Horizon interaktif (mode terbang otomatis 90ms atau slider manual Pitch `-25..25°` dan Roll `-45..45°`, lengkap pembacaan Altitude, Airspeed, Heading, dan Link/Battery) di atas ringkasan studi kasus `narash-buv`.
-  - `projects` (Artisan Atelier): pencarian instan dan filter kategori untuk 4 artefak perangkat lunak, masing-masing membuka `ProjectModal` saat diklik.
+  - `projects` (Artisan Atelier): pencarian instan dan filter kategori untuk artefak perangkat lunak, masing-masing membuka `ProjectModal` saat diklik.
   - `skills` (Grand Library): memadukan `CapabilityRadarSVG` berskala 4 cincin dengan daftar keahlian ber-chip bukti yang dapat diklik untuk membuka `ProjectModal` atau repositori.
-  - `experience` (Hall of Chronicles): memiliki sub-tab `Chronicles & Prestasi` (riwayat pendidikan, Bengawan UV KRTI, proyek klien) dan `QA Audit Report` (4 kartu `qaMetrics` + daftar lengkap `testCasesData`).
-  - `contact` (Merchant's Study): tombol salin email, daftar kanal sosial, dan formulir `Dispatch a Raven` yang merakit tautan `mailto:` otomatis dari subjek dan isi pesan.
+  - `experience` (Hall of Chronicles): memiliki sub-tab `Riwayat & Prestasi` (riwayat pendidikan, Bengawan UV KRTI, proyek klien) dan `Standar Mutu & QA` (4 kartu `qaMetrics` + daftar lengkap `testCasesData`).
+  - `contact` (Merchant's Study): tombol salin email, daftar kanal sosial, dan formulir `Kirim Pesan Langsung` yang merakit tautan `mailto:` otomatis dari subjek dan isi pesan.
 
 ### 3.5 Tab Pemeriksaan Mutu (`QATestingTab.tsx`)
 
@@ -117,7 +117,7 @@ Halaman memakai pembungkus pusat `max-w-6xl mx-auto px-5` dengan pemisah antarba
   - Kanan atas: tombol ganti kamera `[V]` (`OTS VIEW`, `FIRST PERSON`, `CASTLE CAM`), sakelar lentera `[L]`, tombol peta `[M]`, sakelar jurnal `EXPEDITION LOG`, sakelar audio, dan tombol utama `MODE PEREKRUT`.
   - Kanan tengah (`lg:flex`): panel lipat `EXPEDITION LOG` berisi daftar checklist ketujuh titik tujuan.
   - Tengah bawah: prompt interaksi diegetik `[E]` yang muncul otomatis ketika jarak pemain ke pedestal ruang kurang dari ambang interaksi, serta pita notifikasi pencapaian di tengah atas.
-  - Kiri bawah (`md:flex`) vs Bawah layar sentuh (`md:hidden` saat `isTouchDevice`): bar stamina & legenda kontrol keyboard di desktop, atau kontrol arah D-pad sentuh + tombol bulat `MAP` dan `OPEN [E]` di perangkat mobile.
+  - Bawah HUD (`Band 3`): bar stamina & legenda kontrol keyboard di desktop, atau analog virtual sentuh + tombol `MAP` dan `OPEN [E]` di perangkat mobile.
 - **`CastleMapModal` (`z-[70]`):** peta cetak biru SVG (`viewBox="0 0 500 460"`) yang memproyeksikan posisi langsung pemain `(playerX, playerZ)`, status ruang (`✓` selesai atau `◆` belum dibuka), lokasi medali biru yang tersisa, serta daftar petunjuk dan tombol auto-walk.
 - **`LabyrinthMiniGame` (`z-[75]`):** permainan ketangkasan bola perak berbasis `<canvas>` 2D (`440x340`) dengan deteksi tumbukan dinding AABB, tiga permata rune, lubang abyss, dan tombol kemiringan layar untuk pengguna tetikus maupun layar sentuh.
 
@@ -136,15 +136,18 @@ Halaman memakai pembungkus pusat `max-w-6xl mx-auto px-5` dengan pemisah antarba
 
 | Token CSS | Nilai Hex | Peran Visual & Kontras |
 |---|---|---|
-| `--clr-obsidian` | `#090B10` | Latar dasar halaman dan ruang 3D |
-| `--clr-crypt` | `#11151E` | Permukaan panel kartu, input, dan chip bukti |
-| `--clr-stone` | `#1A202C` | Elemen sekunder dan latar indikator |
-| `--clr-parchment` | `#E8E0D0` | Teks bacaan utama (kontras sangat tinggi di atas `#090B10` & `#11151E`, > 13:1) |
-| `--clr-mid` | `#B8B2A6` | Paragraf pendukung dan deskripsi studi kasus (kontras > 8:1 di atas `#090B10`) |
-| `--clr-muted` | `#8E95A5` | Label sekunder dan metadata teknis (kontras > 5.5:1 di atas `#090B10`, lulus WCAG AA) |
-| `--clr-gold` / `--clr-gold-light` | `#C8A252` / `#E6C983` | Aksen interaktif utama, fokus tepi kartu, dan badge status utama (teks gelap `#090B10` dipakai saat latar tombol berwarna emas penuh) |
-| `--clr-crimson` / `--clr-crimson-bright` | `#8C1D24` / `#B82933` | Aksen tombol aksi penjelajahan Kastel 3D dan penanda bahaya/segel |
-| `--clr-frost` | `#9AB4CC` | Badge tier `Aktif`, pembacaan telemetri UAV, dan indikator medali biru |
+| `--clr-obsidian` | `#080A0E` | Latar dasar halaman dan ruang 3D (60% permukaan) |
+| `--clr-crypt` | `#0F131B` | Permukaan panel kartu, input, dan chip bukti |
+| `--clr-stone` | `#171D27` | Elemen sekunder dan latar indikator |
+| `--clr-parchment` | `#EAE2D3` | Teks bacaan utama (kontras tinggi di atas `#080A0E` & `#0F131B`, > 13:1) |
+| `--clr-mid` | `#B7B0A2` | Paragraf pendukung dan deskripsi studi kasus (kontras > 8:1 di atas `#080A0E`) |
+| `--clr-muted` | `#7F8796` | Label sekunder dan metadata teknis (lulus WCAG AA) |
+| `--clr-gold` / `--clr-gold-light` | `#C5A059` / `#DFC07C` | Aksen kuningan terbakar utama dan tepi arsitektural (10% aksen) |
+| `--clr-crimson` / `--clr-crimson-bright` | `#6E171E` / `#8F2029` | Lapisan lak merah marun tombol portal Kastel 3D tanpa pendaran neon |
+| `--clr-frost` | `#8FAAC4` | Badge tier `Aktif`, pembacaan telemetri UAV, dan indikator medali biru |
+| `--clr-verdigris` | `#65A384` | Patina tembaga redup untuk status `TERVERIFIKASI` dan gate build |
+
+Sistem tombol mengikuti hierarki ketat 3 tingkat dengan sudut terpotong `2px` (`.btn-castle-primary` / `.btn-castle-portal`, `.btn-castle-secondary`, dan `.btn-castle-ghost`) serta bingkai sudut kuningan `.castle-corner-frame`.
 
 Pasangan tipografi dimuat lewat `next/font/google` dengan `display: "swap"`:
 - **Display (`--ff-display` / `Cinzel`):** judul bagian utama, nama ruang kastel, dan tombol aksi utama.

@@ -41,19 +41,19 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-sm overflow-y-auto"
+      className="castle-modal-backdrop z-[80]"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-title"
     >
       <div
-        className="gothic-panel relative w-full max-w-3xl my-8 rounded shadow-2xl overflow-hidden text-left text-parchment"
+        className="gothic-panel castle-corner-frame castle-modal-shell max-w-3xl shadow-2xl text-left text-parchment"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Ribbon */}
-        <div className="p-5 sm:p-6 border-b border-border bg-obsidian/70 flex items-start justify-between gap-4">
-          <div className="space-y-1">
+        <div className="flex-shrink-0 px-5 py-3.5 sm:px-6 sm:py-4 border-b border-border bg-obsidian/70 flex items-start justify-between gap-4">
+          <div className="min-w-0 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-crypt border border-border text-muted">
                 {project.category}
@@ -63,7 +63,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
               </span>
               <span className="text-[11px] font-mono text-muted">{project.year}</span>
             </div>
-            <h2 id="modal-title" className="font-serif text-2xl sm:text-3xl text-parchment">
+            <h2 id="modal-title" className="font-serif text-xl sm:text-2xl text-parchment leading-snug">
               {project.title}
             </h2>
             <p className="text-xs sm:text-sm text-mid font-sans">{project.tagline}</p>
@@ -72,15 +72,16 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
           <button
             onClick={onClose}
             type="button"
-            className="p-2 rounded border border-border bg-crypt hover:border-gold text-muted hover:text-gold transition-colors"
+            className="flex-shrink-0 btn-castle-secondary inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs"
             aria-label="Tutup detail modal"
           >
-            <X className="w-5 h-5" />
+            <span className="hidden sm:inline text-[10px] font-mono tracking-widest opacity-80">ESC</span>
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Modal Body / Case Study Content */}
-        <div className="p-5 sm:p-6 space-y-6 max-h-[75vh] overflow-y-auto">
+        <div className="flex-1 min-h-0 overflow-y-auto p-5 sm:p-6 space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded bg-obsidian/65 border border-border text-xs font-mono">
             <div>
               <span className="text-muted block text-[10px] uppercase tracking-wider">Peran</span>
@@ -151,7 +152,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-gold font-semibold">
               <CheckCircle className="w-3.5 h-3.5 text-gold" />
-              <span>04 / Hasil Terverifikasi</span>
+              <span>04 / Dampak &amp; Implementasi</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {caseStudy.results.map((res, idx) => (
@@ -194,14 +195,14 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
         </div>
 
         {/* Modal Footer Links */}
-        <div className="p-4 sm:p-5 border-t border-border bg-obsidian/70 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex-shrink-0 px-5 py-3.5 sm:px-6 border-t border-border bg-obsidian/70 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
             {caseStudy.links.demo && (
               <a
                 href={caseStudy.links.demo}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded text-xs font-mono font-bold bg-gold hover:bg-gold-light text-obsidian transition-colors"
+                className="btn-castle-primary px-3.5 py-1.5 text-xs"
               >
                 <span>Coba Demo Langsung</span>
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -212,7 +213,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                 href={caseStudy.links.docs}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded text-xs font-mono border border-gold/50 bg-obsidian hover:border-gold text-gold-light transition-colors"
+                className="btn-castle-secondary px-3.5 py-1.5 text-xs border-gold/50 text-gold-light"
               >
                 <FileText className="w-3.5 h-3.5" />
                 <span>Baca Naskah Studi</span>
@@ -223,15 +224,15 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                 href={repoHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded text-xs font-mono border border-border bg-crypt hover:border-gold text-parchment transition-colors"
+                className="btn-castle-secondary px-3.5 py-1.5 text-xs"
               >
-                <Github className="w-3.5 h-3.5" />
+                <Github className="w-3.5 h-3.5 text-gold" />
                 <span>Repositori GitHub</span>
               </a>
             )}
             {!caseStudy.links.demo && !caseStudy.links.docs && !repoHref && (
               <span className="text-[11px] font-mono text-muted">
-                Artefak internal tim / klien privat (tanpa tautan publik)
+                Repositori internal tim &amp; klien privat
               </span>
             )}
           </div>
@@ -241,7 +242,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
             type="button"
             className="px-4 py-1.5 rounded text-xs font-mono border border-border hover:border-gold text-muted hover:text-parchment transition-colors"
           >
-            Tutup (ESC)
+            Tutup
           </button>
         </div>
       </div>

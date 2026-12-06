@@ -61,7 +61,7 @@ export const topSkillsData: RankedSkill[] = [
     name: "UAV Telemetry, MAVLink & Leaflet",
     category: "Systems & UAV",
     tier: "Aktif",
-    context: "Divisi GCS Bengawan UV",
+    context: "Divisi Aero GCS Programming · Bengawan UV",
     evidenceSummary: "Dipakai di sesi uji darat tim",
     proofs: [{ label: "Narash BUV GCS", projectId: "narash-buv" }],
     description:

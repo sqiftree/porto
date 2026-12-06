@@ -73,6 +73,7 @@ export function LabyrinthMiniGame({
     by: 48,
     vx: 0,
     vy: 0,
+    runesCollected: 0,
     runes: [
       { x: 48, y: 292, collected: false },
       { x: 220, y: 54, collected: false },
@@ -87,6 +88,7 @@ export function LabyrinthMiniGame({
       by: 48,
       vx: 0,
       vy: 0,
+      runesCollected: 0,
       runes: [
         { x: 48, y: 292, collected: false },
         { x: 220, y: 54, collected: false },
@@ -156,7 +158,7 @@ export function LabyrinthMiniGame({
         s.bx += s.vx * dt;
         s.by += s.vy * dt;
 
-        // Ball-Wall AABB collisions
+        // Ball-Wall AABB collisions with normal reflection
         const r = 10;
         for (const w of WALLS) {
           const closestX = Math.max(w.x, Math.min(s.bx, w.x + w.w));
@@ -164,16 +166,21 @@ export function LabyrinthMiniGame({
           const dx = s.bx - closestX;
           const dy = s.by - closestY;
           const dist = Math.hypot(dx, dy);
-          if (dist < r && dist > 0.0001) {
+          if (dist < r) {
+            const nx = dist > 0.0001 ? dx / dist : 0;
+            const ny = dist > 0.0001 ? dy / dist : -1;
             const overlap = r - dist;
-            s.bx += (dx / dist) * overlap;
-            s.by += (dy / dist) * overlap;
-            if (Math.abs(dx) > Math.abs(dy)) s.vx *= -0.35;
-            else s.vy *= -0.35;
+            s.bx += nx * overlap;
+            s.by += ny * overlap;
+            const vn = s.vx * nx + s.vy * ny;
+            if (vn < 0) {
+              s.vx -= 1.35 * vn * nx;
+              s.vy -= 1.35 * vn * ny;
+            }
           }
         }
 
-        // Collect Runes
+        // Collect Runes (only update React state when count changes)
         let count = 0;
         for (const rg of s.runes) {
           if (!rg.collected && Math.hypot(s.bx - rg.x, s.by - rg.y) < 18) {
@@ -182,7 +189,10 @@ export function LabyrinthMiniGame({
           }
           if (rg.collected) count++;
         }
-        setRunesCount(count);
+        if (count !== s.runesCollected) {
+          s.runesCollected = count;
+          setRunesCount(count);
+        }
 
         // Abyss holes
         for (const h of HOLES) {
@@ -295,41 +305,43 @@ export function LabyrinthMiniGame({
 
   return (
     <div
-      className="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto"
+      className="castle-modal-backdrop z-[75]"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
     >
       <div
-        className="gothic-panel w-full max-w-lg my-auto max-h-[92vh] overflow-y-auto rounded shadow-2xl"
+        className="gothic-panel castle-corner-frame castle-modal-shell max-w-lg shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-border bg-obsidian/70">
-          <div>
+        <div className="flex-shrink-0 flex items-center justify-between gap-4 px-5 py-3.5 border-b border-border bg-obsidian/70">
+          <div className="min-w-0">
             <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-gold block">
               CLOCKWORK MINI-GAME
             </span>
-            <h2 className="font-display text-lg tracking-wider text-parchment">
+            <h2 className="font-display text-base sm:text-lg tracking-wider text-parchment truncate">
               THE ARCHITECT&apos;S LABYRINTH
             </h2>
           </div>
           <button
             onClick={onClose}
             type="button"
-            className="p-1.5 rounded border border-border hover:border-gold text-muted hover:text-gold"
+            className="flex-shrink-0 btn-castle-secondary inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs"
+            aria-label="Tutup labirin"
           >
+            <span className="hidden sm:inline text-[10px] font-mono tracking-widest opacity-80">ESC</span>
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-5 flex flex-col items-center gap-4">
+        <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 flex flex-col items-center gap-3.5">
           <div className="w-full flex items-center justify-between text-xs font-mono text-muted">
             <span>Gunakan WASD / Panah atau tombol arah di bawah</span>
             <span className="text-gold">Runes: {runesCount}/3</span>
           </div>
 
           <div className="relative rounded overflow-hidden border-2 border-gold/50 shadow-inner">
-            <canvas ref={canvasRef} width={BOARD_W} height={BOARD_H} className="block max-w-full" />
+            <canvas ref={canvasRef} width={BOARD_W} height={BOARD_H} className="block max-w-full max-h-[46vh] h-auto w-auto" />
 
             {status === "fell" && (
               <div className="absolute inset-0 bg-obsidian/85 flex flex-col items-center justify-center gap-3 p-4 text-center">

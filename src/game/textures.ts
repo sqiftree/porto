@@ -508,3 +508,27 @@ export function getBlueprintTexture(): THREE.CanvasTexture | null {
   cache.set(key, tex);
   return tex;
 }
+
+/**
+ * Soft circular radial alpha texture so snow & ember particles look organic, not blocky squares.
+ */
+export function getSoftParticleTexture(): THREE.CanvasTexture | null {
+  const key = "soft-particle";
+  if (cache.has(key)) return cache.get(key) as THREE.CanvasTexture;
+
+  const res = createCanvas(64, 64);
+  if (!res) return null;
+  const [canvas, ctx] = res;
+
+  const grad = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+  grad.addColorStop(0, "rgba(255, 255, 255, 1)");
+  grad.addColorStop(0.45, "rgba(235, 245, 255, 0.72)");
+  grad.addColorStop(1, "rgba(235, 245, 255, 0)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 64, 64);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.needsUpdate = true;
+  cache.set(key, tex);
+  return tex;
+}

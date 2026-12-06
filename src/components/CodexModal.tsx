@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Image from "next/image";
 import {
   X,
   Github,
@@ -10,7 +11,6 @@ import {
   Copy,
   Check,
   Plane,
-  ShieldCheck,
   Cpu,
   Send,
   Search,
@@ -57,7 +57,7 @@ function MavlinkSimulatorWidget() {
     <div className="rounded border border-gold/40 bg-obsidian p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+          <span className="h-2 w-2 rounded-full bg-verdigris animate-pulse" />
           <span className="font-mono text-xs text-gold-light uppercase tracking-wider">
             NARASH BUV · LIVE MAVLINK HUD SIMULATOR
           </span>
@@ -114,9 +114,9 @@ function MavlinkSimulatorWidget() {
               <span className="text-[10px] text-muted block">HEADING</span>
               <span className="text-base font-bold text-parchment">{heading}° W</span>
             </div>
-            <div className="p-2.5 rounded bg-crypt border border-border">
+            <div className="p-2.5 rounded-[2px] bg-crypt border border-border">
               <span className="text-[10px] text-muted block">LINK / BATTERY</span>
-              <span className="text-base font-bold text-emerald-400">50Hz · 22.8V</span>
+              <span className="text-base font-bold text-verdigris">50Hz · 22.8V</span>
             </div>
           </div>
 
@@ -296,49 +296,52 @@ export function CodexModal({
 
   return (
     <div
-      className="fixed inset-0 z-[65] flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-sm overflow-y-auto"
+      className={projectModalOpen ? "hidden" : "castle-modal-backdrop z-[65]"}
       onClick={onClose}
       role="dialog"
       aria-modal="true"
     >
       <div
-        className="gothic-panel relative w-full max-w-4xl my-6 rounded overflow-hidden shadow-2xl text-parchment"
+        className="gothic-panel castle-corner-frame castle-modal-shell max-w-4xl shadow-2xl text-parchment"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-border bg-obsidian/70">
-          <div>
+        <div className="flex-shrink-0 flex items-start justify-between gap-4 px-5 py-3.5 sm:px-6 sm:py-4 border-b border-border bg-obsidian/70">
+          <div className="min-w-0">
             <span className="text-[10px] font-mono uppercase tracking-[0.22em] text-gold block">
               {currentMeta.kicker}
             </span>
-            <h2 className="font-display text-xl sm:text-2xl tracking-wider text-parchment mt-0.5">
+            <h2 className="font-display text-lg sm:text-2xl tracking-wider text-parchment mt-0.5 leading-snug">
               {currentMeta.title}
             </h2>
           </div>
           <button
             onClick={onClose}
             type="button"
-            className="p-2 rounded border border-border hover:border-gold text-muted hover:text-gold transition-colors"
+            className="flex-shrink-0 btn-castle-secondary inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs"
             aria-label="Tutup panel"
           >
-            <X className="h-5 w-5" />
+            <span className="hidden sm:inline text-[10px] font-mono tracking-widest opacity-80">ESC</span>
+            <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Body */}
-        <div className="p-6 max-h-[75vh] overflow-y-auto space-y-6">
+        <div className="flex-1 min-h-0 overflow-y-auto p-5 sm:p-6 space-y-5">
           {/* ─── ABOUT ────────────────────────────────────────────────────── */}
           {panelType === "about" && (
             <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
               <div className="md:col-span-5 space-y-3">
-                <div className="rounded overflow-hidden border border-gold/40 shadow-lg">
-                  <img
+                <div className="rounded-[2px] overflow-hidden border border-gold/40 shadow-lg">
+                  <Image
                     src="/castle-village-hero.png"
                     alt="Castle Sqiftree Winter Landscape"
+                    width={640}
+                    height={360}
                     className="w-full h-52 object-cover"
                   />
                 </div>
-                <div className="rounded border border-border bg-obsidian/60 p-3.5 font-mono text-xs space-y-1.5">
+                <div className="rounded-[2px] border border-border bg-obsidian/60 p-3.5 font-mono text-xs space-y-1.5">
                   <div className="flex justify-between">
                     <span className="text-muted">Basis</span>
                     <span className="text-parchment">Surakarta, Indonesia</span>
@@ -353,7 +356,7 @@ export function CodexModal({
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted">Status</span>
-                    <span className="text-emerald-400">Open for Internship</span>
+                    <span className="text-gold-light">Open for Internship</span>
                   </div>
                 </div>
               </div>
@@ -362,9 +365,9 @@ export function CodexModal({
                 <p>
                   Saya <strong className="text-parchment">Yashif Victoriawan</strong> (
                   <code className="text-gold">@sqiftree</code>), mahasiswa S1 Informatika
-                  Universitas Sebelas Maret (UNS) angkatan 2024 dan Programmer Divisi Ground
-                  Control Station (GCS) di <strong className="text-parchment">Bengawan UV Team UNS</strong>{" "}
-                  untuk wahana tanpa awak <strong className="text-parchment">Narash BUV</strong>.
+                  Universitas Sebelas Maret (UNS) angkatan 2024 serta anggota Divisi Aero GCS
+                  Programming di <strong className="text-parchment">Bengawan UV Team UNS</strong>{" "}
+                  pada sub-tim wahana <strong className="text-parchment">Narash BUV</strong>.
                 </p>
                 <p>
                   Fokus rekayasa saya berada pada pengembangan antarmuka web modern yang presisi
@@ -457,10 +460,10 @@ export function CodexModal({
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {[
-                    ["all", "SEMUA (4)"],
-                    ["uav", "UAV & GCS (1)"],
-                    ["web", "KLIEN & STUDI WEB (2)"],
-                    ["tooling", "TOOLING & AGENT (1)"],
+                    ["all", "SEMUA"],
+                    ["uav", "UAV & GCS"],
+                    ["web", "KLIEN & WEB"],
+                    ["tooling", "TOOLING & AGENT"],
                   ].map(([k, lbl]) => (
                     <button
                       key={k}
@@ -608,7 +611,7 @@ export function CodexModal({
                       : "border-border text-muted hover:text-parchment"
                   }`}
                 >
-                  Chronicles & Prestasi
+                  Riwayat &amp; Prestasi
                 </button>
                 <button
                   type="button"
@@ -619,7 +622,7 @@ export function CodexModal({
                       : "border-border text-muted hover:text-parchment"
                   }`}
                 >
-                  QA Audit Report ({qaMetrics.checksCount} Butir)
+                  Standar Mutu &amp; QA
                 </button>
               </div>
 
@@ -629,10 +632,11 @@ export function CodexModal({
                     <Award className="h-6 w-6 text-gold flex-shrink-0" />
                     <div className="text-xs">
                       <strong className="text-gold-light block">
-                        Juara 1 Divisi Racing Plane - Kontes Robot Terbang Indonesia (KRTI) Nasional
+                        Kontes Robot Terbang Indonesia (KRTI) 2026 · Divisi Racing Plane
                       </strong>
                       <span className="text-mid">
-                        Prestasi tim Bengawan UV Team UNS (Divisi GCS & Telemetri Wahana Narash BUV).
+                        Keterlibatan tim Bengawan UV Team UNS pada wahana Narash BUV (Divisi Aero
+                        GCS Programming).
                       </span>
                     </div>
                   </div>
@@ -672,9 +676,9 @@ export function CodexModal({
               ) : (
                 <div className="space-y-4">
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center font-mono">
-                    <div className="rounded border border-border bg-obsidian p-3">
+                    <div className="rounded-[2px] border border-border bg-obsidian p-3">
                       <span className="text-[10px] text-muted block">GATE BUILD</span>
-                      <span className="text-sm font-bold text-emerald-400 mt-1 block">
+                      <span className="text-sm font-bold text-gold-light mt-1 block">
                         {qaMetrics.buildGate}
                       </span>
                     </div>
@@ -711,9 +715,8 @@ export function CodexModal({
                           </div>
                           <p className="text-[11px] text-muted mt-1">{tc.expectedResult}</p>
                         </div>
-                        <span className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex-shrink-0">
-                          <ShieldCheck className="h-3 w-3" />
-                          {tc.status}
+                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-[2px] bg-crypt text-muted border border-border flex-shrink-0">
+                          {tc.tool}
                         </span>
                       </div>
                     ))}
@@ -747,17 +750,17 @@ export function CodexModal({
                 <div className="space-y-2">
                   {[
                     {
-                      label: "GitHub (@sqiftree)",
+                      label: "GitHub",
                       href: "https://github.com/sqiftree",
                       icon: Github,
                     },
                     {
-                      label: "LinkedIn (Yashif Victoriawan)",
+                      label: "LinkedIn",
                       href: "https://www.linkedin.com/in/yashif-victoriawan/",
                       icon: Linkedin,
                     },
                     {
-                      label: "Instagram (@yashifvictoriawan)",
+                      label: "Instagram",
                       href: "https://instagram.com/yashifvictoriawan",
                       icon: Instagram,
                     },
@@ -784,7 +787,7 @@ export function CodexModal({
 
               <div className="md:col-span-7 rounded border border-border bg-obsidian/60 p-4 space-y-3">
                 <div className="text-xs font-mono uppercase tracking-wider text-gold">
-                  DISPATCH A RAVEN (COMPOSE EMAIL)
+                  KIRIM PESAN LANGSUNG
                 </div>
                 <input
                   type="text"

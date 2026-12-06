@@ -3,6 +3,7 @@
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
+import { getSoftParticleTexture } from "./textures";
 
 interface AtmosphereProps {
   quality: "high" | "medium";
@@ -15,6 +16,7 @@ const EMBER_COUNT = 110;
 export function Atmosphere({ quality, reducedMotion = false }: AtmosphereProps) {
   const snowRef = useRef<THREE.Points>(null);
   const emberRef = useRef<THREE.Points>(null);
+  const particleTex = useMemo(() => getSoftParticleTexture(), []);
 
   const snowData = useMemo(() => {
     const positions = new Float32Array(SNOW_COUNT * 3);
@@ -22,7 +24,7 @@ export function Atmosphere({ quality, reducedMotion = false }: AtmosphereProps) 
     for (let i = 0; i < SNOW_COUNT; i++) {
       positions[i * 3] = (Math.random() - 0.5) * 44;
       positions[i * 3 + 1] = Math.random() * 18;
-      positions[i * 3 + 2] = -4 + Math.random() * 32; // Mostly outdoors & courtyard
+      positions[i * 3 + 2] = 0.8 + Math.random() * 25; // Strictly outdoors (courtyard & ridge)
       speeds[i] = 1.1 + Math.random() * 1.4;
     }
     return { positions, speeds };
@@ -54,6 +56,7 @@ export function Atmosphere({ quality, reducedMotion = false }: AtmosphereProps) 
         if (arr[i * 3 + 1] < 0) {
           arr[i * 3 + 1] = 17.5;
           arr[i * 3] = (Math.random() - 0.5) * 44;
+          arr[i * 3 + 2] = 0.8 + Math.random() * 25;
         }
       }
       attr.needsUpdate = true;
@@ -149,9 +152,11 @@ export function Atmosphere({ quality, reducedMotion = false }: AtmosphereProps) 
         </bufferGeometry>
         <pointsMaterial
           color="#DCE8F7"
-          size={0.12}
+          map={particleTex || null}
+          size={0.18}
           transparent
-          opacity={0.78}
+          alphaTest={0.02}
+          opacity={0.82}
           sizeAttenuation
           depthWrite={false}
         />
@@ -169,9 +174,11 @@ export function Atmosphere({ quality, reducedMotion = false }: AtmosphereProps) 
         </bufferGeometry>
         <pointsMaterial
           color="#E6C983"
-          size={0.08}
+          map={particleTex || null}
+          size={0.12}
           transparent
-          opacity={0.58}
+          alphaTest={0.02}
+          opacity={0.65}
           sizeAttenuation
           depthWrite={false}
         />

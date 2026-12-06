@@ -10,7 +10,7 @@ interface SidebarProps {
 export function Sidebar({ onContactClick, onTabChange }: SidebarProps) {
   const interests = [
     "Frontend Engineering",
-    "UAV GCS Telemetry",
+    "Aero GCS Programming",
     "Bengawan UV Team",
     "Narash BUV (KRTI 2026)",
     "MAVLink Protocol",

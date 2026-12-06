@@ -25,14 +25,14 @@ export const experienceData: ExperienceItem[] = [
   },
   {
     id: "bengawan-uv-narash",
-    role: "Programmer Divisi GCS (Ground Control Station)",
-    organization: "Bengawan UV Team UNS, tim Narash BUV",
+    role: "Divisi Aero GCS Programming",
+    organization: "Bengawan UV Team UNS · Sub-tim Racing Plane (Narash BUV)",
     period: "2025 - Sekarang",
     location: "Surakarta, Indonesia",
     type: "Robotics & Competition",
     achievements: [
-      "Tim meraih Juara 1 Divisi Racing Plane pada KRTI Nasional.",
-      "Membangun antarmuka GCS berbasis web untuk membaca telemetri wahana: attitude, altitude, koordinat GPS, dan status daya.",
+      "Berkontribusi sebagai bagian dari tim Bengawan UV Team UNS (Narash BUV) untuk divisi Racing Plane pada Kontes Robot Terbang Indonesia (KRTI) 2026.",
+      "Membangun perangkat lunak Ground Control Station (GCS) berbasis web untuk memantau telemetri wahana: attitude, altitude, koordinat GPS, dan status daya.",
       "Mengimplementasikan pembacaan MAVLink dan memetakan posisi wahana ke peta Leaflet.",
       "Bekerja dengan tim mekanik dan avionik saat pengujian komunikasi radio telemetri darat.",
     ],
