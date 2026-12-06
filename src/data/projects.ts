@@ -5,6 +5,7 @@ export interface ProjectCaseStudy {
   myContribution: string[];
   results: string[];
   lessons: string;
+  paperTitle?: string;
   links: {
     github?: string;
     demo?: string;
@@ -32,8 +33,14 @@ export interface Project {
   caseStudy: ProjectCaseStudy;
 }
 
-// Tiga proyek yang dijual. Tugas kuliah dan prototipe latihan tidak dimuat
-// karena tidak menambah sinyal untuk perekrut.
+export const WEB_PROJECT_CATEGORIES: Project["category"][] = [
+  "Frontend & Web",
+  "Client & Public Sector",
+  "Personal & Tooling",
+];
+
+// Empat proyek terverifikasi. Tugas kuliah harian dan prototipe latihan tanpa hasil
+// nyata tidak dimuat agar sinyal rekayasa untuk perekrut tetap tajam.
 export const projectsData: Project[] = [
   {
     id: "narash-buv",
@@ -41,7 +48,7 @@ export const projectsData: Project[] = [
     tagline:
       "Dashboard stasiun darat untuk tim UAV Bengawan UV UNS. Attitude, posisi GPS, altitude, dan tegangan baterai terbaca dalam satu layar.",
     category: "Robotics & UAV",
-    year: "2024–Sekarang",
+    year: "2025 - Sekarang",
     role: "GCS & Telemetry Programmer",
     stack: ["React", "TypeScript", "MAVLink", "Leaflet", "WebSockets"],
     featured: true,
@@ -75,7 +82,7 @@ export const projectsData: Project[] = [
     tagline:
       "Aplikasi pencatatan kas harian untuk klien usaha mikro, termasuk identitas merek yang dipakai di produknya.",
     category: "Client & Public Sector",
-    year: "2024",
+    year: "2024 - Sekarang",
     role: "Frontend Developer dan desain merek",
     stack: ["Next.js", "TypeScript", "Tailwind CSS", "Zod"],
     featured: true,
@@ -107,32 +114,39 @@ export const projectsData: Project[] = [
     id: "tapclinic",
     title: "TapClinic: Prototipe Antarmuka Klinik",
     tagline:
-      "Prototipe antarmuka layanan klinik yang diturunkan dari paper, dengan alur pasien yang sudah ditentukan sebelum desain dimulai.",
+      "Prototipe anamnesis pra-konsultasi berbasis peta tubuh interaktif bebas papan ketik yang diturunkan langsung dari studi kebergunaan klinik kampus.",
     category: "Frontend & Web",
-    year: "2025",
+    year: "2026",
     role: "UI/UX dan frontend",
     stack: ["HTML", "Tailwind CSS", "JavaScript"],
     featured: true,
     coverAccent: "#0EA5E9",
     scopeTag: "Berbasis paper",
+    repoUrl: "https://github.com/sqiftree/TapClinic",
     caseStudy: {
+      paperTitle:
+        "Evaluasi Kebergunaan TapClinic (Tap-Where-It-Hurts): Antarmuka Peta Tubuh Interaktif Bebas Papan Ketik untuk Anamnesis Pra-Konsultasi di Klinik Kampus",
       problem:
-        "Alur layanan klinik sering membingungkan pasien baru. Paper yang mendasarinya sudah memetakan langkahnya, tapi belum ada bentuk interaktif yang bisa dicoba.",
-      role: "Menerjemahkan alur pada paper menjadi prototipe antarmuka yang bisa diklik.",
+        "Alur layanan klinik sering membingungkan pasien baru. Paper yang mendasarinya sudah memetakan langkah anamnesis pra-konsultasi, tetapi belum ada bentuk interaktif yang bisa diuji langsung.",
+      role: "Menerjemahkan alur pada paper menjadi prototipe antarmuka peta tubuh interaktif yang bisa diklik dan dievaluasi.",
       solution:
-        "Prototipe web yang mengikuti urutan langkah dari paper, dari pendaftaran sampai antrean, tanpa menambah fitur di luar cakupan paper.",
+        "Prototipe web bebas papan ketik yang mengikuti urutan langkah dari studi kebergunaan, dari pemilihan titik keluhan pada peta tubuh sampai ringkasan pra-konsultasi.",
       myContribution: [
-        "Memetakan alur dari paper menjadi rangkaian layar.",
-        "Membangun prototipe interaktif dengan navigasi antar langkah.",
-        "Menjaga bentuk visual tetap konsisten di setiap layar.",
+        "Memetakan alur anamnesis pada paper menjadi rangkaian layar interaktif bebas papan ketik.",
+        "Membangun prototipe web dengan pemilihan area tubuh, sensasi keluhan, dan skala nyeri.",
+        "Menjaga konsistensi visual dan navigasi antar langkah agar siap dipakai pada skenario evaluasi.",
       ],
       results: [
-        "Alur dari paper bisa dicoba langsung, bukan hanya dibaca.",
-        // TODO(isi): tautkan paper atau dokumentasinya kalau ada.
+        "Alur dari paper bisa dicoba langsung lewat demo publik, bukan hanya dibaca di naskah studi.",
+        "Terdokumentasi lengkap bersama naskah studi dan repositori publik TapClinic.",
       ],
       lessons:
         "Kalau alurnya sudah ditentukan paper, pekerjaan desain berubah menjadi soal urutan dan kejelasan, bukan soal selera.",
-      links: {},
+      links: {
+        github: "https://github.com/sqiftree/TapClinic",
+        demo: "https://sqiftree.github.io/TapClinic/",
+        docs: "https://github.com/sqiftree/TapClinic/blob/main/paper/draft-paper.md",
+      },
     },
   },
   {
@@ -141,13 +155,13 @@ export const projectsData: Project[] = [
     tagline:
       "Menjembatani agent lokal di WSL2 ke Telegram, jadi perintah bisa dikirim dari HP tanpa membuka terminal.",
     category: "Personal & Tooling",
-    // TODO(isi): sesuaikan tahun kalau bukan 2025.
-    year: "2025",
+    year: "2026",
     role: "Personal project",
     stack: ["Python", "Bash", "systemd", "Telegram Bot API", "WebSocket"],
     featured: true,
     coverAccent: "#F5A524",
     scopeTag: "Self project",
+    repoUrl: "https://github.com/sqiftree/HermesBot",
     caseStudy: {
       problem:
         "Agent hanya hidup selama terminal terbuka. Begitu laptop ditinggal atau tab ditutup, sesi mati dan pekerjaan berhenti.",
