@@ -192,10 +192,23 @@ export function CastleArchitecture({
     }
   });
 
+  const floorDownRef = useRef<{ x: number; y: number; time: number } | null>(null);
+
+  const handleFloorPointerStart = (e: ThreeEvent<PointerEvent>) => {
+    if (e.button !== 0) return;
+    floorDownRef.current = { x: e.clientX, y: e.clientY, time: performance.now() };
+  };
+
   const handleFloorPointerDown = (e: ThreeEvent<PointerEvent>) => {
     if (e.button !== 0) return;
-    // Distinguish quick click vs camera drag via event delta check
-    if (e.delta > 6) return;
+    const start = floorDownRef.current;
+    floorDownRef.current = null;
+    if (e.delta > 4) return;
+    if (start) {
+      const movedPx = Math.hypot(e.clientX - start.x, e.clientY - start.y);
+      const heldMs = performance.now() - start.time;
+      if (movedPx > 5 || heldMs > 260) return;
+    }
     e.stopPropagation();
     onFloorClick(e.point.x, e.point.z);
   };
@@ -207,6 +220,7 @@ export function CastleArchitecture({
         rotation-x={-Math.PI / 2}
         position={[0, -0.02, 12]}
         receiveShadow
+        onPointerDown={handleFloorPointerStart}
         onPointerUp={handleFloorPointerDown}
       >
         <planeGeometry args={[68, 36]} />
@@ -224,6 +238,7 @@ export function CastleArchitecture({
         rotation-x={-Math.PI / 2}
         position={[0, 0.01, 11.5]}
         receiveShadow
+        onPointerDown={handleFloorPointerStart}
         onPointerUp={handleFloorPointerDown}
       >
         <planeGeometry args={[4.4, 24]} />
@@ -241,6 +256,7 @@ export function CastleArchitecture({
         rotation-x={-Math.PI / 2}
         position={[0, 0.005, 7.5]}
         receiveShadow
+        onPointerDown={handleFloorPointerStart}
         onPointerUp={handleFloorPointerDown}
       >
         <planeGeometry args={[21.5, 14.5]} />
@@ -481,6 +497,7 @@ export function CastleArchitecture({
         rotation-x={-Math.PI / 2}
         position={[0, 0.004, -8]}
         receiveShadow
+        onPointerDown={handleFloorPointerStart}
         onPointerUp={handleFloorPointerDown}
       >
         <planeGeometry args={[28.4, 16.4]} />
@@ -499,6 +516,7 @@ export function CastleArchitecture({
         rotation-x={-Math.PI / 2}
         position={[0, 0.014, -7.2]}
         receiveShadow
+        onPointerDown={handleFloorPointerStart}
         onPointerUp={handleFloorPointerDown}
       >
         <planeGeometry args={[2.6, 14.4]} />
@@ -779,7 +797,7 @@ export function CastleArchitecture({
           <planeGeometry args={[1.5, 1.0]} />
           <meshStandardMaterial map={textures.blueprint || null} roughness={0.6} />
         </mesh>
-        {/* HaloMBG Mobile Test Pedestal */}
+        {/* TapClinic Anamnesis Tablet Pedestal */}
         <mesh position={[-1.0, 0.8, 0.25]} rotation-x={-0.35}>
           <boxGeometry args={[0.22, 0.4, 0.03]} />
           <meshStandardMaterial color="#11151E" emissive="#6D44B8" emissiveIntensity={0.8} />

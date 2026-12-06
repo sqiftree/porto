@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Compass,
   Eye,
@@ -70,7 +70,13 @@ export function CastleHUD({
   onSwitchToClassic,
   onTouchUpdate,
 }: CastleHUDProps) {
-  const [journalOpen, setJournalOpen] = useState(true);
+  const [journalOpen, setJournalOpen] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.innerWidth >= 1024) {
+      setJournalOpen(true);
+    }
+  }, []);
 
   const coreChambers = CHAMBERS.filter((c) => c.isPortfolioChamber);
   const discoveredCount = coreChambers.filter((c) => discoveredChambers.includes(c.id)).length;
@@ -94,154 +100,142 @@ export function CastleHUD({
         </div>
       </div>
 
-      {/* ─── TOP LEFT: WING NAME & COLLECTIBLES ─────────────────────────── */}
-      <div className="pointer-events-auto absolute left-4 top-4 sm:left-6 sm:top-5 flex flex-col gap-2">
-        <div className="gothic-panel rounded px-4 py-2.5 backdrop-blur-md">
-          <div className="flex items-center gap-2">
-            <Compass className="h-4 w-4 text-gold" />
-            <span className="font-display text-base sm:text-xl tracking-[0.14em] text-parchment">
-              {currentWing}
-            </span>
+      {/* ─── TOP HEADER ROW: WING STATUS + CONTROLS (Non-overlapping flex) ─── */}
+      <div className="absolute inset-x-4 top-4 sm:inset-x-6 sm:top-5 flex flex-wrap items-start justify-between gap-2.5">
+        {/* TOP LEFT: WING NAME & COLLECTIBLES */}
+        <div className="pointer-events-auto flex flex-col gap-2 max-w-full">
+          <div className="gothic-panel rounded px-3.5 py-2 sm:px-4 sm:py-2.5 backdrop-blur-md">
+            <div className="flex items-center gap-2">
+              <Compass className="h-4 w-4 text-gold flex-shrink-0" />
+              <span className="font-display text-sm sm:text-xl tracking-[0.14em] text-parchment truncate">
+                {currentWing}
+              </span>
+            </div>
+            <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[11px] font-mono text-muted">
+              <span className="flex items-center gap-1">
+                <ScrollText className="h-3.5 w-3.5 text-gold" />
+                CHAMBERS: <strong className="text-gold-light">{discoveredCount}/6</strong>
+              </span>
+              <span className="flex items-center gap-1">
+                <Sparkles className="h-3.5 w-3.5 text-frost" />
+                MEDALLIONS:{" "}
+                <strong className="text-frost">
+                  {brokenMedallions.length}/{BLUE_MEDALLIONS.length}
+                </strong>
+              </span>
+              <span className="flex items-center gap-1">
+                <Coins className="h-3.5 w-3.5 text-gold" />
+                <strong className="text-gold-light">{leiCount} Lei</strong>
+              </span>
+            </div>
           </div>
-          <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[11px] font-mono text-muted">
-            <span className="flex items-center gap-1">
-              <ScrollText className="h-3.5 w-3.5 text-gold" />
-              CHAMBERS: <strong className="text-gold-light">{discoveredCount}/6</strong>
-            </span>
-            <span className="flex items-center gap-1">
-              <Sparkles className="h-3.5 w-3.5 text-frost" />
-              MEDALLIONS:{" "}
-              <strong className="text-frost">
-                {brokenMedallions.length}/{BLUE_MEDALLIONS.length}
-              </strong>
-            </span>
-            <span className="flex items-center gap-1">
-              <Coins className="h-3.5 w-3.5 text-gold" />
-              <strong className="text-gold-light">{leiCount} Lei</strong>
-            </span>
-          </div>
+
+          {/* Auto-Walk Active Banner */}
+          {autoWalkTargetId && (
+            <div className="gothic-panel flex items-center gap-2 rounded px-3 py-1.5 text-xs font-mono text-gold-light">
+              <Navigation className="h-3.5 w-3.5 animate-pulse text-gold" />
+              <span>
+                Menuju{" "}
+                {CHAMBERS.find((c) => c.id === autoWalkTargetId)?.shortName || autoWalkTargetId}...
+              </span>
+              <button
+                onClick={() => onWalkToChamber(autoWalkTargetId)}
+                type="button"
+                className="ml-1 rounded border border-gold/60 bg-gold/15 px-1.5 py-0.5 text-[10px] text-gold-light hover:bg-gold hover:text-obsidian"
+              >
+                BUKA LANGSUNG
+              </button>
+              <button
+                onClick={onCancelAutoWalk}
+                type="button"
+                className="rounded border border-border px-1.5 py-0.5 text-[10px] text-muted hover:border-gold hover:text-parchment"
+              >
+                BATAL
+              </button>
+            </div>
+          )}
         </div>
 
-        {/* Auto-Walk Active Banner */}
-        {autoWalkTargetId && (
-          <div className="gothic-panel flex items-center gap-2 rounded px-3 py-1.5 text-xs font-mono text-gold-light">
-            <Navigation className="h-3.5 w-3.5 animate-pulse text-gold" />
-            <span>
-              Menuju{" "}
-              {CHAMBERS.find((c) => c.id === autoWalkTargetId)?.shortName || autoWalkTargetId}...
-            </span>
-            <button
-              onClick={onCancelAutoWalk}
-              type="button"
-              className="ml-1 rounded border border-border px-1.5 py-0.5 text-[10px] text-muted hover:border-gold hover:text-parchment"
-            >
-              BATAL
-            </button>
-          </div>
-        )}
-      </div>
+        {/* TOP RIGHT: CONTROLS & CLASSIC SWITCH */}
+        <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
+          <button
+            onClick={onCycleCamera}
+            type="button"
+            className="gothic-panel flex items-center gap-1.5 rounded px-2.5 sm:px-3 py-1.5 text-[11px] font-mono uppercase tracking-wider text-parchment hover:border-gold transition-colors"
+            title="Ganti Perspektif Kamera [V]"
+          >
+            <Eye className="h-3.5 w-3.5 text-gold" />
+            <span className="hidden sm:inline">{cameraLabel}</span>
+          </button>
 
-      {/* ─── TOP RIGHT: CONTROLS & CLASSIC SWITCH ───────────────────────── */}
-      <div className="pointer-events-auto absolute right-4 top-4 sm:right-6 sm:top-5 flex flex-wrap items-center justify-end gap-2">
-        <button
-          onClick={onCycleCamera}
-          type="button"
-          className="gothic-panel flex items-center gap-1.5 rounded px-3 py-1.5 text-[11px] font-mono uppercase tracking-wider text-parchment hover:border-gold transition-colors"
-          title="Ganti Perspektif Kamera [V]"
-        >
-          <Eye className="h-3.5 w-3.5 text-gold" />
-          <span className="hidden sm:inline">{cameraLabel}</span>
-        </button>
+          <button
+            onClick={onToggleLantern}
+            type="button"
+            className={`gothic-panel flex items-center gap-1.5 rounded px-2.5 sm:px-3 py-1.5 text-[11px] font-mono uppercase tracking-wider transition-colors ${
+              lanternOn ? "text-gold-light border-gold/60" : "text-muted"
+            }`}
+            title="Nyalakan/Matikan Lentera [L]"
+          >
+            {lanternOn ? (
+              <Flame className="h-3.5 w-3.5 text-gold animate-lantern" />
+            ) : (
+              <FlameKindling className="h-3.5 w-3.5 text-muted" />
+            )}
+            <span className="hidden md:inline">{lanternOn ? "LANTERN" : "DARK"}</span>
+          </button>
 
-        <button
-          onClick={onToggleLantern}
-          type="button"
-          className={`gothic-panel flex items-center gap-1.5 rounded px-3 py-1.5 text-[11px] font-mono uppercase tracking-wider transition-colors ${
-            lanternOn ? "text-gold-light border-gold/60" : "text-muted"
-          }`}
-          title="Nyalakan/Matikan Lentera [L]"
-        >
-          {lanternOn ? (
-            <Flame className="h-3.5 w-3.5 text-gold animate-lantern" />
-          ) : (
-            <FlameKindling className="h-3.5 w-3.5 text-muted" />
-          )}
-          <span className="hidden md:inline">{lanternOn ? "LANTERN" : "DARK"}</span>
-        </button>
+          <button
+            onClick={onOpenMap}
+            type="button"
+            className="gothic-panel flex items-center gap-1.5 rounded px-2.5 sm:px-3 py-1.5 text-[11px] font-mono uppercase tracking-wider text-parchment hover:border-gold transition-colors"
+            title="Buka Peta Kastil [M]"
+          >
+            <MapIcon className="h-3.5 w-3.5 text-gold" />
+            <span className="hidden sm:inline">MAP [M]</span>
+          </button>
 
-        <button
-          onClick={onOpenMap}
-          type="button"
-          className="gothic-panel flex items-center gap-1.5 rounded px-3 py-1.5 text-[11px] font-mono uppercase tracking-wider text-parchment hover:border-gold transition-colors"
-          title="Buka Peta Kastil [M]"
-        >
-          <MapIcon className="h-3.5 w-3.5 text-gold" />
-          <span className="hidden sm:inline">MAP [M]</span>
-        </button>
+          <button
+            onClick={() => setJournalOpen((v) => !v)}
+            type="button"
+            aria-expanded={journalOpen}
+            className={`gothic-panel flex items-center gap-1.5 rounded px-2.5 sm:px-3 py-1.5 text-[11px] font-mono uppercase tracking-wider transition-colors ${
+              journalOpen ? "text-gold-light border-gold/60" : "text-parchment hover:border-gold"
+            }`}
+            title="Buka/Tutup Expedition Log"
+          >
+            <ScrollText className="h-3.5 w-3.5 text-gold" />
+            <span className="hidden md:inline">JOURNAL</span>
+          </button>
 
-        <button
-          onClick={() => setJournalOpen((v) => !v)}
-          type="button"
-          className="gothic-panel flex items-center gap-1.5 rounded px-3 py-1.5 text-[11px] font-mono uppercase tracking-wider text-parchment hover:border-gold transition-colors"
-          title="Field Journal"
-        >
-          <ScrollText className="h-3.5 w-3.5 text-gold" />
-          <span className="hidden md:inline">JOURNAL</span>
-        </button>
+          <button
+            onClick={onToggleAudio}
+            type="button"
+            aria-label={audioOn ? "Matikan audio kastil" : "Nyalakan audio kastil"}
+            className="gothic-panel flex items-center gap-1.5 rounded px-2.5 py-1.5 text-[11px] font-mono text-parchment hover:border-gold transition-colors"
+            title="Toggle Gothic Audio"
+          >
+            {audioOn ? (
+              <Volume2 className="h-3.5 w-3.5 text-gold" />
+            ) : (
+              <VolumeX className="h-3.5 w-3.5 text-muted" />
+            )}
+          </button>
 
-        <button
-          onClick={onToggleAudio}
-          type="button"
-          className="gothic-panel flex items-center gap-1.5 rounded px-2.5 py-1.5 text-[11px] font-mono text-parchment hover:border-gold transition-colors"
-          title="Toggle Gothic Audio"
-        >
-          {audioOn ? (
-            <Volume2 className="h-3.5 w-3.5 text-gold" />
-          ) : (
-            <VolumeX className="h-3.5 w-3.5 text-muted" />
-          )}
-        </button>
-
-        <button
-          onClick={onSwitchToClassic}
-          type="button"
-          title="Buka tampilan ringkas 1 halaman untuk perekrut (?mode=classic)"
-          className="flex items-center gap-1.5 rounded border border-gold/60 bg-crimson/90 px-3 py-1.5 text-[11px] font-mono uppercase tracking-wider text-parchment hover:bg-crimson-bright transition-colors shadow-lg"
-        >
-          <BookOpen className="h-3.5 w-3.5" />
-          <span>MODE PEREKRUT</span>
-        </button>
-      </div>
-
-      {/* ─── TOP CENTER: QUICK TELEPORT / AUTO-WALK BAR (Desktop) ────────── */}
-      <div className="pointer-events-auto hidden xl:flex absolute left-1/2 top-5 -translate-x-1/2 items-center gap-1.5 gothic-panel rounded px-2.5 py-1.5 backdrop-blur-md">
-        {CHAMBERS.map((ch) => {
-          const isDone =
-            ch.id === "labyrinth" ? labyrinthSolved : discoveredChambers.includes(ch.id);
-          const isTarget = autoWalkTargetId === ch.id;
-          return (
-            <button
-              key={ch.id}
-              onClick={() => onWalkToChamber(ch.id)}
-              type="button"
-              className={`px-2.5 py-1 rounded text-[10px] font-mono uppercase tracking-wider transition-all flex items-center gap-1 ${
-                isTarget
-                  ? "bg-gold text-obsidian font-bold"
-                  : isDone
-                  ? "text-emerald-300/90 hover:bg-stone/70"
-                  : "text-parchment/85 hover:bg-stone/70 hover:text-gold"
-              }`}
-              title={`Auto-walk ke ${ch.title}`}
-            >
-              <span>{ch.shortName}</span>
-            </button>
-          );
-        })}
+          <button
+            onClick={onSwitchToClassic}
+            type="button"
+            title="Buka tampilan ringkas 1 halaman untuk perekrut (?mode=classic)"
+            className="flex items-center gap-1.5 rounded border border-gold/60 bg-crimson/90 px-3 py-1.5 text-[11px] font-mono uppercase tracking-wider text-parchment hover:bg-crimson-bright transition-colors shadow-lg"
+          >
+            <BookOpen className="h-3.5 w-3.5" />
+            <span>MODE PEREKRUT</span>
+          </button>
+        </div>
       </div>
 
       {/* ─── RIGHT SIDE: COLLAPSIBLE FIELD JOURNAL ──────────────────────── */}
       {journalOpen && (
-        <aside className="pointer-events-auto hidden lg:flex flex-col w-72 absolute right-6 top-20 gothic-panel rounded p-4 backdrop-blur-md">
+        <aside className="pointer-events-auto flex flex-col w-72 max-w-[calc(100vw-2rem)] absolute right-4 sm:right-6 top-28 sm:top-20 z-30 gothic-panel rounded p-4 backdrop-blur-md">
           <div className="flex items-center justify-between border-b border-border pb-2 mb-2.5">
             <div>
               <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-gold block">

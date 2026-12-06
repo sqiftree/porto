@@ -408,6 +408,11 @@ export function ClassicPortfolioView({
           </div>
         </div>
 
+        {filteredProjects.length === 0 ? (
+          <div className="gothic-panel rounded p-8 text-center text-xs font-mono text-muted">
+            Tidak ada proyek yang cocok dengan pencarian tersebut.
+          </div>
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {filteredProjects.map((project, idx) => {
             const repoHref = project.caseStudy.links.github || project.repoUrl;
@@ -516,6 +521,7 @@ export function ClassicPortfolioView({
             );
           })}
         </div>
+        )}
       </section>
 
       {/* SKILLS & EVIDENCE */}

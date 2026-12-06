@@ -63,8 +63,10 @@ export function LabyrinthMiniGame({
 }: LabyrinthMiniGameProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [status, setStatus] = useState<"playing" | "fell" | "won">("playing");
+  const statusRef = useRef<"playing" | "fell" | "won">("playing");
   const [runesCount, setRunesCount] = useState(0);
   const tiltRef = useRef({ ax: 0, ay: 0 });
+  statusRef.current = status;
 
   const stateRef = useRef({
     bx: 48,
@@ -111,14 +113,22 @@ export function LabyrinthMiniGame({
         onClose();
         return;
       }
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
+        e.preventDefault();
+      }
       keys[e.code] = true;
     };
     const onKeyUp = (e: KeyboardEvent) => {
       keys[e.code] = false;
     };
+    const onBlur = () => {
+      for (const k of Object.keys(keys)) keys[k] = false;
+      tiltRef.current = { ax: 0, ay: 0 };
+    };
 
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("blur", onBlur);
 
     let rafId = 0;
     let last = performance.now();
@@ -131,7 +141,7 @@ export function LabyrinthMiniGame({
       const canvas = canvasRef.current;
       const ctx = canvas?.getContext("2d");
 
-      if (status === "playing") {
+      if (statusRef.current === "playing") {
         const kx =
           (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
         const ky =
@@ -277,20 +287,21 @@ export function LabyrinthMiniGame({
       cancelAnimationFrame(rafId);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", onBlur);
     };
-  }, [open, status, onClose, onSolved]);
+  }, [open, onClose, onSolved]);
 
   if (!open) return null;
 
   return (
     <div
-      className="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+      className="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
     >
       <div
-        className="gothic-panel w-full max-w-lg rounded overflow-hidden shadow-2xl"
+        className="gothic-panel w-full max-w-lg my-auto max-h-[92vh] overflow-y-auto rounded shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-border bg-obsidian/70">
@@ -387,10 +398,16 @@ export function LabyrinthMiniGame({
                   onMouseUp={() => {
                     tiltRef.current = { ax: 0, ay: 0 };
                   }}
+                  onMouseLeave={() => {
+                    tiltRef.current = { ax: 0, ay: 0 };
+                  }}
                   onTouchStart={() => {
                     tiltRef.current = { ax, ay };
                   }}
                   onTouchEnd={() => {
+                    tiltRef.current = { ax: 0, ay: 0 };
+                  }}
+                  onTouchCancel={() => {
                     tiltRef.current = { ax: 0, ay: 0 };
                   }}
                   className="h-9 w-9 rounded border border-border bg-crypt text-parchment hover:border-gold font-bold text-xs"

@@ -67,4 +67,19 @@ Verifikasi dijalankan di `/home/vic/porto` pada Minggu, 6 Desember 2026 tanpa me
 2. **Pemeriksaan Tipe TypeScript (`docker compose run --rm portfolio npx tsc --noEmit`):**
    - Status: **LULUS** (`exit 0`, 0 galat tipe pada konfigurasi `strict: true`).
 3. **Build Produksi Next.js (`docker compose run --rm portfolio npm run build`):**
-   - Status: **LULUS** (`exit 0`, Next.js `14.2.20` berhasil kompilasi dan prerender `5/5` halaman statis; rute `/` berukuran `17.6 kB` dengan First Load JS `105 kB`).
+   - Status: **LULUS** (`exit 0`, Next.js `14.2.20` berhasil kompilasi dan prerender `5/5` halaman statis; rute `/` berukuran `17.7 kB` dengan First Load JS `105 kB`).
+
+---
+
+## 5. Audit QA Interaktif & Perbaikan Bug Mode Kastel 3D + Klasik
+
+Berdasarkan pengujian langsung pada kontainer `yashif-portfolio-dev` (`http://localhost:3000` dan `http://localhost:3000/?mode=classic`), ditemukan dan diperbaiki 8 bug interaksi dan tata letak:
+
+1. **Rotasi karakter berputar 360 derajat saat berjalan lurus ke utara (`ExplorerController.tsx`):** interpolasi linear biasa pada sudut `Math.atan2(moveDx, moveDz)` melompati batas diskontinuitas `+pi` ke `-pi` saat `moveDz < 0`. Diperbaiki dengan fungsi selisih sudut terpendek (`shortestAngleStep`).
+2. **Kamera Over-the-Shoulder menembus dinding tipis antar-ruang (`ExplorerController.tsx`):** pengecekan tabrakan sebelumnya hanya menguji titik akhir kamera, bukan jalur pandang dari karakter ke kamera. Diperbaiki dengan `sweepCameraAgainstWalls` (18 sampel sepanjang segmen karakter ke kamera) sehingga kamera berhenti sebelum menembus partisi sayap maupun dinding luar.
+3. **Tombol gerak lengket saat modal terbuka atau jendela kehilangan fokus (`ExplorerController.tsx`, `LabyrinthMiniGame.tsx`):** peta `keys` dan status drag kini dibersihkan otomatis saat `paused` berubah, saat event `window.blur`, serta saat pointer keluar dari tombol kemudi layar (`onMouseLeave` / `onTouchCancel`). Tombol `Space` dan panah tidak lagi menggeser scroll halaman atau memicu ulang tombol HUD yang sedang fokus.
+4. **Salah picu jalan otomatis saat melepas drag kamera & jalan tanpa henti menabrak dinding (`CastleArchitecture.tsx`, `ExplorerController.tsx`):** lantai 3D kini membedakan klik singkat dari drag kamera berdasarkan jarak piksel dan durasi tahan, memiliki deteksi macet (`stuckTimerRef`) untuk membatalkan jalan otomatis bila terhalang tembok, serta langsung membuka panel bila karakter sudah berada di titik tujuan.
+5. **Tabrakan bilah HUD atas di layar laptop 1280px sampai 1700px & tombol Journal mati di layar kecil (`CastleHUD.tsx`, `CastleGameRoot.tsx`):** baris status sayap kiri dan tombol kontrol kanan disatukan dalam baris flex responsif bebas tumpang tindih, duplikasi bilah 7 ruang di tengah atas dihapus, panel `EXPEDITION LOG` kini bisa dibuka/ditutup lewat tombol Journal di semua ukuran layar (otomatis terbuka di desktop `>= 1024px` dan tertutup awal di layar sempit), serta layar judul diberi `overflow-y-auto` agar tidak terpotong di tinggi layar pendek.
+6. **Tombol `Escape` menutup dua modal bertumpuk sekaligus (`CodexModal.tsx`, `CastleGameRoot.tsx`):** saat `ProjectModal` dibuka dari dalam `CodexModal`, penekanan `Escape` pertama kini hanya menutup `ProjectModal` dan mengembalikan pengguna ke ruang `CodexModal`.
+7. **Filter kategori proyek `"MOBILE"` kosong di `CodexModal` (`CodexModal.tsx`, `ClassicPortfolioView.tsx`):** filter di dalam ruang Artisan Atelier diselaraskan dengan 4 proyek terverifikasi (`SEMUA (4)`, `UAV & GCS (1)`, `KLIEN & STUDI WEB (2)`, `TOOLING & AGENT (1)`) dan dilengkapi pesan kosong saat kata kunci pencarian tidak cocok.
+8. **Keamanan scroll vertikal modal peta dan labirin (`CastleMapModal.tsx`, `LabyrinthMiniGame.tsx`):** penambahan `overflow-y-auto` dan batas tinggi maksimum agar modal tetap dapat diakses utuh di layar ponsel maupun jendela pendek.

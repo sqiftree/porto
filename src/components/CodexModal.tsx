@@ -25,6 +25,7 @@ import { PanelType } from "@/data/world";
 
 interface CodexModalProps {
   panelType: Exclude<PanelType, "labyrinth"> | null;
+  projectModalOpen?: boolean;
   onClose: () => void;
   onOpenProject: (project: Project) => void;
 }
@@ -210,9 +211,14 @@ function CapabilityRadarSVG() {
   );
 }
 
-const WEB_CATEGORIES: string[] = ["Frontend & Web", "Client & Public Sector", "Personal & Tooling"];
+const WEB_CATEGORIES: string[] = ["Frontend & Web", "Client & Public Sector"];
 
-export function CodexModal({ panelType, onClose, onOpenProject }: CodexModalProps) {
+export function CodexModal({
+  panelType,
+  projectModalOpen = false,
+  onClose,
+  onOpenProject,
+}: CodexModalProps) {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const [expTab, setExpTab] = useState<"chronicles" | "qa">("chronicles");
@@ -221,26 +227,28 @@ export function CodexModal({ panelType, onClose, onOpenProject }: CodexModalProp
   const [ravenBody, setRavenBody] = useState("");
 
   useEffect(() => {
-    if (!panelType) return;
+    if (!panelType || projectModalOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [panelType, onClose]);
+  }, [panelType, projectModalOpen, onClose]);
 
   const filteredProjects = useMemo(() => {
     return projectsData.filter((p) => {
-      const q = search.toLowerCase();
+      const q = search.trim().toLowerCase();
       const matchSearch =
+        !q ||
         p.title.toLowerCase().includes(q) ||
         p.tagline.toLowerCase().includes(q) ||
+        p.scopeTag.toLowerCase().includes(q) ||
         p.stack.some((s) => s.toLowerCase().includes(q));
       if (!matchSearch) return false;
       if (category === "all") return true;
       if (category === "uav") return p.category === "Robotics & UAV";
       if (category === "web") return WEB_CATEGORIES.includes(p.category);
-      if (category === "mobile") return p.category === "Mobile & Apps";
+      if (category === "tooling") return p.category === "Personal & Tooling";
       return true;
     });
   }, [search, category]);
@@ -449,10 +457,10 @@ export function CodexModal({ panelType, onClose, onOpenProject }: CodexModalProp
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {[
-                    ["all", "SEMUA"],
-                    ["uav", "UAV"],
-                    ["web", "WEB APP"],
-                    ["mobile", "MOBILE"],
+                    ["all", "SEMUA (4)"],
+                    ["uav", "UAV & GCS (1)"],
+                    ["web", "KLIEN & STUDI WEB (2)"],
+                    ["tooling", "TOOLING & AGENT (1)"],
                   ].map(([k, lbl]) => (
                     <button
                       key={k}
@@ -470,6 +478,11 @@ export function CodexModal({ panelType, onClose, onOpenProject }: CodexModalProp
                 </div>
               </div>
 
+              {filteredProjects.length === 0 ? (
+                <div className="rounded border border-border bg-obsidian/55 p-6 text-center text-xs font-mono text-muted">
+                  Tidak ada proyek yang cocok dengan pencarian tersebut.
+                </div>
+              ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {filteredProjects.map((project, idx) => (
                   <button
@@ -502,6 +515,7 @@ export function CodexModal({ panelType, onClose, onOpenProject }: CodexModalProp
                   </button>
                 ))}
               </div>
+              )}
             </div>
           )}
 

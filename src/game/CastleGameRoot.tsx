@@ -362,7 +362,8 @@ export default function CastleGameRoot({
 
       {/* ─── PHASE: TITLE SCREEN OVERLAY ────────────────────────────────── */}
       {phase === "title" && (
-        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center p-6 bg-gradient-to-b from-obsidian/55 via-obsidian/35 to-obsidian/90">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-gradient-to-b from-obsidian/55 via-obsidian/35 to-obsidian/90">
+          <div className="min-h-full flex flex-col items-center justify-center p-6">
           <div className="max-w-2xl w-full text-center space-y-5">
             <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-gold/50 bg-obsidian/75 text-[11px] font-mono uppercase tracking-[0.25em] text-gold-light">
               <Shield className="h-3.5 w-3.5 text-gold" />
@@ -452,6 +453,7 @@ export default function CastleGameRoot({
               <span>• Live MAVLink HUD</span>
             </div>
           </div>
+          </div>
         </div>
       )}
 
@@ -502,6 +504,13 @@ export default function CastleGameRoot({
             isTouchDevice={isTouchDevice}
             onWalkToChamber={(id) => {
               setClickTarget(null);
+              const ch = CHAMBERS.find((c) => c.id === id);
+              if (ch && autoWalkTargetId === id) {
+                playerPosRef.current.set(ch.waypoint[0], 0, ch.waypoint[1]);
+                setAutoWalkTargetId(null);
+                handleOpenChamber(ch);
+                return;
+              }
               setAutoWalkTargetId(id);
             }}
             onCancelAutoWalk={() => setAutoWalkTargetId(null)}
@@ -544,6 +553,7 @@ export default function CastleGameRoot({
 
           <CodexModal
             panelType={activePanel}
+            projectModalOpen={projectModalOpen}
             onClose={() => setActivePanel(null)}
             onOpenProject={(p) => onOpenProject(p)}
           />
