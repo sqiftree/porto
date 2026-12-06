@@ -157,9 +157,11 @@ function CapabilityRadarSVG() {
   const rMax = 92;
   const n = capabilityRadarData.length;
 
+  const scaleMax = capabilityRadarData[0]?.fullMark ?? 4;
+
   const getPt = (idx: number, val: number) => {
     const angle = (Math.PI * 2 * idx) / n - Math.PI / 2;
-    const rad = (val / 5) * rMax;
+    const rad = (val / scaleMax) * rMax;
     return [cx + Math.cos(angle) * rad, cy + Math.sin(angle) * rad];
   };
 
@@ -169,7 +171,7 @@ function CapabilityRadarSVG() {
 
   return (
     <svg viewBox="0 0 280 280" className="w-full max-w-[260px] mx-auto">
-      {[1, 2, 3, 4, 5].map((ring) => (
+      {[1, 2, 3, 4].map((ring) => (
         <polygon
           key={ring}
           points={capabilityRadarData.map((_, i) => getPt(i, ring).join(",")).join(" ")}
@@ -179,8 +181,8 @@ function CapabilityRadarSVG() {
         />
       ))}
       {capabilityRadarData.map((d, i) => {
-        const [lx, ly] = getPt(i, 5.8);
-        const [ax, ay] = getPt(i, 5);
+        const [lx, ly] = getPt(i, scaleMax + 0.8);
+        const [ax, ay] = getPt(i, scaleMax);
         return (
           <g key={d.axis}>
             <line x1={cx} y1={cy} x2={ax} y2={ay} stroke="rgba(142,149,165,0.25)" />
@@ -252,7 +254,7 @@ export function CodexModal({ panelType, onClose, onOpenProject }: CodexModalProp
     },
     uav: {
       kicker: "CLOCKWORK OBSERVATORY · AEROSPACE TELEMETRY",
-      title: "NARASH BUV — GROUND CONTROL STATION",
+      title: "NARASH BUV - GROUND CONTROL STATION",
     },
     projects: {
       kicker: "ARTISAN ATELIER · VERIFIED SOFTWARE",
@@ -281,7 +283,7 @@ export function CodexModal({ panelType, onClose, onOpenProject }: CodexModalProp
   };
 
   const sendRavenHref = `mailto:yashif.vkt@gmail.com?subject=${encodeURIComponent(
-    ravenSubject || "Kolaborasi / Magang — Portfolio Castle Sqiftree"
+    ravenSubject || "Kolaborasi / Magang - Portfolio Castle Sqiftree"
   )}&body=${encodeURIComponent(ravenBody)}`;
 
   return (
@@ -365,7 +367,7 @@ export function CodexModal({ panelType, onClose, onOpenProject }: CodexModalProp
                 </p>
 
                 <blockquote className="border-l-2 border-gold pl-4 italic font-serif text-lg text-parchment">
-                  &ldquo;Antarmuka terbaik bekerja dengan tenang — menghadirkan kejelasan di tengah
+                  &ldquo;Antarmuka terbaik bekerja dengan tenang, menghadirkan kejelasan di tengah
                   kompleksitas data telemetri maupun transaksi bisnis.&rdquo;
                 </blockquote>
 
@@ -513,8 +515,8 @@ export function CodexModal({ panelType, onClose, onOpenProject }: CodexModalProp
                 </div>
                 <CapabilityRadarSVG />
                 <p className="text-[11px] text-muted mt-2">
-                  Distribusi kompetensi aktual dari riset UAV UNS, pengembangan web Next.js, dan
-                  pengujian QA manual/otomatis.
+                  Skala 1 sampai 4 mengukur keluasan bukti artefak nyata, bukan persentase
+                  penguasaan. Setiap sumbu merujuk proyek yang bisa diperiksa di repositori.
                 </p>
               </div>
 
@@ -524,17 +526,53 @@ export function CodexModal({ panelType, onClose, onOpenProject }: CodexModalProp
                     key={skill.name}
                     className="rounded border border-border bg-obsidian/55 p-3 space-y-1.5"
                   >
-                    <div className="flex items-center justify-between text-xs font-mono">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
                       <span className="font-semibold text-parchment">
                         #{skill.rank} {skill.name}
                       </span>
-                      <span className="text-gold">{skill.percentage}%</span>
+                      <span className="text-gold">{skill.tier} · {skill.context}</span>
                     </div>
-                    <div className="h-1.5 w-full rounded bg-stone overflow-hidden">
-                      <div
-                        className="h-full bg-gradient-to-r from-crimson-bright to-gold"
-                        style={{ width: `${skill.percentage}%` }}
-                      />
+                    <p className="text-[11px] text-gold-light font-mono">{skill.evidenceSummary}</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {skill.proofs.map((proof) => {
+                        const linkedProject = proof.projectId
+                          ? projectsData.find((p) => p.id === proof.projectId)
+                          : undefined;
+                        const className =
+                          "inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded border border-border bg-crypt text-muted";
+                        if (linkedProject) {
+                          return (
+                            <button
+                              key={proof.label}
+                              type="button"
+                              onClick={() => onOpenProject(linkedProject)}
+                              className={`${className} hover:border-gold hover:text-parchment transition-colors`}
+                            >
+                              {proof.label}
+                              <ArrowUpRight className="h-2.5 w-2.5" />
+                            </button>
+                          );
+                        }
+                        if (proof.href) {
+                          return (
+                            <a
+                              key={proof.label}
+                              href={proof.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className={`${className} hover:border-gold hover:text-parchment transition-colors`}
+                            >
+                              {proof.label}
+                              <ArrowUpRight className="h-2.5 w-2.5" />
+                            </a>
+                          );
+                        }
+                        return (
+                          <span key={proof.label} className={className}>
+                            {proof.label}
+                          </span>
+                        );
+                      })}
                     </div>
                     <p className="text-[11px] text-muted">{skill.description}</p>
                   </div>
@@ -567,7 +605,7 @@ export function CodexModal({ panelType, onClose, onOpenProject }: CodexModalProp
                       : "border-border text-muted hover:text-parchment"
                   }`}
                 >
-                  QA Audit Report ({qaMetrics.overallTestPassRate})
+                  QA Audit Report ({qaMetrics.checksCount} Butir)
                 </button>
               </div>
 
@@ -577,7 +615,7 @@ export function CodexModal({ panelType, onClose, onOpenProject }: CodexModalProp
                     <Award className="h-6 w-6 text-gold flex-shrink-0" />
                     <div className="text-xs">
                       <strong className="text-gold-light block">
-                        Juara 1 Divisi Racing Plane — Kontes Robot Terbang Indonesia (KRTI) Nasional
+                        Juara 1 Divisi Racing Plane - Kontes Robot Terbang Indonesia (KRTI) Nasional
                       </strong>
                       <span className="text-mid">
                         Prestasi tim Bengawan UV Team UNS (Divisi GCS & Telemetri Wahana Narash BUV).
@@ -621,25 +659,27 @@ export function CodexModal({ panelType, onClose, onOpenProject }: CodexModalProp
                 <div className="space-y-4">
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center font-mono">
                     <div className="rounded border border-border bg-obsidian p-3">
-                      <span className="text-[10px] text-muted block">PASS RATE</span>
-                      <span className="text-lg font-bold text-emerald-400">
-                        {qaMetrics.overallTestPassRate}
+                      <span className="text-[10px] text-muted block">GATE BUILD</span>
+                      <span className="text-sm font-bold text-emerald-400 mt-1 block">
+                        {qaMetrics.buildGate}
                       </span>
                     </div>
                     <div className="rounded border border-border bg-obsidian p-3">
-                      <span className="text-[10px] text-muted block">LIGHTHOUSE</span>
-                      <span className="text-lg font-bold text-gold">{qaMetrics.lighthouseScore}</span>
+                      <span className="text-[10px] text-muted block">CAKUPAN</span>
+                      <span className="text-sm font-bold text-gold mt-1 block">
+                        {qaMetrics.projectCoverage}
+                      </span>
                     </div>
                     <div className="rounded border border-border bg-obsidian p-3">
-                      <span className="text-[10px] text-muted block">TEST CASES</span>
+                      <span className="text-[10px] text-muted block">PEMERIKSAAN</span>
                       <span className="text-lg font-bold text-parchment">
-                        {qaMetrics.automatedTestsCount}
+                        {qaMetrics.checksCount}
                       </span>
                     </div>
                     <div className="rounded border border-border bg-obsidian p-3">
                       <span className="text-[10px] text-muted block">A11Y</span>
                       <span className="text-xs font-bold text-frost mt-1 block">
-                        {qaMetrics.wcagLevel}
+                        {qaMetrics.a11yFocus}
                       </span>
                     </div>
                   </div>

@@ -205,10 +205,11 @@ export function CastleHUD({
         <button
           onClick={onSwitchToClassic}
           type="button"
+          title="Buka tampilan ringkas 1 halaman untuk perekrut (?mode=classic)"
           className="flex items-center gap-1.5 rounded border border-gold/60 bg-crimson/90 px-3 py-1.5 text-[11px] font-mono uppercase tracking-wider text-parchment hover:bg-crimson-bright transition-colors shadow-lg"
         >
           <BookOpen className="h-3.5 w-3.5" />
-          <span>CLASSIC CODEX</span>
+          <span>MODE PEREKRUT</span>
         </button>
       </div>
 

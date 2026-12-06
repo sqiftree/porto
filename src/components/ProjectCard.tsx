@@ -38,7 +38,7 @@ export function ProjectCard({ project, onSelect, index }: ProjectCardProps) {
         }
       }}
     >
-      {/* 1:1 Aspect Ratio Cover — Inspired by Album Sleeves & Editorial Monograph Covers */}
+      {/* 1:1 Aspect Ratio Cover · Inspired by Album Sleeves & Editorial Monograph Covers */}
       <div className="aspect-square w-full relative bg-surface-hover/70 flex flex-col justify-between p-5 overflow-hidden border-b border-border/80">
         {/* Subtle architectural grid pattern */}
         <div className="absolute inset-0 opacity-[0.03] bg-[linear-gradient(to_right,#ECEAE6_1px,transparent_1px),linear-gradient(to_bottom,#ECEAE6_1px,transparent_1px)] bg-[size:24px_24px]" />

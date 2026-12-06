@@ -7,6 +7,8 @@ import {
   Award,
   Check,
   Copy,
+  ExternalLink,
+  FileText,
   Gamepad2,
   Github,
   Instagram,
@@ -20,9 +22,10 @@ import {
   X,
 } from "lucide-react";
 import { Project, projectsData } from "@/data/projects";
-import { capabilityRadarData, topSkillsData } from "@/data/skills";
+import { capabilityRadarData } from "@/data/skills";
 import { experienceData } from "@/data/experience";
 import { qaMetrics, testCasesData } from "@/data/qa-report";
+import { RankedSkillList } from "@/components/RankedSkillList";
 
 interface ClassicPortfolioViewProps {
   onEnterCastle: () => void;
@@ -39,7 +42,7 @@ const SNOW_SPECS = Array.from({ length: 28 }).map((_, i) => ({
   opacity: 0.25 + (i % 4) * 0.14,
 }));
 
-const WEB_CATEGORIES: string[] = ["Frontend & Web", "Client & Public Sector", "Personal & Tooling"];
+type ProjectFilterKey = "all" | "uav" | "web" | "tooling";
 
 export function ClassicPortfolioView({
   onEnterCastle,
@@ -49,8 +52,7 @@ export function ClassicPortfolioView({
   const [showTop, setShowTop] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("all");
-  const [openSkillGroup, setOpenSkillGroup] = useState<number | null>(0);
+  const [selectedCategory, setSelectedCategory] = useState<ProjectFilterKey>("all");
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -63,50 +65,24 @@ export function ClassicPortfolioView({
   }, []);
 
   const filteredProjects = useMemo(() => {
-    const q = searchQuery.toLowerCase();
+    const q = searchQuery.trim().toLowerCase();
     return projectsData.filter((p) => {
       const matchSearch =
+        !q ||
         p.title.toLowerCase().includes(q) ||
         p.tagline.toLowerCase().includes(q) ||
+        p.scopeTag.toLowerCase().includes(q) ||
         p.stack.some((s) => s.toLowerCase().includes(q));
       if (!matchSearch) return false;
       if (selectedCategory === "all") return true;
       if (selectedCategory === "uav") return p.category === "Robotics & UAV";
-      if (selectedCategory === "web") return WEB_CATEGORIES.includes(p.category);
-      if (selectedCategory === "mobile") return p.category === "Mobile & Apps";
+      if (selectedCategory === "web") {
+        return p.category === "Frontend & Web" || p.category === "Client & Public Sector";
+      }
+      if (selectedCategory === "tooling") return p.category === "Personal & Tooling";
       return true;
     });
   }, [searchQuery, selectedCategory]);
-
-  const groupedSkills = useMemo(
-    () => [
-      {
-        title: "FRONTEND & WEB SYSTEMS",
-        subtitle: "Next.js · React · TypeScript · Tailwind CSS · Zod",
-        desc: "Arsitektur komponen modular berbasis React dan Next.js App Router, validasi formulir ketat dengan Zod, dan antarmuka responsif bebas distraksi.",
-        skills: topSkillsData.filter((s) => s.category === "Frontend & Web"),
-      },
-      {
-        title: "UAV TELEMETRY & GCS PROTOCOLS",
-        subtitle: "MAVLink · Ground Control Station · Leaflet HUD",
-        desc: "Parsing paket data telemetri protokol MAVLink, visualisasi artificial horizon & heading, serta pelacakan GPS real-time wahana Narash BUV.",
-        skills: topSkillsData.filter((s) => s.category === "Systems & UAV"),
-      },
-      {
-        title: "LANGUAGES, TOOLS & WORKFLOW",
-        subtitle: "C/C++ · Python · Android Kotlin · Linux WSL · Docker · Git",
-        desc: "Algoritma & struktur data C/C++, pengembangan Android Kotlin (HaloMBG), skrip Python, dan workflow container Docker di Linux WSL.",
-        skills: topSkillsData.filter((s) => s.category === "Languages & Tools"),
-      },
-      {
-        title: "QUALITY ASSURANCE & TESTING",
-        subtitle: "Manual UI Audit · Form Validation · WCAG 2.1 AA",
-        desc: "Pengujian fungsional formulir transaksi, audit batas input pengguna, pengujian lintas viewport, dan verifikasi bebas regresi.",
-        skills: topSkillsData.filter((s) => s.category === "QA & Testing"),
-      },
-    ],
-    []
-  );
 
   const copyEmail = () => {
     navigator.clipboard.writeText("yashif.vkt@gmail.com");
@@ -116,37 +92,42 @@ export function ClassicPortfolioView({
 
   return (
     <div className="min-h-screen bg-obsidian text-parchment relative">
-      {/* ─── NAVBAR ──────────────────────────────────────────────────────── */}
+      {/* NAVBAR */}
       <header
         className={`fixed top-0 inset-x-0 z-40 transition-all border-b ${
           scrolled
             ? "bg-obsidian/95 border-gold/30 backdrop-blur-md shadow-2xl"
-            : "bg-obsidian/65 border-border/50 backdrop-blur-sm"
+            : "bg-obsidian/75 border-border/60 backdrop-blur-sm"
         }`}
       >
         <div className="max-w-6xl mx-auto px-5 py-3.5 flex items-center justify-between gap-4">
           <a href="#hero" className="flex items-center gap-2.5">
             <Shield className="h-5 w-5 text-gold" />
-            <span className="font-display text-xl tracking-[0.16em] text-parchment">
-              SQIFTREE
-            </span>
+            <div className="flex items-baseline gap-2">
+              <span className="font-display text-xl tracking-[0.16em] text-parchment">
+                SQIFTREE
+              </span>
+              <span className="hidden sm:inline text-[10px] font-mono uppercase tracking-[0.18em] text-gold-light">
+                Mode Baca Perekrut
+              </span>
+            </div>
           </a>
 
           <nav className="hidden md:flex items-center gap-6 text-xs font-mono uppercase tracking-[0.14em] text-mid">
             <a href="#about" className="hover:text-gold transition-colors">
-              About
+              Profil
             </a>
             <a href="#projects" className="hover:text-gold transition-colors">
-              Artifacts
+              Proyek (4)
             </a>
             <a href="#skills" className="hover:text-gold transition-colors">
-              Arsenal
+              Bukti Skill
             </a>
             <a href="#experience" className="hover:text-gold transition-colors">
-              Chronicles
+              Jejak &amp; Mutu
             </a>
             <a href="#contact" className="hover:text-gold transition-colors">
-              Contact
+              Kontak
             </a>
             <button
               type="button"
@@ -154,7 +135,7 @@ export function ClassicPortfolioView({
               className="inline-flex items-center gap-2 px-4 py-2 rounded bg-gradient-to-r from-crimson to-crimson-bright border border-gold/60 text-parchment font-display text-xs tracking-[0.16em] hover:brightness-110 transition-all shadow-lg"
             >
               <Gamepad2 className="h-3.5 w-3.5" />
-              <span>ENTER 3D CASTLE</span>
+              <span>MASUK KASTEL 3D</span>
             </button>
           </nav>
 
@@ -165,13 +146,13 @@ export function ClassicPortfolioView({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-crimson border border-gold/60 text-[11px] font-mono text-parchment"
             >
               <Gamepad2 className="h-3.5 w-3.5" />
-              <span>3D CASTLE</span>
+              <span>KASTEL 3D</span>
             </button>
             <button
               type="button"
               onClick={() => setMobileMenu((v) => !v)}
               className="p-2 rounded border border-border text-parchment"
-              aria-label="Toggle Menu"
+              aria-label="Buka menu navigasi"
             >
               {mobileMenu ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
@@ -181,11 +162,11 @@ export function ClassicPortfolioView({
         {mobileMenu && (
           <div className="md:hidden border-t border-border bg-obsidian/95 px-5 py-4 flex flex-col gap-3 text-xs font-mono uppercase tracking-wider">
             {[
-              ["#about", "About"],
-              ["#projects", "Artifacts"],
-              ["#skills", "Arsenal"],
-              ["#experience", "Chronicles"],
-              ["#contact", "Contact"],
+              ["#about", "Profil"],
+              ["#projects", "Proyek (4)"],
+              ["#skills", "Bukti Skill"],
+              ["#experience", "Jejak & Mutu"],
+              ["#contact", "Kontak"],
             ].map(([href, label]) => (
               <a
                 key={href}
@@ -200,10 +181,10 @@ export function ClassicPortfolioView({
         )}
       </header>
 
-      {/* ─── FULL-BLEED RE8 CASTLE HERO ──────────────────────────────────── */}
+      {/* HERO */}
       <section
         id="hero"
-        className="relative min-h-screen flex items-center pt-24 pb-16 overflow-hidden"
+        className="relative min-h-[88vh] flex items-center pt-24 pb-16 overflow-hidden"
       >
         <div
           className="absolute inset-0 bg-cover bg-center scale-105"
@@ -211,15 +192,14 @@ export function ClassicPortfolioView({
           aria-hidden="true"
         />
         <div
-          className="absolute inset-0 bg-gradient-to-r from-obsidian via-obsidian/85 to-obsidian/45"
+          className="absolute inset-0 bg-gradient-to-r from-obsidian via-obsidian/88 to-obsidian/50"
           aria-hidden="true"
         />
         <div
-          className="absolute inset-0 bg-gradient-to-t from-obsidian via-transparent to-obsidian/55"
+          className="absolute inset-0 bg-gradient-to-t from-obsidian via-transparent to-obsidian/60"
           aria-hidden="true"
         />
 
-        {/* Falling snow particles */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
           {SNOW_SPECS.map((s) => (
             <span
@@ -242,7 +222,7 @@ export function ClassicPortfolioView({
 
         <div className="relative z-10 max-w-6xl mx-auto px-5 w-full">
           <div className="max-w-2xl space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded border border-gold/50 bg-obsidian/75 text-[11px] font-mono uppercase tracking-[0.22em] text-gold-light">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded border border-gold/50 bg-obsidian/80 text-[11px] font-mono uppercase tracking-[0.2em] text-gold-light">
               <span>SURAKARTA · S1 INFORMATIKA UNS &apos;24 · BENGAWAN UV</span>
             </div>
 
@@ -251,61 +231,82 @@ export function ClassicPortfolioView({
               <span className="text-gold">VICTORIAWAN</span>
             </h1>
 
-            <p className="font-serif italic text-lg sm:text-xl text-parchment/90 leading-relaxed">
-              Frontend Engineer &amp; Programmer Divisi Ground Control Station (GCS) di Bengawan UV
-              Team UNS. Merancang antarmuka web presisi dengan Next.js dan sistem telemetri wahana
-              tanpa awak Narash BUV.
+            <p className="font-serif text-lg sm:text-xl text-parchment/95 leading-relaxed">
+              Frontend Developer &amp; Programmer Divisi Ground Control Station (GCS) di Bengawan UV
+              Team UNS. Membangun aplikasi web tervalidasi dengan Next.js, prototipe antarmuka studi
+              kebergunaan, dan dashboard telemetri wahana tanpa awak Narash BUV.
             </p>
 
-            <div className="flex flex-wrap items-center gap-4 pt-2">
+            {/* Quick Recruiter Summary Strip */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+              {[
+                ["4 Proyek", "Terverifikasi"],
+                ["Juara 1 KRTI", "Tim Bengawan UV"],
+                ["Next.js & Zod", "Produksi Klien"],
+                ["MAVLink GCS", "Telemetri UAV"],
+              ].map(([val, sub]) => (
+                <div
+                  key={val}
+                  className="rounded border border-border/80 bg-obsidian/80 px-3 py-2 backdrop-blur-sm"
+                >
+                  <div className="font-mono text-xs sm:text-sm font-bold text-gold-light">
+                    {val}
+                  </div>
+                  <div className="font-mono text-[10px] text-muted">{sub}</div>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3.5 pt-2">
+              <a
+                href="#projects"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded bg-gold text-obsidian font-mono text-xs font-bold uppercase tracking-[0.16em] hover:bg-gold-light transition-colors"
+              >
+                <span>TELUSURI 4 PROYEK</span>
+                <ArrowUpRight className="h-4 w-4" />
+              </a>
+
               <button
                 type="button"
                 onClick={onEnterCastle}
-                className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded bg-gradient-to-r from-crimson to-crimson-bright border border-gold/60 text-parchment font-display text-sm tracking-[0.18em] uppercase shadow-[0_0_28px_rgba(140,29,36,0.5)] hover:brightness-110 transition-all"
+                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded bg-gradient-to-r from-crimson to-crimson-bright border border-gold/60 text-parchment font-display text-xs sm:text-sm tracking-[0.16em] uppercase shadow-[0_0_24px_rgba(140,29,36,0.45)] hover:brightness-110 transition-all"
               >
                 <Gamepad2 className="h-4 w-4" />
-                <span>ENTER 3D CASTLE</span>
+                <span>JELAJAHI KASTEL 3D</span>
               </button>
-
-              <a
-                href="#projects"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded border border-gold/50 bg-obsidian/70 text-gold-light font-mono text-xs uppercase tracking-[0.18em] hover:bg-gold hover:text-obsidian transition-colors"
-              >
-                <span>LIHAT ARTIFACTS</span>
-                <ArrowUpRight className="h-4 w-4" />
-              </a>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ─── ABOUT & TELEMETRY SPOTLIGHT ─────────────────────────────────── */}
+      {/* ABOUT */}
       <section id="about" className="py-20 max-w-6xl mx-auto px-5 border-t border-border/60">
         <span className="font-mono text-xs uppercase tracking-[0.24em] text-gold block mb-2">
-          CHAMBER I · ARCHIVE OF IDENTITY
+          BAGIAN I · RINGKASAN PEREKRUT
         </span>
         <h2 className="font-display text-3xl sm:text-5xl tracking-wider text-parchment mb-10">
-          PROFIL &amp; ORIENTASI REKAYASA
+          PROFIL &amp; FOKUS REKAYASA
         </h2>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-7 space-y-4 text-mid leading-relaxed">
-            <p>
+            <p className="text-parchment/90">
               Saya <strong className="text-parchment">Yashif Victoriawan</strong> (
-              <code className="text-gold">@sqiftree</code>), mahasiswa aktif S1 Informatika
-              Universitas Sebelas Maret (UNS) angkatan 2024 di Surakarta.
+              <code className="text-gold">@sqiftree</code>), mahasiswa S1 Informatika Universitas
+              Sebelas Maret (UNS) angkatan 2024 di Surakarta.
             </p>
             <p>
-              Fokus teknis saya mencakup rekayasa antarmuka web modern dengan{" "}
-              <strong className="text-parchment">Next.js, TypeScript, dan Tailwind CSS</strong>,
-              validasi skema formulir menggunakan <strong className="text-parchment">Zod</strong>,
-              serta pengembangan dashboard Ground Control Station (GCS) berbasis protokol{" "}
-              <strong className="text-parchment">MAVLink</strong> bersama tim{" "}
+              Pekerjaan utama saya di luar kelas berpusat pada antarmuka web dengan{" "}
+              <strong className="text-parchment">Next.js, React, TypeScript, dan Tailwind CSS</strong>
+              , penahanan salah input di sisi form menggunakan{" "}
+              <strong className="text-parchment">Zod</strong>, serta pembacaan telemetri penerbangan{" "}
+              <strong className="text-parchment">MAVLink</strong> pada sub-tim{" "}
               <strong className="text-parchment">Narash BUV di Bengawan UV Team UNS</strong>.
             </p>
             <blockquote className="border-l-2 border-gold pl-4 py-1 font-serif italic text-xl text-parchment">
-              &ldquo;Antarmuka terbaik adalah yang bekerja tanpa membuat pengguna berpikir keras —
-              baik di kokpit operator darat UAV maupun pembukuan harian.&rdquo;
+              &ldquo;Antarmuka yang baik mengutamakan keterbacaan dan urutan langkah yang jelas, baik
+              saat operator memantau pesawat di lapangan maupun saat pemilik usaha mencatat kas
+              harian.&rdquo;
             </blockquote>
 
             <div className="flex flex-wrap gap-2 pt-2">
@@ -313,8 +314,8 @@ export function ClassicPortfolioView({
                 "Surakarta, Indonesia",
                 "Informatika UNS '24",
                 "Bengawan UV Team",
-                "KRTI Juara 1 Racing Plane",
-                "Frontend & UAV GCS",
+                "Tim Juara 1 KRTI Racing Plane",
+                "Frontend, Studi UI & UAV GCS",
               ].map((pill) => (
                 <span
                   key={pill}
@@ -329,14 +330,14 @@ export function ClassicPortfolioView({
           <div className="lg:col-span-5 gothic-panel rounded p-5 space-y-4">
             <div className="flex items-center gap-2 text-xs font-mono text-gold uppercase tracking-wider">
               <Plane className="h-4 w-4" />
-              <span>TRAIL CHECKPOINTS</span>
+              <span>LINIMASA AKTIF</span>
             </div>
             <div className="space-y-4 border-l border-gold/40 pl-4">
               {[
-                ["AKADEMIK", "S1 Informatika UNS", "2024 – Sekarang"],
-                ["RISET WAHANA", "Bengawan UV — Narash BUV GCS", "2024 – Sekarang"],
-                ["SOLUSI WEB & KLIEN", "Bingilo Ledger & Desa Jetis", "2024"],
-                ["TARGET BERIKUTNYA", "Frontend / QA / UAV Internship", "2025 / 2026"],
+                ["AKADEMIK", "S1 Informatika UNS", "2024 - Sekarang"],
+                ["PROYEK KLIEN", "Bingilo: Pembukuan Kas UMKM", "2024 - Sekarang"],
+                ["RISET WAHANA", "Bengawan UV: Narash BUV GCS", "2025 - Sekarang"],
+                ["STUDI & TOOLING", "TapClinic & HermesBot WSL2", "2026"],
               ].map(([kicker, title, period]) => (
                 <div key={title} className="relative">
                   <span className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full bg-gold ring-4 ring-obsidian" />
@@ -351,14 +352,22 @@ export function ClassicPortfolioView({
         </div>
       </section>
 
-      {/* ─── PROJECTS / ARTIFACTS ────────────────────────────────────────── */}
+      {/* PROJECTS */}
       <section id="projects" className="py-20 max-w-6xl mx-auto px-5 border-t border-border/60">
-        <span className="font-mono text-xs uppercase tracking-[0.24em] text-gold block mb-2">
-          CHAMBER II · ARTISAN ATELIER
-        </span>
-        <h2 className="font-display text-3xl sm:text-5xl tracking-wider text-parchment mb-8">
-          ARTIFACTS &amp; PROYEK NYATA
-        </h2>
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div>
+            <span className="font-mono text-xs uppercase tracking-[0.24em] text-gold block mb-2">
+              BAGIAN II · STUDI KASUS TERVERIFIKASI
+            </span>
+            <h2 className="font-display text-3xl sm:text-5xl tracking-wider text-parchment">
+              EMPAT PROYEK INTI
+            </h2>
+          </div>
+          <p className="text-xs font-mono text-muted max-w-md">
+            Hanya memuat proyek klien, riset tim, prototipe studi kebergunaan, dan perkakas yang
+            benar-benar terpakai. Klik kartu untuk membaca masalah, kontribusi, dan bukti hasil.
+          </p>
+        </div>
 
         <div className="flex flex-wrap items-center gap-3 mb-8">
           <div className="relative flex-1 min-w-[240px] max-w-sm">
@@ -367,21 +376,25 @@ export function ClassicPortfolioView({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cari proyek atau teknologi..."
+              placeholder="Cari proyek, peran, atau stack..."
+              aria-label="Cari proyek atau teknologi"
               className="w-full pl-9 pr-3 py-2.5 rounded bg-crypt border border-border text-sm text-parchment focus:border-gold outline-none"
             />
           </div>
 
-          <div className="flex flex-wrap gap-2">
-            {[
-              ["all", "SEMUA"],
-              ["uav", "UAV & TELEMETRI"],
-              ["web", "WEB APP"],
-              ["mobile", "MOBILE"],
-            ].map(([val, lbl]) => (
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter kategori proyek">
+            {(
+              [
+                ["all", "SEMUA (4)"],
+                ["uav", "UAV & GCS (1)"],
+                ["web", "KLIEN & STUDI WEB (2)"],
+                ["tooling", "TOOLING & AGENT (1)"],
+              ] as const
+            ).map(([val, lbl]) => (
               <button
                 key={val}
                 type="button"
+                aria-pressed={selectedCategory === val}
                 onClick={() => setSelectedCategory(val)}
                 className={`px-4 py-2 rounded text-xs font-mono border transition-colors ${
                   selectedCategory === val
@@ -395,138 +408,196 @@ export function ClassicPortfolioView({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filteredProjects.map((project, idx) => (
-            <button
-              key={project.id}
-              type="button"
-              onClick={() => onOpenProject(project)}
-              className="gothic-panel rounded p-5 text-left hover:border-gold transition-all group flex flex-col justify-between gap-4"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2 mb-3">
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded border border-gold/40 text-gold uppercase">
-                    ARTIFACT 0{idx + 1}
-                  </span>
-                  <span className="text-[11px] font-mono text-muted">{project.year}</span>
-                </div>
-                <h3 className="font-serif text-2xl text-parchment group-hover:text-gold transition-colors">
-                  {project.title}
-                </h3>
-                <p className="text-[11px] font-mono text-frost uppercase mt-1">{project.role}</p>
-                <p className="text-sm text-mid mt-3 leading-relaxed">{project.tagline}</p>
-              </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {filteredProjects.map((project, idx) => {
+            const repoHref = project.caseStudy.links.github || project.repoUrl;
+            const demoHref = project.caseStudy.links.demo;
+            const docsHref = project.caseStudy.links.docs;
 
-              <div className="pt-3 border-t border-border/60 space-y-2">
-                <div className="text-[11px] font-mono text-muted">
-                  {project.stack.slice(0, 4).join(" · ")}
-                </div>
-                <div className="text-xs font-mono text-gold flex items-center gap-1">
-                  <span>Buka Case Study</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </div>
-              </div>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {/* ─── SKILLS & CAPABILITY RADAR ───────────────────────────────────── */}
-      <section id="skills" className="py-20 max-w-6xl mx-auto px-5 border-t border-border/60">
-        <span className="font-mono text-xs uppercase tracking-[0.24em] text-gold block mb-2">
-          CHAMBER III · GRAND LIBRARY
-        </span>
-        <h2 className="font-display text-3xl sm:text-5xl tracking-wider text-parchment mb-8">
-          ARSENAL TEKNIS
-        </h2>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-8 space-y-3">
-            {groupedSkills.map((group, idx) => {
-              const isOpen = openSkillGroup === idx;
-              return (
-                <div key={group.title} className="gothic-panel rounded overflow-hidden">
-                  <button
-                    type="button"
-                    onClick={() => setOpenSkillGroup(isOpen ? null : idx)}
-                    className="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-stone/30 transition-colors"
-                  >
-                    <div>
-                      <div className="font-display text-base tracking-wider text-parchment">
-                        {group.title}
-                      </div>
-                      <div className="text-xs font-mono text-muted mt-0.5">{group.subtitle}</div>
+            return (
+              <article
+                key={project.id}
+                className="gothic-panel rounded p-6 hover:border-gold/70 transition-all flex flex-col justify-between gap-5"
+              >
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded border border-gold/40 text-gold uppercase">
+                        PROYEK 0{idx + 1}
+                      </span>
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-obsidian border border-border text-parchment">
+                        {project.scopeTag}
+                      </span>
                     </div>
-                    <span className="text-gold font-mono text-sm">{isOpen ? "▲" : "▼"}</span>
-                  </button>
+                    <span className="text-[11px] font-mono text-muted">{project.year}</span>
+                  </div>
 
-                  {isOpen && (
-                    <div className="px-5 pb-5 pt-2 border-t border-border/60 space-y-4">
-                      <p className="text-sm text-mid">{group.desc}</p>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        {group.skills.map((sk) => (
-                          <div
-                            key={sk.name}
-                            className="p-3 rounded bg-obsidian/70 border border-border"
-                          >
-                            <div className="flex justify-between text-xs font-mono mb-1">
-                              <span className="text-parchment font-semibold">{sk.name}</span>
-                              <span className="text-gold">{sk.percentage}%</span>
-                            </div>
-                            <div className="text-[11px] text-muted">{sk.description}</div>
-                          </div>
-                        ))}
-                      </div>
+                  <div>
+                    <h3 className="font-serif text-2xl text-parchment leading-snug">
+                      {project.title}
+                    </h3>
+                    <p className="text-[11px] font-mono text-frost uppercase mt-1">
+                      {project.role}
+                    </p>
+                  </div>
+
+                  <p className="text-sm text-mid leading-relaxed">{project.tagline}</p>
+
+                  {project.caseStudy.paperTitle && (
+                    <div className="p-2.5 rounded bg-obsidian/70 border border-gold/30 text-xs text-parchment/90 font-serif">
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-gold block mb-0.5">
+                        Naskah Studi Terkait
+                      </span>
+                      &ldquo;{project.caseStudy.paperTitle}&rdquo;
                     </div>
                   )}
                 </div>
-              );
-            })}
-          </div>
 
-          <div className="lg:col-span-4 gothic-panel rounded p-5 space-y-3">
-            <h3 className="font-display text-sm tracking-widest text-gold uppercase">
-              CAPABILITY BREAKDOWN
-            </h3>
-            <div className="space-y-2.5">
-              {capabilityRadarData.map((item) => (
-                <div key={item.axis} className="space-y-1">
-                  <div className="flex justify-between text-[11px] font-mono">
-                    <span className="text-parchment">{item.axis}</span>
-                    <span className="text-gold">
-                      {item.value}/{item.fullMark}
-                    </span>
+                <div className="pt-4 border-t border-border/60 space-y-3">
+                  <div className="flex flex-wrap gap-1.5">
+                    {project.stack.map((tech) => (
+                      <span
+                        key={tech}
+                        className="text-[11px] font-mono px-2 py-0.5 rounded bg-obsidian border border-border text-parchment/90"
+                      >
+                        {tech}
+                      </span>
+                    ))}
                   </div>
-                  <div className="h-1.5 w-full rounded bg-obsidian overflow-hidden">
-                    <div
-                      className="h-full bg-gradient-to-r from-crimson-bright to-gold"
-                      style={{ width: `${(item.value / item.fullMark) * 100}%` }}
-                    />
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => onOpenProject(project)}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-gold/15 border border-gold/50 text-xs font-mono font-semibold text-gold-light hover:bg-gold hover:text-obsidian transition-colors"
+                    >
+                      <span>Buka Studi Kasus</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </button>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      {demoHref && (
+                        <a
+                          href={demoHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-obsidian border border-gold/40 text-[11px] font-mono text-gold-light hover:border-gold"
+                        >
+                          <span>Demo</span>
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      )}
+                      {docsHref && (
+                        <a
+                          href={docsHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-obsidian border border-border text-[11px] font-mono text-parchment hover:border-gold"
+                        >
+                          <FileText className="h-3 w-3 text-gold" />
+                          <span>Paper</span>
+                        </a>
+                      )}
+                      {repoHref && (
+                        <a
+                          href={repoHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-obsidian border border-border text-[11px] font-mono text-parchment hover:border-gold"
+                        >
+                          <Github className="h-3 w-3 text-gold" />
+                          <span>Repo</span>
+                        </a>
+                      )}
+                    </div>
                   </div>
                 </div>
-              ))}
-            </div>
-          </div>
+              </article>
+            );
+          })}
         </div>
       </section>
 
-      {/* ─── EXPERIENCE & QA AUDIT ───────────────────────────────────────── */}
-      <section id="experience" className="py-20 max-w-6xl mx-auto px-5 border-t border-border/60">
+      {/* SKILLS & EVIDENCE */}
+      <section id="skills" className="py-20 max-w-6xl mx-auto px-5 border-t border-border/60">
         <span className="font-mono text-xs uppercase tracking-[0.24em] text-gold block mb-2">
-          CHAMBER IV · HALL OF CHRONICLES
+          BAGIAN III · BUKTI KEAHLIAN
         </span>
         <h2 className="font-display text-3xl sm:text-5xl tracking-wider text-parchment mb-8">
-          CHRONICLES &amp; QA VERIFICATION
+          ARSENAL TEKNIS &amp; JEJAK PROYEK
+        </h2>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="lg:col-span-8">
+            <RankedSkillList onSelectProject={onOpenProject} />
+          </div>
+
+          <aside className="lg:col-span-4 gothic-panel rounded p-5 space-y-4">
+            <div>
+              <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-gold block">
+                RINGKASAN CAKUPAN
+              </span>
+              <h3 className="font-serif text-xl text-parchment mt-0.5">
+                Sebaran Bukti per Domain
+              </h3>
+              <p className="text-xs text-muted mt-1 leading-relaxed">
+                Indikator bertingkat (1 sampai 4) menunjukkan keluasan artefak nyata yang sudah
+                dikerjakan, bukan klaim persentase kemahiran.
+              </p>
+            </div>
+
+            <div className="space-y-3 pt-2 border-t border-border/70">
+              {capabilityRadarData.map((item) => (
+                <div
+                  key={item.axis}
+                  className="p-3 rounded bg-obsidian/70 border border-border/80 space-y-1.5"
+                >
+                  <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
+                    <span className="text-parchment font-semibold">{item.axis}</span>
+                    <span className="text-gold-light">{item.tierLabel}</span>
+                  </div>
+
+                  <div
+                    className="grid grid-cols-4 gap-1.5"
+                    aria-label={`Cakupan bukti ${item.axis}: ${item.value} dari ${item.fullMark}`}
+                  >
+                    {Array.from({ length: item.fullMark }).map((_, pipIdx) => (
+                      <span
+                        key={pipIdx}
+                        className={`h-1.5 rounded-sm ${
+                          pipIdx < item.value ? "bg-gold" : "bg-crypt border border-border"
+                        }`}
+                      />
+                    ))}
+                  </div>
+
+                  <p className="text-[11px] text-muted leading-snug">{item.basis}</p>
+                </div>
+              ))}
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      {/* EXPERIENCE & QA VERIFICATION */}
+      <section id="experience" className="py-20 max-w-6xl mx-auto px-5 border-t border-border/60">
+        <span className="font-mono text-xs uppercase tracking-[0.24em] text-gold block mb-2">
+          BAGIAN IV · RIWAYAT &amp; VERIFIKASI
+        </span>
+        <h2 className="font-display text-3xl sm:text-5xl tracking-wider text-parchment mb-8">
+          PENGALAMAN &amp; PRAKTIK MUTU
         </h2>
 
         <div className="gothic-panel rounded p-4 mb-8 flex items-center gap-3 border-gold/50">
           <Award className="h-7 w-7 text-gold flex-shrink-0" />
           <div className="text-sm">
             <strong className="text-gold-light block">
-              Juara 1 Divisi Racing Plane — Kontes Robot Terbang Indonesia (KRTI) Nasional
+              Tim Peraih Juara 1 Divisi Racing Plane pada Kontes Robot Terbang Indonesia (KRTI)
+              Nasional
             </strong>
             <span className="text-mid text-xs">
-              Prestasi tim Bengawan UV Team UNS (Divisi GCS &amp; Telemetri Narash BUV).
+              Capaian tim Bengawan UV Team UNS (berkontribusi pada Divisi GCS &amp; Telemetri
+              Narash BUV).
             </span>
           </div>
         </div>
@@ -540,7 +611,7 @@ export function ClassicPortfolioView({
                 </span>
                 <h3 className="font-serif text-xl text-parchment">{exp.role}</h3>
                 <div className="text-xs font-mono text-frost">{exp.organization}</div>
-                <ul className="list-disc list-inside space-y-1 text-xs text-mid pt-1">
+                <ul className="list-disc list-inside space-y-1.5 text-xs text-mid pt-1 leading-relaxed">
                   {exp.achievements.map((a, idx) => (
                     <li key={idx}>{a}</li>
                   ))}
@@ -550,20 +621,20 @@ export function ClassicPortfolioView({
           </div>
 
           <div className="lg:col-span-5 gothic-panel rounded p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-border pb-3">
+            <div className="flex items-center justify-between border-b border-border pb-3 gap-2">
               <div>
                 <span className="text-[10px] font-mono text-gold uppercase tracking-wider block">
-                  QUALITY ASSURANCE AUDIT
+                  PRAKTIK VERIFIKASI
                 </span>
-                <h3 className="font-display text-lg text-parchment">VERIFICATION LOG</h3>
+                <h3 className="font-display text-lg text-parchment">CATATAN MUTU PROYEK</h3>
               </div>
               <span className="text-xs font-mono px-2.5 py-1 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                {qaMetrics.overallTestPassRate} PASS
+                {qaMetrics.buildGate}
               </span>
             </div>
 
             <div className="space-y-2.5">
-              {testCasesData.slice(0, 4).map((tc) => (
+              {testCasesData.slice(0, 5).map((tc) => (
                 <div key={tc.id} className="p-3 rounded bg-obsidian/70 border border-border">
                   <div className="flex items-center justify-between text-xs font-mono">
                     <span className="text-gold font-bold">{tc.id}</span>
@@ -581,19 +652,19 @@ export function ClassicPortfolioView({
         </div>
       </section>
 
-      {/* ─── CONTACT ─────────────────────────────────────────────────────── */}
+      {/* CONTACT */}
       <section id="contact" className="py-20 max-w-6xl mx-auto px-5 border-t border-border/60">
         <span className="font-mono text-xs uppercase tracking-[0.24em] text-gold block mb-2">
-          CHAMBER V · MERCHANT&apos;S STUDY
+          BAGIAN V · KONTAK LANGSUNG
         </span>
         <h2 className="font-display text-3xl sm:text-5xl tracking-wider text-parchment mb-6">
-          DISPATCH &amp; KONTAK
+          DISKUSI &amp; KOLABORASI
         </h2>
 
         <div className="gothic-panel rounded p-6 max-w-2xl space-y-5">
           <p className="text-sm text-mid leading-relaxed">
-            Terbuka untuk peluang magang Frontend Engineer, QA Testing, atau kolaborasi Ground
-            Control Station (UAV Telemetry).
+            Terbuka untuk peluang magang Frontend Developer, pengujian antarmuka web, maupun
+            kolaborasi pada sistem Ground Control Station (UAV Telemetry).
           </p>
 
           <div className="flex flex-wrap items-center gap-3">
@@ -647,7 +718,7 @@ export function ClassicPortfolioView({
         </div>
       </section>
 
-      {/* ─── FOOTER ──────────────────────────────────────────────────────── */}
+      {/* FOOTER */}
       <footer className="border-t border-border bg-crypt py-12 px-5">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
@@ -655,7 +726,7 @@ export function ClassicPortfolioView({
               CASTLE SQIFTREE · YASHIF VICTORIAWAN
             </div>
             <p className="text-xs font-mono text-muted mt-1">
-              Frontend Engineer &amp; UAV Telemetry · S1 Informatika UNS &apos;24 · Surakarta
+              Frontend Developer &amp; UAV Telemetry · S1 Informatika UNS &apos;24 · Surakarta
             </p>
           </div>
           <button
@@ -664,7 +735,7 @@ export function ClassicPortfolioView({
             className="inline-flex items-center gap-2 px-4 py-2 rounded border border-gold/50 text-xs font-mono text-gold hover:bg-gold hover:text-obsidian transition-colors"
           >
             <Gamepad2 className="h-4 w-4" />
-            <span>Kembali ke Mode 3D Castle</span>
+            <span>Masuk ke Mode Kastel 3D</span>
           </button>
         </div>
       </footer>

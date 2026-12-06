@@ -11,6 +11,7 @@ import {
   ArrowRight,
   Lightbulb,
   Target,
+  FileText,
 } from "lucide-react";
 
 interface ProjectModalProps {
@@ -36,6 +37,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
   if (!project) return null;
 
   const { caseStudy } = project;
+  const repoHref = caseStudy.links.github || project.repoUrl;
 
   return (
     <div
@@ -86,20 +88,32 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
             </div>
             <div>
               <span className="text-muted block text-[10px] uppercase tracking-wider">
-                Durasi / Periode
+                Periode
               </span>
               <span className="font-semibold text-parchment">{project.year}</span>
             </div>
             <div>
-              <span className="text-muted block text-[10px] uppercase tracking-wider">Status</span>
-              <span className="font-semibold text-gold">Tervalidasi &amp; Teruji</span>
+              <span className="text-muted block text-[10px] uppercase tracking-wider">Konteks</span>
+              <span className="font-semibold text-gold">{project.scopeTag}</span>
             </div>
           </div>
+
+          {caseStudy.paperTitle && (
+            <div className="p-3.5 rounded bg-gold/10 border border-gold/35 space-y-1">
+              <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-gold font-semibold">
+                <FileText className="w-3.5 h-3.5" />
+                <span>Rujukan Naskah Studi</span>
+              </div>
+              <p className="text-xs sm:text-sm font-serif text-parchment leading-relaxed">
+                &ldquo;{caseStudy.paperTitle}&rdquo;
+              </p>
+            </div>
+          )}
 
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-gold font-semibold">
               <Target className="w-3.5 h-3.5 text-gold" />
-              <span>№ 01 / Masalah &amp; Kebutuhan Sistem</span>
+              <span>01 / Masalah &amp; Kebutuhan Sistem</span>
             </div>
             <p className="text-xs sm:text-sm text-parchment leading-relaxed bg-obsidian/50 p-3.5 rounded border border-border/70 font-sans">
               {caseStudy.problem}
@@ -109,7 +123,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-gold font-semibold">
               <Lightbulb className="w-3.5 h-3.5 text-gold" />
-              <span>№ 02 / Arsitektur &amp; Pendekatan Teknis</span>
+              <span>02 / Arsitektur &amp; Pendekatan Teknis</span>
             </div>
             <p className="text-xs sm:text-sm text-parchment leading-relaxed bg-obsidian/50 p-3.5 rounded border border-border/70 font-sans">
               {caseStudy.solution}
@@ -119,7 +133,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-muted font-semibold">
               <CheckCircle className="w-3.5 h-3.5 text-gold" />
-              <span>№ 03 / Kontribusi Saya (Aksi Nyata)</span>
+              <span>03 / Kontribusi Nyata</span>
             </div>
             <ul className="space-y-2">
               {caseStudy.myContribution.map((item, idx) => (
@@ -137,7 +151,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-gold font-semibold">
               <CheckCircle className="w-3.5 h-3.5 text-gold" />
-              <span>№ 04 / Dampak &amp; Hasil Pengujian</span>
+              <span>04 / Hasil Terverifikasi</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {caseStudy.results.map((res, idx) => (
@@ -155,7 +169,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-muted font-semibold">
               <BookOpen className="w-3.5 h-3.5 text-gold" />
-              <span>№ 05 / Refleksi Rekayasa &amp; Pelajaran</span>
+              <span>05 / Catatan Rekayasa</span>
             </div>
             <p className="text-xs sm:text-sm text-mid italic bg-obsidian/40 p-3.5 rounded border border-border font-sans leading-relaxed">
               &ldquo;{caseStudy.lessons}&rdquo;
@@ -181,28 +195,44 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
 
         {/* Modal Footer Links */}
         <div className="p-4 sm:p-5 border-t border-border bg-obsidian/70 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             {caseStudy.links.demo && (
               <a
                 href={caseStudy.links.demo}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono font-medium bg-gold hover:bg-gold-light text-obsidian transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded text-xs font-mono font-bold bg-gold hover:bg-gold-light text-obsidian transition-colors"
               >
-                <span>Demo Proyek</span>
+                <span>Coba Demo Langsung</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
             )}
-            {(caseStudy.links.github || project.repoUrl) && (
+            {caseStudy.links.docs && (
               <a
-                href={caseStudy.links.github || project.repoUrl}
+                href={caseStudy.links.docs}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono border border-border bg-crypt hover:border-gold text-parchment transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded text-xs font-mono border border-gold/50 bg-obsidian hover:border-gold text-gold-light transition-colors"
+              >
+                <FileText className="w-3.5 h-3.5" />
+                <span>Baca Naskah Studi</span>
+              </a>
+            )}
+            {repoHref && (
+              <a
+                href={repoHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded text-xs font-mono border border-border bg-crypt hover:border-gold text-parchment transition-colors"
               >
                 <Github className="w-3.5 h-3.5" />
-                <span>GitHub Repositori</span>
+                <span>Repositori GitHub</span>
               </a>
+            )}
+            {!caseStudy.links.demo && !caseStudy.links.docs && !repoHref && (
+              <span className="text-[11px] font-mono text-muted">
+                Artefak internal tim / klien privat (tanpa tautan publik)
+              </span>
             )}
           </div>
 

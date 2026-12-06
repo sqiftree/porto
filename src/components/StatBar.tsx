@@ -1,6 +1,6 @@
 "use client";
 
-import { FolderGit2, GitCommit, Award, CheckCircle2, Radio, Layers } from "lucide-react";
+import { FolderGit2, Award, CheckCircle2, Radio, Layers, Container } from "lucide-react";
 
 interface StatItem {
   label: string;
@@ -11,40 +11,40 @@ interface StatItem {
 
 const stats: StatItem[] = [
   {
-    label: "Curated Projects",
-    value: "5",
-    sublabel: "Web, Mobile, UAV & Client",
+    label: "Proyek Inti",
+    value: "4",
+    sublabel: "UAV, Klien, Paper, Tooling",
     icon: Layers,
   },
   {
-    label: "GitHub Repositories",
-    value: "4+",
-    sublabel: "@sqiftree public",
+    label: "Repo Publik",
+    value: "@sqiftree",
+    sublabel: "TapClinic, HermesBot, Porto",
     icon: FolderGit2,
   },
   {
-    label: "KRTI Division",
-    value: "1st Place",
-    sublabel: "Bengawan UV Racing Plane",
+    label: "Prestasi Tim",
+    value: "Juara 1",
+    sublabel: "KRTI Nasional Racing Plane",
     icon: Award,
   },
   {
-    label: "Education",
+    label: "Pendidikan",
     value: "UNS '24",
-    sublabel: "Informatics Engineering",
+    sublabel: "S1 Informatika Surakarta",
     icon: Radio,
   },
   {
-    label: "QA Test Pass",
-    value: "100%",
-    sublabel: "Bingilo zero regression",
+    label: "Validasi Form",
+    value: "Zod + SUS",
+    sublabel: "Bingilo & Studi TapClinic",
     icon: CheckCircle2,
   },
   {
-    label: "GitHub Badges",
-    value: "Pull Shark x2",
-    sublabel: "Pair Extraordinaire, YOLO",
-    icon: GitCommit,
+    label: "Lingkungan Build",
+    value: "Docker",
+    sublabel: "Multi-stage WSL2",
+    icon: Container,
   },
 ];
 

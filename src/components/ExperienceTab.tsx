@@ -36,7 +36,7 @@ export function ExperienceTab() {
           </p>
         </div>
         <div className="flex-shrink-0 px-3 py-1.5 rounded bg-bg border border-border text-xs font-mono text-highlight">
-          Tahun Aktif: 2023 – Sekarang
+          Tahun Aktif: 2023 sampai Sekarang
         </div>
       </div>
 
