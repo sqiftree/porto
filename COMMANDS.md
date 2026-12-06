@@ -6,29 +6,21 @@ Panduan praktis menjalankan, memonitor, dan mengelola portofolio di lingkungan *
 
 ## 1. Menjalankan Server Portofolio
 
-| Kebutuhan | Perintah Cepat (Script) | Perintah Asli Docker |
+Semua perintah memakai Docker. Tidak ada `npm install` di host.
+
+| Kebutuhan | Perintah | Isi sebenarnya |
 |---|---|---|
-| **Jalankan dev (Live terminal)** | `./dev.sh up` | `docker compose up` |
-| **Jalankan di background (Detached)** | `./dev.sh detached` | `docker compose up -d` |
-| **Matikan server** | `./dev.sh stop` | `docker compose down` |
-| **Lihat logs real-time** | `./dev.sh logs` | `docker logs -f yashif-portfolio-dev` |
-| **Rebuild container (Tanpa cache)** | `./dev.sh build` | `docker compose build --no-cache app` |
-| **Tes build produksi (Port 3001)** | `./dev.sh prod` | `docker compose --profile prod up --build prod-preview` |
+| Jalankan dev (live terminal) | `make dev` | `docker compose up` |
+| Jalankan di background | `make up` | `docker compose up -d` |
+| Matikan server | `make down` | `docker compose down` |
+| Lihat logs real-time | `make logs` | `docker compose logs -f app` |
+| Rebuild container tanpa cache | `make build` | `docker compose build --no-cache app` |
+| Tes build produksi (port 3001) | `make prod` | `docker compose --profile prod up --build prod-preview` |
+| Restart container dev | `make restart` | `docker compose restart app` |
+| Cek container aktif | `make status` | `docker ps` filter nama |
+| Bersihkan container dan cache | `make clean` | down + prune |
 
----
-
-## 2. Menggunakan `make` (Jika terinstal)
-
-Cukup ketik perintah singkat berikut di terminal:
-
-```bash
-make dev      # Menjalankan dev server (port 3000)
-make up       # Menjalankan di background (detached)
-make down     # Menghentikan server
-make logs     # Melihat log container secara langsung
-make status   # Melihat status container yang aktif
-make clean    # Bersihkan container & cache build yang tidak terpakai
-```
+`make help` menampilkan daftar yang sama.
 
 ---
 

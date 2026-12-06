@@ -80,21 +80,16 @@ Dibangun dengan Next.js, TypeScript, Tailwind CSS, dan Three.js.
 
 ## Menjalankan Secara Lokal
 
-### Docker
+Semua jalan lewat Docker, tidak perlu install Node atau `npm install` di host.
 
 ```bash
-./dev.sh up        # Development server (http://localhost:3000)
-./dev.sh detached  # Jalankan di background
-./dev.sh stop      # Hentikan server
-./dev.sh prod      # Preview build produksi (http://localhost:3001)
+make dev        # Development server (http://localhost:3000)
+make up         # Jalankan di background
+make down       # Hentikan server
+make prod       # Preview build produksi (http://localhost:3001)
 ```
 
-### Node.js
-
-```bash
-npm install
-npm run dev
-```
+Butuh Docker Desktop aktif. Kalau `docker` belum ada di WSL, nyalakan Docker Desktop dulu, integrasi WSL-nya yang memasang CLI.
 
 ---
 
