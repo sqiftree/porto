@@ -76,7 +76,7 @@ export function ProfileHeader({ onContactClick, onOpenTopProject }: ProfileHeade
                 Top Project
               </span>
               <div className="text-xs font-semibold text-white group-hover:text-accent transition-colors truncate max-w-[170px]">
-                Narash BUV — GCS
+                Narash BUV: GCS
               </div>
               <div className="text-[11px] text-white/75 truncate max-w-[170px]">
                 Bengawan UV UNS

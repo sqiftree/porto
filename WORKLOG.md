@@ -1,0 +1,70 @@
+# Worklog Rekayasa Portofolio (`sqiftree/porto`)
+
+Catatan kerja ini mendokumentasikan jejak perubahan teknis, keputusan arsitektur, pemangkasan klaim tanpa sumber, serta hasil verifikasi otomatis di lingkungan Docker WSL2. Pesan commit repositori dijaga bersih tanpa trailer atribusi; seluruh rincian pengerjaan dicatat di dokumen ini.
+
+---
+
+## 1. Standar Kerja Aktif
+
+- **Eksekusi 100% via Docker:** tidak ada `npm install` di mesin host. Direktori `/home/vic/porto/node_modules` dipertahankan kosong hanya sebagai titik mount volume kontainer. Seluruh perintah Node, TypeScript, pengujian, dan Next.js dijalankan melalui `docker compose run --rm portfolio ...` atau target `Makefile`.
+- **Kejujuran bukti rekayasa:** angka persentase keahlian semu ditiadakan dan diganti matriks bukti artefak nyata (`projectId` / `href`). Klaim angka atau tautan yang belum memiliki sumber primer ditandai dengan komentar `TODO(isi)` di kode data tanpa dikarang.
+- **Kebersihan tipografi & teks:** nol karakter em-dash (`U+2014`) di kode sumber, data TypeScript, komponen UI, dokumentasi, maupun pesan commit.
+
+---
+
+## 2. Riwayat Terverifikasi: Transisi Docker-Only (PR #3 -> `0a3b59f`)
+
+- **Commit acuan di `main`:** `0a3b59f` (`Merge pull request #3 from sqiftree/chore/docker-only`, menggabungkan `9bec803`).
+- **Perubahan utama:**
+  1. Menghapus skrip `dev.sh` yang sebelumnya memicu instalasi dan eksekusi Node lokal di host WSL.
+  2. Memusatkan seluruh siklus hidup server pengembangan dan pratinjau produksi pada `Dockerfile` multi-stage (`deps`, `dev`, `builder`, `runner`), `docker-compose.yml`, dan `Makefile`.
+  3. Memastikan volume anonim `/app/node_modules` dan `/app/.next` mengisolasi dependensi di dalam kontainer sehingga pohon kerja host tetap bersih.
+- **Penambahan service CLI di PR #4:** menambahkan service `portfolio` (`profiles: ["cli"]`, `target: dev`) pada `docker-compose.yml` serta target `make test` dan `make typecheck` pada `Makefile` agar perintah satu baris `docker compose run --rm portfolio ...` dapat dijalankan kapan saja tanpa bentrok port atau nama kontainer dengan service `app`.
+
+---
+
+## 3. Bukti Artefak & Perombakan PR #4 (`feat/verified-portfolio-and-evidence-skills`)
+
+### 3.1 Perombakan Data Keahlian, Studi Kasus, dan QA (`26fb8cc`)
+
+- **`src/data/skills.ts`:**
+  - Menghapus properti skor persentase kemahiran dan menggantinya dengan struktur `SkillItem` berbasis `tier` (`Utama`, `Aktif`, `Fondasi`), `context`, `evidenceSummary`, serta daftar `proofs` (`SkillProof[]`).
+  - Menautkan 8 butir keahlian langsung ke ID studi kasus valid di `projectsData` (`narash-buv`, `bingilo-ledger`, `tapclinic`, `hermesbot`) dan URL artefak publik (repositori GitHub, demo GitHub Pages TapClinic, serta draf naskah studi).
+  - Mengubah `capabilityRadarData` dari skala persentase menjadi skala cakupan artefak `1..4` dengan penjelasan `basis` per domain.
+- **`src/data/projects.ts`:**
+  - Menyajikan 4 proyek terverifikasi (`narash-buv`, `bingilo-ledger`, `tapclinic`, `hermesbot`) dan mempertahankan 4 komentar `TODO(isi)` jujur untuk rincian sesi uji lapangan Narash BUV serta keterangan artefak privat GCS dan klien Bingilo.
+- **`src/data/qa-report.ts`:**
+  - Mengganti angka pass-rate karangan dengan `qaMetrics` faktual dan 6 pemeriksaan mutu terukur (`CHK-01` s.d. `CHK-06`).
+
+### 3.2 Komponen UI Berbasis Chip Bukti di Dua Mode (`b80377a`)
+
+- **`src/components/RankedSkillList.tsx` & `ClassicPortfolioView.tsx`:** merender tier pemakaian dan chip bukti interaktif yang langsung membuka `ProjectModal` studi kasus atau tautan eksternal pada Mode Baca Perekrut (`/?mode=classic`).
+- **`src/components/CodexModal.tsx` & `QATestingTab.tsx`:** menyamakan perilaku chip bukti keahlian dan laporan pemeriksaan mutu di dalam ruang Grand Library serta Hall of Chronicles pada Mode Kastel 3D (`/`).
+- **`src/components/StatBar.tsx` & `StatRadar.tsx`:** menyelaraskan kartu ringkasan dan grafik poligon dengan skala cakupan 4 tingkat.
+
+### 3.3 Dokumentasi Produk, Arsitektur UI/UX, dan Suite Uji Integritas (`ac8f078` + pembaruan PR #4)
+
+- **`docs/PRD.md`:** mendefinisikan sasaran produk, batasan kejujuran data, cakupan fitur dua mode, serta alur build Docker.
+- **`docs/UI_UX_PLAN.md`:** memetakan arsitektur Mode Klasik vs Mode Eksplorasi Kastel 3D (`Three.js` / `@react-three/fiber`), alur pengguna, hierarki tata letak, kontrak 6 komponen utama (`ClassicPortfolioView`, `RankedSkillList`, `ProjectModal`, `CodexModal`, `QATestingTab`, `CastleHUD`), kontras warna aksesibel, isolasi keyboard/fokus modal, dan perilaku responsif di lebar viewport `360px`, `768px`, serta `1440px`.
+- **`tests/portfolio-integrity.test.mjs`:** suite pengujian otomatis berbasis modul bawaan Node (`node:test`, `node:assert/strict`) dan transpiler TypeScript yang sudah tersedia di kontainer, tanpa menambah dependensi npm baru:
+  1. Memverifikasi keberadaan dokumen wajib dan memastikan 0 karakter em-dash (`U+2014`) di seluruh `src/`, `docs/`, `tests/`, `README.md`, `COMMANDS.md`, `WORKLOG.md`, dan `public/models/CREDITS.md`.
+  2. Memvalidasi struktur runtime `src/data/skills.ts` dan komponen keahlian: bebas field persentase/level numerik, setiap item skill memiliki minimal 1 `proofs`, setiap `projectId` cocok dengan `projectsData`, dan setiap `href` berupa URL publik valid.
+  3. Memvalidasi `src/data/projects.ts` dan `src/data/qa-report.ts`: tidak ada elemen array kosong, tautan tidak mengarah ke profil umum sebagai pengganti repo, 4 komentar `TODO(isi)` tetap terjaga, dan tidak ada placeholder mentah yang bocor ke data UI.
+- **`public/models/CREDITS.md`:** membersihkan satu karakter em-dash warisan pada deskripsi karakter penjelajah agar seluruh repositori konsisten 0 em-dash.
+
+---
+
+## 4. Hasil Verifikasi Kontainer Docker
+
+Verifikasi dijalankan di `/home/vic/porto` pada Minggu, 6 Desember 2026 tanpa memasang paket di host (`node_modules` host tetap kosong, hanya direktori mountpoint `.` dan `..`):
+
+1. **Suite Uji Integritas (`docker compose run --rm portfolio npm test`):**
+   - Status: **LULUS** (`exit 0`, TAP version 13: `# tests 3`, `# pass 3`, `# fail 0`).
+   - Cakupan lulus:
+     - Subtest 1: seluruh kode sumber, data, dan dokumentasi wajib ada serta bebas karakter em-dash (`U+2014`).
+     - Subtest 2: `src/data/skills.ts` dan komponen skill bebas persentase palsu serta semua bukti (`projectId` & `href`) valid.
+     - Subtest 3: `src/data/projects.ts` dan `qa-report.ts` konsisten, tautan jujur, serta 4 marker `TODO(isi)` terjaga tanpa bocor ke UI.
+2. **Pemeriksaan Tipe TypeScript (`docker compose run --rm portfolio npx tsc --noEmit`):**
+   - Status: **LULUS** (`exit 0`, 0 galat tipe pada konfigurasi `strict: true`).
+3. **Build Produksi Next.js (`docker compose run --rm portfolio npm run build`):**
+   - Status: **LULUS** (`exit 0`, Next.js `14.2.20` berhasil kompilasi dan prerender `5/5` halaman statis; rute `/` berukuran `17.6 kB` dengan First Load JS `105 kB`).

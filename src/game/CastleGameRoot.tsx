@@ -374,7 +374,7 @@ export default function CastleGameRoot({
             </h1>
 
             <p className="font-serif italic text-base sm:text-xl text-parchment/90 max-w-xl mx-auto">
-              Benteng Rekayasa Frontend, Telemetri UAV Narash BUV, dan Artefak Perangkat Lunak —
+              Benteng Rekayasa Frontend, Telemetri UAV Narash BUV, dan Artefak Perangkat Lunak:
               jelajahi setiap sayap kastil secara interaktif.
             </p>
 

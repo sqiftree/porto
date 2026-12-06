@@ -10,7 +10,7 @@ interface StatRadarProps {
   showLabels?: boolean;
 }
 
-const RADAR_LEVELS = [1, 2, 3, 4, 5];
+const RADAR_LEVELS = [1, 2, 3, 4];
 
 export function StatRadar({
   data = standStatsData,
@@ -21,12 +21,10 @@ export function StatRadar({
   const cx = 160;
   const cy = 160;
   const radius = 95;
-  const numAxes = data.length; // 6
+  const numAxes = data.length;
 
-  // Calculate coordinates for a given axis and value fraction (0 to 1)
   const getCoordinates = useCallback(
     (index: number, fraction: number, rOffset = 0) => {
-      // Top axis starts at -90deg (-PI/2)
       const angle = -Math.PI / 2 + (index * 2 * Math.PI) / numAxes;
       const r = radius * fraction + rOffset;
       return {
@@ -37,10 +35,9 @@ export function StatRadar({
     [numAxes]
   );
 
-  // Hexagon grid points for each level (1 to 5)
   const gridPolygons = useMemo(() => {
     return RADAR_LEVELS.map((lvl) => {
-      const fraction = lvl / 5;
+      const fraction = lvl / RADAR_LEVELS.length;
       const points = Array.from({ length: numAxes }, (_, i) => {
         const { x, y } = getCoordinates(i, fraction);
         return `${x.toFixed(1)},${y.toFixed(1)}`;
@@ -49,11 +46,10 @@ export function StatRadar({
     });
   }, [numAxes, getCoordinates]);
 
-  // Data polygon points
   const dataPolygonPoints = useMemo(() => {
     return data
       .map((item, i) => {
-        const fraction = Math.min(Math.max(item.value / item.fullMark, 0.1), 1);
+        const fraction = Math.min(Math.max(item.value / item.fullMark, 0.15), 1);
         const { x, y } = getCoordinates(i, fraction);
         return `${x.toFixed(1)},${y.toFixed(1)}`;
       })
@@ -69,34 +65,30 @@ export function StatRadar({
         className="w-full max-w-[320px] h-auto overflow-visible select-none"
       >
         <defs>
-          {/* Subtle gradient fill for Stand Radar polygon */}
           <radialGradient id="standRadarGlow" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stopColor="var(--stand)" stopOpacity="0.45" />
             <stop offset="85%" stopColor="var(--stand)" stopOpacity="0.15" />
             <stop offset="100%" stopColor="var(--accent)" stopOpacity="0.05" />
           </radialGradient>
 
-          {/* Golden glow for grid axes */}
           <filter id="radarGlow" x="-20%" y="-20%" width="140%" height="140%">
             <feGaussianBlur stdDeviation="2" result="blur" />
             <feComposite in="SourceGraphic" in2="blur" operator="over" />
           </filter>
         </defs>
 
-        {/* Outer and Inner Hexagon Grid Lines */}
         {gridPolygons.map(({ lvl, points }) => (
           <polygon
             key={lvl}
             points={points}
             fill="none"
             stroke="var(--brass)"
-            strokeOpacity={lvl === 5 ? 0.45 : 0.18}
-            strokeWidth={lvl === 5 ? 1.5 : 0.75}
+            strokeOpacity={lvl === RADAR_LEVELS.length ? 0.45 : 0.18}
+            strokeWidth={lvl === RADAR_LEVELS.length ? 1.5 : 0.75}
             strokeDasharray={lvl % 2 === 0 ? "3 3" : undefined}
           />
         ))}
 
-        {/* Radial Axis Spokes */}
         {data.map((_, i) => {
           const outer = getCoordinates(i, 1);
           return (
@@ -113,10 +105,8 @@ export function StatRadar({
           );
         })}
 
-        {/* Center Origin Mark */}
         <circle cx={cx} cy={cy} r="2.5" fill="var(--sand)" opacity="0.6" />
 
-        {/* Data Shape (Radar Polygon) */}
         <polygon
           points={dataPolygonPoints}
           fill="url(#standRadarGlow)"
@@ -126,7 +116,6 @@ export function StatRadar({
           style={{ filter: "drop-shadow(0 0 6px rgba(46, 230, 214, 0.4))" }}
         />
 
-        {/* Vertex Dots & Values */}
         {data.map((item, i) => {
           const fraction = item.value / item.fullMark;
           const { x, y } = getCoordinates(i, fraction);
@@ -146,11 +135,9 @@ export function StatRadar({
           );
         })}
 
-        {/* Axis Labels */}
         {showLabels &&
           data.map((item, i) => {
             const labelPos = getCoordinates(i, 1, 26);
-            // Anchor alignment based on horizontal position
             let anchor: "middle" | "start" | "end" = "middle";
             if (labelPos.x > cx + 15) anchor = "start";
             else if (labelPos.x < cx - 15) anchor = "end";
@@ -166,7 +153,6 @@ export function StatRadar({
                 >
                   {item.axis}
                 </text>
-                {/* Value stamp */}
                 <text
                   x={labelPos.x}
                   y={labelPos.y + 11}
@@ -174,7 +160,7 @@ export function StatRadar({
                   dominantBaseline="central"
                   className="fill-sand font-mono font-semibold text-[8px] tracking-widest select-none"
                 >
-                  [{item.value}/5]
+                  [{item.tierLabel}]
                 </text>
               </g>
             );
