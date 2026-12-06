@@ -38,6 +38,7 @@ Dibangun dengan Next.js, TypeScript, Tailwind CSS, dan Three.js.
 
 - **Mode Kastel 3D (default):** Eksplorasi ruang portofolio 3D berbasis Three.js (`@react-three/fiber` dan `@react-three/drei`) lengkap dengan HUD, peta, audio, dan mini-game labirin.
 - **Mode Klasik (`/?mode=classic`):** Tampilan halaman statis untuk membaca profil, proyek, pengalaman, dan kontak secara langsung.
+- **Keahlian berbasis bukti:** setiap keahlian ditampilkan sebagai tier (`Utama`, `Aktif`, `Fondasi`) dengan daftar bukti yang menautkan ke proyek atau repositori, tanpa persentase karangan.
 
 ---
 
@@ -56,6 +57,7 @@ Dibangun dengan Next.js, TypeScript, Tailwind CSS, dan Three.js.
 ### 3. TapClinic: Prototipe Antarmuka Klinik (`2026`)
 - **Peran:** UI/UX & Frontend
 - **Stack:** `HTML` `Tailwind CSS` `JavaScript`
+- **Repo:** [github.com/sqiftree/TapClinic](https://github.com/sqiftree/TapClinic) · **Demo:** [sqiftree.github.io/TapClinic](https://sqiftree.github.io/TapClinic/)
 - **Ringkasan:** Prototipe antarmuka web layanan klinik yang menerjemahkan alur pasien dari paper ke rangkaian layar interaktif.
 
 ### 4. HermesBot: Remote Control untuk Agent Lokal (`2026`)
@@ -91,6 +93,16 @@ make prod       # Preview build produksi (http://localhost:3001)
 
 Butuh Docker Desktop aktif. Kalau `docker` belum ada di WSL, nyalakan Docker Desktop dulu, integrasi WSL-nya yang memasang CLI.
 
+Verifikasi build produksi tanpa memasang paket di host:
+
+```bash
+docker build --target runner -t porto-prod:verify .
+```
+
+Stage `builder` menjalankan `next build` lengkap dengan pemeriksaan tipe TypeScript; stage `runner` menyalin hasil standalone ke image produksi non-root.
+
+Dokumen perencanaan produk ada di `docs/PRD.md`.
+
 ---
 
 ## Struktur Direktori
@@ -104,6 +116,7 @@ porto/
 │   ├── data/               # Data proyek, pengalaman, skill, aktivitas, QA, dan world 3D
 │   └── game/               # Modul 3D (CastleGameRoot, CastleArchitecture, HUD, Labyrinth, audio)
 ├── COMMANDS.md
+├── docs/                  # PRD dan dokumen perencanaan
 ├── Dockerfile
 ├── docker-compose.yml
 └── package.json
