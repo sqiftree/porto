@@ -8,7 +8,7 @@ Total 3D asset footprint: **< 1 MB** (zero heavy external binary downloads, full
 ---
 
 ## 1. Character "sqiftree"
-- **Design:** Original concept — young explorer in long dark frontier-modern trench coat, rolled sleeves, cargo pants, trail boots, and gold accent trim.
+- **Design:** Original concept: young explorer in long dark frontier-modern trench coat, rolled sleeves, cargo pants, trail boots, and gold accent trim.
 - **Copyright & IP Compliance:** 100% original design. No copyrighted likenesses, logos, or characters from anime/commercial media.
 - **Rendering:** Three.js procedural humanoid compound hierarchy with toon-shading materials and smooth animation interpolation.
 

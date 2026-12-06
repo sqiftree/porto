@@ -146,13 +146,18 @@ diperlukan.
 ```bash
 make dev        # docker compose up, dev server di http://localhost:3000
 make up         # versi detached
+make test       # suite uji integritas (node:test) lewat service Docker portfolio
+make typecheck  # pemeriksaan tipe tsc --noEmit lewat service Docker portfolio
 make prod       # build produksi, preview di http://localhost:3001
 make down       # hentikan container
 ```
 
-Verifikasi build produksi:
+Verifikasi integritas, tipe, dan build produksi lewat Docker:
 
 ```bash
+docker compose run --rm portfolio npm test
+docker compose run --rm portfolio npx tsc --noEmit
+docker compose run --rm portfolio npm run build
 docker build --target runner -t porto-prod:verify .
 ```
 

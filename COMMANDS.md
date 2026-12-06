@@ -16,11 +16,23 @@ Semua perintah memakai Docker. Tidak ada `npm install` di host.
 | Lihat logs real-time | `make logs` | `docker compose logs -f app` |
 | Rebuild container tanpa cache | `make build` | `docker compose build --no-cache app` |
 | Tes build produksi (port 3001) | `make prod` | `docker compose --profile prod up --build prod-preview` |
+| Uji integritas data & UI | `make test` | `docker compose run --rm portfolio npm test` |
+| Cek tipe TypeScript ketat | `make typecheck` | `docker compose run --rm portfolio npx tsc --noEmit` |
 | Restart container dev | `make restart` | `docker compose restart app` |
 | Cek container aktif | `make status` | `docker ps` filter nama |
 | Bersihkan container dan cache | `make clean` | down + prune |
 
 `make help` menampilkan daftar yang sama.
+
+---
+
+## 2. Verifikasi Satu Baris (Tanpa `node_modules` di Host)
+
+```bash
+docker compose run --rm portfolio npm test
+docker compose run --rm portfolio npx tsc --noEmit
+docker compose run --rm portfolio npm run build
+```
 
 ---
 
@@ -54,7 +66,7 @@ docker stats yashif-portfolio-dev
 Jika ingin menambah atau mengubah data portofolio, cukup edit file di bawah ini (otomatis reload tanpa perlu restart Docker):
 
 - **Data Proyek:** `src/data/projects.ts`
-- **Data Top Skills (Bar Peringkat):** `src/data/skills.ts`
+- **Data Keahlian (Matriks Bukti):** `src/data/skills.ts`
 - **Data Timeline Pengalaman:** `src/data/experience.ts`
 - **Data Feed Aktivitas / Commit:** `src/data/activity.ts`
 - **Data Test Case QA Lab:** `src/data/qa-report.ts`

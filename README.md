@@ -88,12 +88,22 @@ Semua jalan lewat Docker, tidak perlu install Node atau `npm install` di host.
 make dev        # Development server (http://localhost:3000)
 make up         # Jalankan di background
 make down       # Hentikan server
+make test       # Suite uji integritas data & UI di Docker
+make typecheck  # Pemeriksaan tipe TypeScript di Docker
 make prod       # Preview build produksi (http://localhost:3001)
 ```
 
 Butuh Docker Desktop aktif. Kalau `docker` belum ada di WSL, nyalakan Docker Desktop dulu, integrasi WSL-nya yang memasang CLI.
 
-Verifikasi build produksi tanpa memasang paket di host:
+Verifikasi otomatis pengujian integritas, tipe TypeScript, dan build produksi lewat service CLI `portfolio` tanpa memasang paket di host:
+
+```bash
+docker compose run --rm portfolio npm test
+docker compose run --rm portfolio npx tsc --noEmit
+docker compose run --rm portfolio npm run build
+```
+
+Build image produksi standalone non-root:
 
 ```bash
 docker build --target runner -t porto-prod:verify .
@@ -101,7 +111,7 @@ docker build --target runner -t porto-prod:verify .
 
 Stage `builder` menjalankan `next build` lengkap dengan pemeriksaan tipe TypeScript; stage `runner` menyalin hasil standalone ke image produksi non-root.
 
-Dokumen perencanaan produk ada di `docs/PRD.md`.
+Dokumen perencanaan dan catatan kerja tersimpan di `docs/PRD.md`, `docs/UI_UX_PLAN.md`, dan `WORKLOG.md`.
 
 ---
 
@@ -115,10 +125,13 @@ porto/
 │   ├── components/         # Komponen UI (ClassicPortfolioView, CodexModal, ProjectModal, dll)
 │   ├── data/               # Data proyek, pengalaman, skill, aktivitas, QA, dan world 3D
 │   └── game/               # Modul 3D (CastleGameRoot, CastleArchitecture, HUD, Labyrinth, audio)
+├── tests/                  # Suite uji integritas portofolio (node:test tanpa dep tambahan)
+├── docs/                   # PRD dan rencana arsitektur UI/UX
 ├── COMMANDS.md
-├── docs/                  # PRD dan dokumen perencanaan
+├── WORKLOG.md
 ├── Dockerfile
 ├── docker-compose.yml
+├── Makefile
 └── package.json
 ```
 

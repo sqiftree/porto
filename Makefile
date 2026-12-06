@@ -1,16 +1,18 @@
-.PHONY: help dev up down restart logs build prod status clean
+.PHONY: help dev up down restart logs build prod test typecheck status clean
 
 help:
 	@echo "Perintah Cepat Portfolio Yashif (Docker + WSL):"
-	@echo "  make dev      - Jalankan server development (foreground, port 3000)"
-	@echo "  make up       - Jalankan server di background (detached, port 3000)"
-	@echo "  make down     - Hentikan dan bersihkan container"
-	@echo "  make restart  - Restart container dev"
-	@echo "  make logs     - Pantau log live container"
-	@echo "  make build    - Rebuild image docker development"
-	@echo "  make prod     - Build dan preview image produksi (port 3001)"
-	@echo "  make status   - Cek status container aktif"
-	@echo "  make clean    - Hentikan container dan bersihkan cache Docker yang tidak terpakai"
+	@echo "  make dev        - Jalankan server development (foreground, port 3000)"
+	@echo "  make up         - Jalankan server di background (detached, port 3000)"
+	@echo "  make down       - Hentikan dan bersihkan container"
+	@echo "  make restart    - Restart container dev"
+	@echo "  make logs       - Pantau log live container"
+	@echo "  make test       - Jalankan suite uji integritas data & UI via Docker"
+	@echo "  make typecheck  - Jalankan pemeriksaan tipe TypeScript via Docker"
+	@echo "  make build      - Rebuild image docker development"
+	@echo "  make prod       - Build dan preview image produksi (port 3001)"
+	@echo "  make status     - Cek status container aktif"
+	@echo "  make clean      - Hentikan container dan bersihkan cache Docker yang tidak terpakai"
 
 dev:
 	docker compose up
@@ -33,6 +35,12 @@ build:
 
 prod:
 	docker compose --profile prod up --build prod-preview
+
+test:
+	docker compose run --rm portfolio npm test
+
+typecheck:
+	docker compose run --rm portfolio npx tsc --noEmit
 
 status:
 	docker ps --filter "name=yashif-portfolio"

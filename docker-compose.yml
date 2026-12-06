@@ -20,6 +20,16 @@ services:
     stdin_open: true
     tty: true
 
+  portfolio:
+    build:
+      context: .
+      target: dev
+    profiles: ["cli"]
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/.next
+
   prod-preview:
     build:
       context: .
