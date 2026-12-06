@@ -53,13 +53,13 @@ export function CastleMapModal({
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+      className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
     >
       <div
-        className="gothic-panel w-full max-w-4xl rounded overflow-hidden shadow-2xl"
+        className="gothic-panel w-full max-w-4xl my-auto max-h-[90vh] overflow-y-auto rounded shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

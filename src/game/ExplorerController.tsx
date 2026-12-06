@@ -47,6 +47,50 @@ interface ExplorerControllerProps {
   onCycleCamera: () => void;
 }
 
+function isInsideAnyWall(x: number, z: number, radius: number): boolean {
+  if (x < -13.3 + radius || x > 13.3 - radius || z < -15.3 + radius || z > 21.5 - radius) {
+    return true;
+  }
+  for (const [cx, cz, w, d] of CASTLE_WALLS) {
+    const hx = w / 2 + radius;
+    const hz = d / 2 + radius;
+    if (Math.abs(x - cx) < hx && Math.abs(z - cz) < hz) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function sweepCameraAgainstWalls(
+  originX: number,
+  originZ: number,
+  targetX: number,
+  targetZ: number
+): [number, number] {
+  const radius = 0.28;
+  const steps = 18;
+  let safeX = originX;
+  let safeZ = originZ;
+  for (let i = 1; i <= steps; i++) {
+    const t = i / steps;
+    const tx = originX + (targetX - originX) * t;
+    const tz = originZ + (targetZ - originZ) * t;
+    if (isInsideAnyWall(tx, tz, radius)) {
+      break;
+    }
+    safeX = tx;
+    safeZ = tz;
+  }
+  return pushAgainstCastleWalls(safeX, safeZ);
+}
+
+function shortestAngleStep(current: number, target: number, factor: number): number {
+  let diff = target - current;
+  while (diff > Math.PI) diff -= Math.PI * 2;
+  while (diff < -Math.PI) diff += Math.PI * 2;
+  return current + diff * factor;
+}
+
 function pushAgainstCastleWalls(x: number, z: number): [number, number] {
   // World perimeter clamp
   x = THREE.MathUtils.clamp(x, -13.3, 13.3);
@@ -112,22 +156,45 @@ export function ExplorerController({
   const pathRef = useRef<[number, number][]>([]);
   const pendingArrivalRef = useRef<ChamberDef | null>(null);
   const gateCreakedRef = useRef(false);
+  const stuckTimerRef = useRef(0);
+
+  // Clear held movement/drag state whenever play pauses or deactivates
+  useEffect(() => {
+    if (!active || paused) {
+      keys.current = {};
+      phys.current.dragging = false;
+      touchInputRef.current = { forward: 0, right: 0, sprint: false };
+    }
+  }, [active, paused, touchInputRef]);
 
   // Build auto-walk path when autoWalkTargetId changes
   useEffect(() => {
     if (!autoWalkTargetId) {
       pathRef.current = [];
       pendingArrivalRef.current = null;
+      stuckTimerRef.current = 0;
       return;
     }
     const target = CHAMBERS.find((c) => c.id === autoWalkTargetId);
     if (!target) return;
+    const directDist = Math.hypot(
+      playerPosRef.current.x - target.waypoint[0],
+      playerPosRef.current.z - target.waypoint[1]
+    );
+    if (directDist < 0.85) {
+      pathRef.current = [];
+      pendingArrivalRef.current = null;
+      cbRef.current.onClearAutoWalk();
+      cbRef.current.onArriveChamber(target);
+      return;
+    }
     pathRef.current = findWaypointPath(
       playerPosRef.current.x,
       playerPosRef.current.z,
       autoWalkTargetId
     );
     pendingArrivalRef.current = target;
+    stuckTimerRef.current = 0;
   }, [autoWalkTargetId, playerPosRef]);
 
   // Direct click-to-walk on floor
@@ -135,6 +202,7 @@ export function ExplorerController({
     if (!clickTarget) return;
     pathRef.current = [clickTarget];
     pendingArrivalRef.current = null;
+    stuckTimerRef.current = 0;
   }, [clickTarget]);
 
   const cbRef = useRef({
@@ -168,6 +236,25 @@ export function ExplorerController({
         ["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)
       ) {
         return;
+      }
+
+      if (
+        [
+          "Space",
+          "ArrowUp",
+          "ArrowDown",
+          "ArrowLeft",
+          "ArrowRight",
+        ].includes(e.code)
+      ) {
+        e.preventDefault();
+      }
+      if (
+        document.activeElement instanceof HTMLElement &&
+        document.activeElement.tagName === "BUTTON" &&
+        ["KeyW", "KeyA", "KeyS", "KeyD", "Space", "KeyE", "KeyL", "KeyV"].includes(e.code)
+      ) {
+        document.activeElement.blur();
       }
 
       keys.current[e.code] = true;
@@ -233,8 +320,14 @@ export function ExplorerController({
       phys.current.dragging = false;
     };
 
+    const handleWindowBlur = () => {
+      keys.current = {};
+      phys.current.dragging = false;
+    };
+
     window.addEventListener("keydown", handleKeyDown);
     window.addEventListener("keyup", handleKeyUp);
+    window.addEventListener("blur", handleWindowBlur);
     dom.addEventListener("pointerdown", handlePointerDown);
     window.addEventListener("pointermove", handlePointerMove);
     window.addEventListener("pointerup", handlePointerUp);
@@ -242,6 +335,7 @@ export function ExplorerController({
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("keyup", handleKeyUp);
+      window.removeEventListener("blur", handleWindowBlur);
       dom.removeEventListener("pointerdown", handlePointerDown);
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("pointerup", handlePointerUp);
@@ -314,6 +408,8 @@ export function ExplorerController({
       }
 
       if (moving) {
+        const prevX = pos.x;
+        const prevZ = pos.z;
         const speed = isSprinting ? 6.4 : pathRef.current.length > 0 ? 4.6 : 3.7;
         const [nx, nz] = pushAgainstCastleWalls(
           pos.x + moveDx * speed * dt,
@@ -322,12 +418,26 @@ export function ExplorerController({
         pos.x = nx;
         pos.z = nz;
 
+        if (pathRef.current.length > 0 && !pendingArrivalRef.current) {
+          const actualMoved = Math.hypot(pos.x - prevX, pos.z - prevZ);
+          if (actualMoved < speed * dt * 0.18) {
+            stuckTimerRef.current += dt;
+            if (stuckTimerRef.current > 0.65) {
+              pathRef.current = [];
+              stuckTimerRef.current = 0;
+              cbRef.current.onClearAutoWalk();
+            }
+          } else {
+            stuckTimerRef.current = 0;
+          }
+        }
+
         if (groupRef.current) {
           const facing = Math.atan2(moveDx, moveDz);
-          groupRef.current.rotation.y = THREE.MathUtils.lerp(
+          groupRef.current.rotation.y = shortestAngleStep(
             groupRef.current.rotation.y,
             facing,
-            0.2
+            Math.min(1, dt * 12)
           );
         }
 
@@ -400,7 +510,12 @@ export function ExplorerController({
       const cz =
         pos.z + Math.cos(yaw) * Math.cos(p.pitch) * dist - Math.sin(yaw) * shoulder;
 
-      const [clampedCx, clampedCz] = pushAgainstCastleWalls(cx, cz);
+      const [clampedCx, clampedCz] = sweepCameraAgainstWalls(
+        pos.x,
+        pos.z,
+        cx,
+        cz
+      );
       camera.position.lerp(new THREE.Vector3(clampedCx, Math.max(0.6, cy), clampedCz), 0.35);
       camera.lookAt(pos.x - Math.sin(yaw) * 2.2, pos.y + 1.45, pos.z - Math.cos(yaw) * 2.2);
     }

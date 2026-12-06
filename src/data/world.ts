@@ -295,6 +295,22 @@ const CHAMBER_TO_NODE: Record<string, string> = {
   labyrinth: "wp-labyrinth",
 };
 
+function segmentCrossesWall(x1: number, z1: number, x2: number, z2: number): boolean {
+  const steps = 16;
+  const radius = 0.45;
+  for (let i = 1; i <= steps; i++) {
+    const t = i / steps;
+    const px = x1 + (x2 - x1) * t;
+    const pz = z1 + (z2 - z1) * t;
+    for (const [cx, cz, w, d] of CASTLE_WALLS) {
+      if (Math.abs(px - cx) < w / 2 + radius && Math.abs(pz - cz) < d / 2 + radius) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 export function findWaypointPath(
   startX: number,
   startZ: number,
@@ -303,13 +319,15 @@ export function findWaypointPath(
   const goalId = CHAMBER_TO_NODE[targetChamberId];
   if (!goalId) return [];
 
-  // Pick nearest visible/accessible waypoint to player
+  // Pick nearest visible/accessible waypoint to player without crossing walls
   let startNode = WAYPOINT_GRAPH[0];
   let bestDist = Infinity;
   for (const node of WAYPOINT_GRAPH) {
     const d = Math.hypot(node.x - startX, node.z - startZ);
-    if (d < bestDist) {
-      bestDist = d;
+    const blocked = segmentCrossesWall(startX, startZ, node.x, node.z);
+    const score = blocked ? d + 50 : d;
+    if (score < bestDist) {
+      bestDist = score;
       startNode = node;
     }
   }
@@ -322,10 +340,22 @@ export function findWaypointPath(
     const path = queue.shift()!;
     const currentId = path[path.length - 1];
     if (currentId === goalId) {
-      return path.map((id) => {
+      const coords: [number, number][] = path.map((id) => {
         const n = WAYPOINT_GRAPH.find((w) => w.id === id)!;
         return [n.x, n.z];
       });
+      // Avoid walking backward to path[0] if path[1] is directly reachable and closer to goal
+      if (
+        coords.length >= 2 &&
+        !segmentCrossesWall(startX, startZ, coords[1][0], coords[1][1]) &&
+        Math.hypot(coords[1][0] - startX, coords[1][1] - startZ) <
+          Math.hypot(coords[0][0] - startX, coords[0][1] - startZ) +
+            Math.hypot(coords[1][0] - coords[0][0], coords[1][1] - coords[0][1]) -
+            0.5
+      ) {
+        coords.shift();
+      }
+      return coords;
     }
     const currentNode = WAYPOINT_GRAPH.find((w) => w.id === currentId);
     if (!currentNode) continue;
