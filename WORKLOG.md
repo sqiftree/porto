@@ -12,6 +12,11 @@ Catatan kerja ini mendokumentasikan jejak perubahan teknis, keputusan arsitektur
 
 ---
 
+## Pembaruan gerbang dan mode perekrut
+
+- Gerbang luar memakai lengkung runcing, batu bertekstur, ornamen besi dan alas pilar bersalju. Perubahan dibuat langsung di scene tanpa aset Blender baru.
+- Mode perekrut memakai sampul editorial dan navigasi bab. Header serta jarak antarbagian sampul dipadatkan pada layar pendek agar tombol utama tetap terlihat.
+
 ## 2. Riwayat Terverifikasi: Transisi Docker-Only (PR #3 -> `0a3b59f`)
 
 - **Commit acuan di `main`:** `0a3b59f` (`Merge pull request #3 from sqiftree/chore/docker-only`, menggabungkan `9bec803`).

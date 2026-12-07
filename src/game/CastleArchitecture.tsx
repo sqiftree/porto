@@ -321,15 +321,175 @@ export function CastleArchitecture({
           <boxGeometry args={[6.4, 1.1, 1.2]} />
           <meshStandardMaterial color="#3A404D" map={textures.stone?.map || null} roughness={0.85} />
         </mesh>
-        {/* Crimson Banner Flags */}
-        <mesh position={[-2.5, 3.0, 0.6]}>
+        {/* Heraldic roundel on the lintel face: iron disc, gilt ring, crimson boss */}
+        <mesh position={[0, 4.72, 0.61]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.44, 0.44, 0.06, 24]} />
+          <meshStandardMaterial color="#1B1F26" metalness={0.85} roughness={0.38} />
+        </mesh>
+        <mesh position={[0, 4.72, 0.65]}>
+          <torusGeometry args={[0.36, 0.05, 8, 24]} />
+          <meshStandardMaterial color="#B8964E" metalness={0.9} roughness={0.24} />
+        </mesh>
+        <mesh position={[0, 4.72, 0.66]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.19, 0.19, 0.04, 16]} />
+          <meshStandardMaterial color="#6D131A" roughness={0.7} />
+        </mesh>
+        {/* Stepped plinth blocks at each pier foot, dusted with snow: footprint stays clear of the walkway */}
+        {[-2.5, 2.5].map((bx) => (
+          <group key={`gate-plinth-${bx}`} position={[bx, 0, 0]}>
+            <mesh position={[0, 0.12, 0]} castShadow receiveShadow>
+              <boxGeometry args={[1.28, 0.24, 1.26]} />
+              <meshStandardMaterial
+                color="#2E3441"
+                map={textures.stone?.map || null}
+                bumpMap={textures.stone?.bumpMap || null}
+                bumpScale={0.05}
+                roughness={0.88}
+              />
+            </mesh>
+            <mesh position={[0, 0.32, 0]} castShadow receiveShadow>
+              <boxGeometry args={[1.18, 0.16, 1.16]} />
+              <meshStandardMaterial
+                color="#3A404D"
+                map={textures.stone?.map || null}
+                roughness={0.85}
+              />
+            </mesh>
+            <mesh position={[0, 0.41, 0]} receiveShadow>
+              <boxGeometry args={[1.2, 0.03, 1.18]} />
+              <meshStandardMaterial color="#C9D6E6" roughness={0.95} metalness={0.02} />
+            </mesh>
+          </group>
+        ))}
+        {/* Crimson Banner Flags: hung proud of the iron bands and shaft collars */}
+        <mesh position={[-2.5, 3.0, 0.78]}>
           <boxGeometry args={[0.55, 1.8, 0.05]} />
           <meshStandardMaterial color="#6D131A" roughness={0.8} />
         </mesh>
-        <mesh position={[2.5, 3.0, 0.6]}>
+        <mesh position={[2.5, 3.0, 0.78]}>
           <boxGeometry args={[0.55, 1.8, 0.05]} />
           <meshStandardMaterial color="#6D131A" roughness={0.8} />
         </mesh>
+
+        {/* Forged-iron reinforcing bands: cool metal against warm stone, kept at pillar width so the path stays clear */}
+        {[1.0, 2.42, 3.72].map((by) =>
+          [-2.5, 2.5].map((bx) => (
+            <group key={`gate-band-${bx}-${by}`} position={[bx, by, 0]}>
+              <mesh castShadow receiveShadow>
+                <boxGeometry args={[1.16, 0.16, 1.34]} />
+                <meshStandardMaterial
+                  color="#1B1F26"
+                  metalness={0.9}
+                  roughness={0.34}
+                  bumpMap={textures.stone?.bumpMap || null}
+                  bumpScale={0.02}
+                />
+              </mesh>
+              {/* Rivet heads along the band face */}
+              {[-0.34, 0, 0.34].map((rx) => (
+                <mesh key={`rivet-${rx}`} position={[rx, 0, 0.68]} castShadow>
+                  <sphereGeometry args={[0.045, 8, 8]} />
+                  <meshStandardMaterial color="#C8A252" metalness={0.9} roughness={0.24} />
+                </mesh>
+              ))}
+            </group>
+          ))
+        )}
+
+        {/* Clustered gothic shafts on the outer pillar faces (pale limestone vs. dark hammered iron collars) */}
+        {[-2.5, 2.5].map((bx) =>
+          [-0.32, 0, 0.32].map((ox, si) => (
+            <group key={`gate-shaft-${bx}-${si}`} position={[bx + ox, 2.4, 0.58]}>
+              <mesh castShadow receiveShadow>
+                <cylinderGeometry args={[0.085, 0.095, 4.4, 6]} />
+                <meshStandardMaterial
+                  color="#8A8578"
+                  map={textures.stone?.map || null}
+                  roughness={0.82}
+                />
+              </mesh>
+              <mesh position={[0, 1.55, 0]}>
+                <cylinderGeometry args={[0.13, 0.13, 0.12, 6]} />
+                <meshStandardMaterial color="#C8A252" metalness={0.85} roughness={0.28} />
+              </mesh>
+            </group>
+          ))
+        )}
+
+        {/* Moulded pointed arch: two voussoir braces meeting at a shared apex (y=6.7), plus a raised
+            hood-mould riding just outside them. Both spring from the lintel top, clear of the opening. */}
+        {[
+          { a: 1.95, b: 1.45, t: 0.34, depth: 1.0, n: 0, len: 2.5, c: "#414857" },
+          { a: 1.95, b: 1.45, t: 0.16, depth: 1.04, n: 0.24, len: 3.05, c: "#4A5262" },
+        ].map((band, bi) =>
+          [1, -1].map((dir) => {
+            const ang = Math.atan2(band.b, band.a);
+            const nx = dir * band.n * Math.sin(ang);
+            const ny = band.n * Math.cos(ang);
+            return (
+              <mesh
+                key={`gate-ogive-${bi}-${dir}`}
+                position={[dir * (band.a / 2) + nx, 5.25 + band.b / 2 + ny, 0]}
+                rotation={[0, 0, -dir * ang]}
+                castShadow
+                receiveShadow
+              >
+                <boxGeometry args={[band.len, band.t, band.depth]} />
+                <meshStandardMaterial
+                  color={band.c}
+                  map={textures.stone?.map || null}
+                  bumpMap={textures.stone?.bumpMap || null}
+                  bumpScale={0.07}
+                  roughness={0.84}
+                  metalness={0.06}
+                />
+              </mesh>
+            );
+          })
+        )}
+
+        {/* Carved keystone boss wedging the arch apex shut, pinned by a gilt crown and iron tie */}
+        <mesh position={[0, 6.82, 0.02]} castShadow receiveShadow>
+          <boxGeometry args={[0.44, 0.84, 0.42]} />
+          <meshStandardMaterial
+            color="#3B4250"
+            map={textures.stone?.map || null}
+            bumpMap={textures.stone?.bumpMap || null}
+            bumpScale={0.09}
+            roughness={0.8}
+            metalness={0.1}
+          />
+        </mesh>
+        <mesh position={[0, 7.28, 0.03]} castShadow>
+          <boxGeometry args={[0.62, 0.12, 0.46]} />
+          <meshStandardMaterial color="#B8964E" metalness={0.88} roughness={0.26} />
+        </mesh>
+        <mesh position={[0, 6.58, 0.03]}>
+          <boxGeometry args={[0.24, 0.28, 0.44]} />
+          <meshStandardMaterial color="#1B1F26" metalness={0.92} roughness={0.3} />
+        </mesh>
+
+        {/* Corner pinnacles crowning the lintel ends: dark slate with a gilt finial */}
+        {[-2.95, 2.95].map((bx) => (
+          <group key={`gate-pinnacle-${bx}`} position={[bx, 5.25, 0]}>
+            <mesh position={[0, 0.2, 0]} castShadow receiveShadow>
+              <boxGeometry args={[0.46, 0.4, 0.5]} />
+              <meshStandardMaterial
+                color="#2C3340"
+                map={textures.stone?.map || null}
+                roughness={0.82}
+              />
+            </mesh>
+            <mesh position={[0, 0.72, 0]} castShadow>
+              <coneGeometry args={[0.3, 0.86, 4]} />
+              <meshStandardMaterial color="#171E2B" roughness={0.68} metalness={0.2} />
+            </mesh>
+            <mesh position={[0, 1.24, 0]}>
+              <cylinderGeometry args={[0.03, 0.05, 0.4, 6]} />
+              <meshStandardMaterial color="#C8A252" metalness={0.85} roughness={0.25} />
+            </mesh>
+          </group>
+        ))}
       </group>
 
       {/* ─── TOWERING GOTHIC CASTLE FACADE & TWIN SPIRES (z = 0) ──────────── */}
