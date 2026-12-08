@@ -51,8 +51,8 @@ export function getStoneWallTextures(repeatX = 3, repeatY = 2): PBRTextureSet | 
   const [cDiff, ctxD] = diff;
   const [cBump, ctxB] = bump;
 
-  // Mortar base
-  ctxD.fillStyle = "#161920";
+  // Mortar base: dark enough for joint contrast, but still a midtone albedo
+  ctxD.fillStyle = "#474C56";
   ctxD.fillRect(0, 0, 512, 512);
   ctxB.fillStyle = "#181818";
   ctxB.fillRect(0, 0, 512, 512);
@@ -73,8 +73,8 @@ export function getStoneWallTextures(repeatX = 3, repeatY = 2): PBRTextureSet | 
     for (let c = -1; c <= cols; c++) {
       const x = c * colW + offset;
       const y = r * rowH;
-      const tone = 38 + Math.floor(rand() * 20);
-      const blueTint = 4 + Math.floor(rand() * 8);
+      const tone = 96 + Math.floor(rand() * 30);
+      const blueTint = 5 + Math.floor(rand() * 9);
 
       ctxD.fillStyle = `rgb(${tone}, ${tone + 2}, ${tone + blueTint})`;
       ctxD.fillRect(x + 3, y + 3, colW - 6, rowH - 6);
@@ -88,7 +88,7 @@ export function getStoneWallTextures(repeatX = 3, repeatY = 2): PBRTextureSet | 
         const sx = x + 6 + rand() * (colW - 12);
         const sy = y + 6 + rand() * (rowH - 12);
         const sz = 2 + rand() * 5;
-        ctxD.fillStyle = rand() > 0.5 ? "rgba(18,22,28,0.28)" : "rgba(110,120,135,0.12)";
+        ctxD.fillStyle = rand() > 0.5 ? "rgba(52,57,67,0.30)" : "rgba(176,187,204,0.18)";
         ctxD.fillRect(sx, sy, sz, sz);
         ctxB.fillStyle = rand() > 0.5 ? "rgba(70,70,70,0.35)" : "rgba(235,235,235,0.25)";
         ctxB.fillRect(sx, sy, sz, sz);
@@ -118,7 +118,7 @@ export function getSnowCourtyardTextures(repeatX = 6, repeatY = 6): PBRTextureSe
   const [cDiff, ctxD] = diff;
   const [cBump, ctxB] = bump;
 
-  ctxD.fillStyle = "#BAC6D4";
+  ctxD.fillStyle = "#D5DFEA";
   ctxD.fillRect(0, 0, 512, 512);
   ctxB.fillStyle = "#888888";
   ctxB.fillRect(0, 0, 512, 512);
@@ -137,7 +137,7 @@ export function getSnowCourtyardTextures(repeatX = 6, repeatY = 6): PBRTextureSe
     const bright = rand() > 0.25;
     ctxD.fillStyle = bright
       ? `rgba(218, 228, 240, ${0.15 + rand() * 0.25})`
-      : `rgba(82, 92, 108, ${0.18 + rand() * 0.2})`;
+      : `rgba(124, 136, 154, ${0.18 + rand() * 0.22})`;
     ctxD.beginPath();
     ctxD.arc(x, y, r, 0, Math.PI * 2);
     ctxD.fill();
@@ -170,7 +170,7 @@ export function getCobbleTextures(repeatX = 2, repeatY = 8): PBRTextureSet | nul
   const [cDiff, ctxD] = diff;
   const [cBump, ctxB] = bump;
 
-  ctxD.fillStyle = "#191E26";
+  ctxD.fillStyle = "#3F4650";
   ctxD.fillRect(0, 0, 256, 256);
   ctxB.fillStyle = "#202020";
   ctxB.fillRect(0, 0, 256, 256);
@@ -185,7 +185,7 @@ export function getCobbleTextures(repeatX = 2, repeatY = 8): PBRTextureSet | nul
     for (let col = 0; col < 6; col++) {
       const cx = col * 42 + (row % 2 ? 18 : 4);
       const cy = row * 32 + 4;
-      const v = 50 + Math.floor(rand() * 30);
+      const v = 96 + Math.floor(rand() * 34);
       ctxD.fillStyle = `rgb(${v}, ${v + 4}, ${v + 12})`;
       ctxD.beginPath();
       ctxD.roundRect(cx, cy, 34, 24, 6);
@@ -200,7 +200,7 @@ export function getCobbleTextures(repeatX = 2, repeatY = 8): PBRTextureSet | nul
   }
 
   // Dusting of frost along edges
-  ctxD.fillStyle = "rgba(210, 224, 238, 0.14)";
+  ctxD.fillStyle = "rgba(214, 228, 242, 0.20)";
   ctxD.fillRect(0, 0, 22, 256);
   ctxD.fillRect(234, 0, 22, 256);
 
@@ -232,14 +232,14 @@ export function getMarbleFloorTextures(repeatX = 7, repeatY = 5): PBRTextureSet 
   for (let y = 0; y < tiles; y++) {
     for (let x = 0; x < tiles; x++) {
       const dark = (x + y) % 2 === 0;
-      ctxD.fillStyle = dark ? "#12151D" : "#222834";
+      ctxD.fillStyle = dark ? "#4C525D" : "#767C88";
       ctxD.fillRect(x * sz, y * sz, sz, sz);
 
       ctxB.fillStyle = "#B8B8B8";
       ctxB.fillRect(x * sz + 2, y * sz + 2, sz - 4, sz - 4);
 
       // Marble veins
-      ctxD.strokeStyle = dark ? "rgba(180,190,210,0.12)" : "rgba(200,162,82,0.16)";
+      ctxD.strokeStyle = dark ? "rgba(190,200,218,0.16)" : "rgba(206,170,96,0.22)";
       ctxD.lineWidth = 1.5;
       ctxD.beginPath();
       ctxD.moveTo(x * sz, y * sz + sz * 0.3);
@@ -254,7 +254,7 @@ export function getMarbleFloorTextures(repeatX = 7, repeatY = 5): PBRTextureSet 
       ctxD.stroke();
 
       // Grout border
-      ctxD.strokeStyle = "#080A0F";
+      ctxD.strokeStyle = "#262B34";
       ctxD.lineWidth = 3;
       ctxD.strokeRect(x * sz, y * sz, sz, sz);
     }
@@ -279,12 +279,12 @@ export function getCrimsonCarpetTexture(): THREE.CanvasTexture | null {
   if (!res) return null;
   const [canvas, ctx] = res;
 
-  ctx.fillStyle = "#5B1218";
+  ctx.fillStyle = "#8A2028";
   ctx.fillRect(0, 0, 256, 512);
 
   // Subtle velvet weave
   for (let y = 0; y < 512; y += 8) {
-    ctx.fillStyle = y % 16 === 0 ? "rgba(0,0,0,0.14)" : "rgba(255,210,180,0.03)";
+    ctx.fillStyle = y % 16 === 0 ? "rgba(0,0,0,0.10)" : "rgba(255,210,180,0.05)";
     ctx.fillRect(0, y, 256, 4);
   }
 
@@ -328,21 +328,21 @@ export function getDarkWoodTextures(repeatX = 2, repeatY = 2): PBRTextureSet | n
   const [cDiff, ctxD] = diff;
   const [cBump, ctxB] = bump;
 
-  ctxD.fillStyle = "#2A1E17";
+  ctxD.fillStyle = "#5E4632";
   ctxD.fillRect(0, 0, 256, 256);
   ctxB.fillStyle = "#888888";
   ctxB.fillRect(0, 0, 256, 256);
 
   for (let i = 0; i < 64; i++) {
     const y = i * 4;
-    ctxD.fillStyle = i % 3 === 0 ? "rgba(18,11,8,0.45)" : "rgba(70,50,36,0.22)";
+    ctxD.fillStyle = i % 3 === 0 ? "rgba(46,32,21,0.42)" : "rgba(136,102,70,0.30)";
     ctxD.fillRect(0, y, 256, 2);
     ctxB.fillStyle = i % 3 === 0 ? "#505050" : "#B0B0B0";
     ctxB.fillRect(0, y, 256, 2);
   }
 
   // Plank seams
-  ctxD.fillStyle = "#120B08";
+  ctxD.fillStyle = "#38261A";
   ctxD.fillRect(0, 126, 256, 4);
   ctxB.fillStyle = "#222222";
   ctxB.fillRect(0, 126, 256, 4);

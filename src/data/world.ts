@@ -39,38 +39,29 @@ export interface MedallionDef {
 }
 
 export interface ExplorerLoadout {
-  id: "winter" | "crimson" | "obsidian";
+  id: "rani" | "damar";
   name: string;
   subtitle: string;
-  coatColor: string;
-  trimColor: string;
   lanternColor: string;
+}
+
+export function restoreExplorerId(saved: unknown): ExplorerLoadout["id"] {
+  // Keep the cool lantern for returning Frost Sentinel players.
+  return saved === "damar" || saved === "obsidian" ? "damar" : "rani";
 }
 
 export const EXPLORER_LOADOUTS: ExplorerLoadout[] = [
   {
-    id: "winter",
-    name: "Winter Trench",
-    subtitle: "Charcoal coat & warm tallow lantern",
-    coatColor: "#1D2129",
-    trimColor: "#C8A252",
-    lanternColor: "#FFB347",
+    id: "rani",
+    name: "Rani Sekarwangi",
+    subtitle: "Penjaga arsip dengan mantel panjang zaitun.",
+    lanternColor: "#FFB257",
   },
   {
-    id: "crimson",
-    name: "Crimson Inquisitor",
-    subtitle: "Velvet burgundy cloak & ember flame",
-    coatColor: "#4A1319",
-    trimColor: "#E6C983",
-    lanternColor: "#FF7847",
-  },
-  {
-    id: "obsidian",
-    name: "Frost Sentinel",
-    subtitle: "Midnight slate cloak & pale silver-blue glow",
-    coatColor: "#141D29",
-    trimColor: "#9AB4CC",
-    lanternColor: "#9AD2FF",
+    id: "damar",
+    name: "Damar Wicaksono",
+    subtitle: "Pemburu relik dengan jaket pendek dan syal merah bata.",
+    lanternColor: "#9ED6FF",
   },
 ];
 

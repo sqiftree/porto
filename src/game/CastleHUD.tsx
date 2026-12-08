@@ -197,8 +197,7 @@ export function CastleHUD({
   const coreChambers = CHAMBERS.filter((c) => c.isPortfolioChamber);
   const discoveredCount = coreChambers.filter((c) => discoveredChambers.includes(c.id)).length;
 
-  const cameraFullLabel =
-    cameraMode === "ots" ? "OTS [V]" : cameraMode === "fps" ? "FPS [V]" : "ORBIT [V]";
+  const cameraFullLabel = cameraMode === "ots" ? "OTS [V]" : "FPS [V]";
 
   return (
     <div

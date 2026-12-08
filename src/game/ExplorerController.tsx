@@ -13,8 +13,16 @@ import {
   getWingName,
 } from "@/data/world";
 import { CastleAudio } from "./audio";
+import { buildExplorer } from "./explorers/rig.mjs";
+import lighting from "./lighting.json";
+import { computeOtsCamera, type PlayCameraMode } from "./cameraRig";
+import {
+  pushAgainstCastleWalls as pushAgainstWalls,
+  sweepCameraAgainstWalls as sweepCamera,
+} from "./castleCollision";
 
-export type CameraMode = "ots" | "fps" | "tactical";
+/** Mode kamera bermain: hanya OTS dan FPS, tanpa kamera pengamat jauh. */
+export type CameraMode = PlayCameraMode;
 
 export interface TouchInputState {
   forward: number;
@@ -47,18 +55,10 @@ interface ExplorerControllerProps {
   onCycleCamera: () => void;
 }
 
-function isInsideAnyWall(x: number, z: number, radius: number): boolean {
-  if (x < -13.3 + radius || x > 13.3 - radius || z < -15.3 + radius || z > 21.5 - radius) {
-    return true;
-  }
-  for (const [cx, cz, w, d] of CASTLE_WALLS) {
-    const hx = w / 2 + radius;
-    const hz = d / 2 + radius;
-    if (Math.abs(x - cx) < hx && Math.abs(z - cz) < hz) {
-      return true;
-    }
-  }
-  return false;
+// Tabrakan kastil dipisah ke ./castleCollision agar dapat diuji langsung oleh
+// Node test runner. Wrapper di bawah mengikat data dinding dunia saat ini.
+function pushAgainstCastleWalls(x: number, z: number): [number, number] {
+  return pushAgainstWalls(x, z, CASTLE_WALLS, CASTLE_OBSTACLES);
 }
 
 function sweepCameraAgainstWalls(
@@ -67,21 +67,7 @@ function sweepCameraAgainstWalls(
   targetX: number,
   targetZ: number
 ): [number, number] {
-  const radius = 0.28;
-  const steps = 18;
-  let safeX = originX;
-  let safeZ = originZ;
-  for (let i = 1; i <= steps; i++) {
-    const t = i / steps;
-    const tx = originX + (targetX - originX) * t;
-    const tz = originZ + (targetZ - originZ) * t;
-    if (isInsideAnyWall(tx, tz, radius)) {
-      break;
-    }
-    safeX = tx;
-    safeZ = tz;
-  }
-  return pushAgainstCastleWalls(safeX, safeZ);
+  return sweepCamera(originX, originZ, targetX, targetZ, CASTLE_WALLS, CASTLE_OBSTACLES);
 }
 
 function shortestAngleStep(current: number, target: number, factor: number): number {
@@ -89,34 +75,6 @@ function shortestAngleStep(current: number, target: number, factor: number): num
   while (diff > Math.PI) diff -= Math.PI * 2;
   while (diff < -Math.PI) diff += Math.PI * 2;
   return current + diff * factor;
-}
-
-function pushAgainstCastleWalls(x: number, z: number): [number, number] {
-  // Walkable perimeter clamp (keeps player inside approach road, courtyard, or castle)
-  if (z >= 14.6) {
-    x = THREE.MathUtils.clamp(x, -4.2, 4.2);
-  } else if (z > 0.4) {
-    x = THREE.MathUtils.clamp(x, -10.4, 10.4);
-  } else {
-    x = THREE.MathUtils.clamp(x, -13.3, 13.3);
-  }
-  z = THREE.MathUtils.clamp(z, -15.3, 21.5);
-
-  const radius = 0.42;
-  for (const [cx, cz, w, d] of [...CASTLE_WALLS, ...CASTLE_OBSTACLES]) {
-    const hx = w / 2 + radius;
-    const hz = d / 2 + radius;
-    const dx = x - cx;
-    const dz = z - cz;
-    if (Math.abs(dx) < hx && Math.abs(dz) < hz) {
-      if (hx - Math.abs(dx) < hz - Math.abs(dz)) {
-        x = cx + Math.sign(dx || 1) * hx;
-      } else {
-        z = cz + Math.sign(dz || 1) * hz;
-      }
-    }
-  }
-  return [x, z];
 }
 
 export function ExplorerController({
@@ -138,10 +96,25 @@ export function ExplorerController({
 }: ExplorerControllerProps) {
   const { camera, gl } = useThree();
   const groupRef = useRef<THREE.Group>(null);
-  const leftLegRef = useRef<THREE.Mesh>(null);
-  const rightLegRef = useRef<THREE.Mesh>(null);
-  const lanternArmRef = useRef<THREE.Group>(null);
+  const rigRef = useRef<ReturnType<typeof buildExplorer> | null>(null);
   const lanternLightRef = useRef<THREE.PointLight>(null);
+
+  useEffect(() => {
+    const player = groupRef.current;
+    if (!active || !player) return;
+    const rig = buildExplorer(loadout.id, loadout.lanternColor);
+    player.add(rig.model);
+    rigRef.current = rig;
+    return () => {
+      rigRef.current = null;
+      player.remove(rig.model);
+      rig.dispose();
+    };
+  }, [active, loadout.id, loadout.lanternColor]);
+
+  useEffect(() => {
+    rigRef.current?.setLit(lanternOn);
+  }, [active, loadout.id, loadout.lanternColor, lanternOn]);
 
   const keys = useRef<Record<string, boolean>>({});
   const phys = useRef({
@@ -484,9 +457,8 @@ export function ExplorerController({
           );
         }
 
-        const stride = Math.sin(t * (isSprinting ? 14 : 9)) * 0.42;
-        if (leftLegRef.current) leftLegRef.current.rotation.x = stride;
-        if (rightLegRef.current) rightLegRef.current.rotation.x = -stride;
+        const stride = Math.sin(t * (isSprinting ? 14 : 9)) * 0.34;
+        rigRef.current?.pose(stride, Math.abs(stride) * 0.065);
 
         // Footstep audio cadence
         p.stepTimer -= dt;
@@ -495,8 +467,7 @@ export function ExplorerController({
           CastleAudio.playFootstep(pos.z > 0.4);
         }
       } else {
-        if (leftLegRef.current) leftLegRef.current.rotation.x = 0;
-        if (rightLegRef.current) rightLegRef.current.rotation.x = 0;
+        rigRef.current?.pose(0, 0);
         p.stepTimer = 0.1;
       }
 
@@ -522,10 +493,7 @@ export function ExplorerController({
       groupRef.current.position.set(pos.x, pos.y, pos.z);
     }
 
-    // Lantern subtle sway & flicker (kept in independent world-space pointLight so FPS mode stays lit)
-    if (lanternArmRef.current) {
-      lanternArmRef.current.rotation.z = Math.sin(t * (moving ? 7 : 1.5)) * 0.08;
-    }
+    // Keep the light outside the body so hiding the mesh in FPS does not hide the light.
     if (lanternLightRef.current) {
       const yawNow = playerYawRef.current;
       if (cameraMode === "fps") {
@@ -535,14 +503,9 @@ export function ExplorerController({
           pos.z - Math.cos(yawNow - 0.35) * 0.55
         );
       } else {
-        const bodyYaw = groupRef.current ? groupRef.current.rotation.y : yawNow;
-        lanternLightRef.current.position.set(
-          pos.x + Math.cos(bodyYaw) * 0.36 + Math.sin(bodyYaw) * 0.45,
-          pos.y + 1.05,
-          pos.z - Math.sin(bodyYaw) * 0.36 + Math.cos(bodyYaw) * 0.45
-        );
+        rigRef.current?.lamp.getWorldPosition(lanternLightRef.current.position);
       }
-      lanternLightRef.current.intensity = lanternOn ? 4.4 + Math.sin(t * 14) * 0.25 : 0;
+
     }
 
     // Camera Positioning by Perspective Mode
@@ -554,28 +517,19 @@ export function ExplorerController({
       const lookY = pos.y + 1.58 - Math.sin(p.pitch) * 2.5;
       const lookZ = pos.z - Math.cos(yaw) * 4;
       camera.lookAt(lookX, lookY, lookZ);
-    } else if (cameraMode === "tactical") {
-      const targetCam = new THREE.Vector3(pos.x + 6.5, 11.5, pos.z + 9.5);
-      camera.position.lerp(targetCam, Math.min(1, dt * 6));
-      camera.lookAt(pos.x, 1.0, pos.z);
     } else {
-      // RE8 Over-the-Shoulder (OTS) perspective
-      const dist = 3.2;
-      const shoulder = 0.62;
-      const cx =
-        pos.x + Math.sin(yaw) * Math.cos(p.pitch) * dist + Math.cos(yaw) * shoulder;
-      const cy = pos.y + 1.52 + Math.sin(p.pitch) * dist;
-      const cz =
-        pos.z + Math.cos(yaw) * Math.cos(p.pitch) * dist - Math.sin(yaw) * shoulder;
-
+      // RE8 Over-the-Shoulder (OTS) perspective. Matematika rig ada di ./cameraRig
+      // agar pitch, tinggi, dan jarak kamera dapat diuji terpisah serta tidak
+      // pernah memperlihatkan kastil dari atas.
+      const ots = computeOtsCamera(pos, yaw, p.pitch);
       const [clampedCx, clampedCz] = sweepCameraAgainstWalls(
         pos.x,
         pos.z,
-        cx,
-        cz
+        ots.position.x,
+        ots.position.z
       );
-      camera.position.lerp(new THREE.Vector3(clampedCx, Math.max(0.6, cy), clampedCz), 0.35);
-      camera.lookAt(pos.x - Math.sin(yaw) * 2.2, pos.y + 1.45, pos.z - Math.cos(yaw) * 2.2);
+      camera.position.lerp(new THREE.Vector3(clampedCx, ots.position.y, clampedCz), 0.35);
+      camera.lookAt(ots.target.x, ots.target.y, ots.target.z);
     }
 
     // Proximity chamber detection & throttled HUD sync (~10Hz or on discrete change)
@@ -610,88 +564,21 @@ export function ExplorerController({
     }
   });
 
-  // Hide explorer character mesh in first-person mode so camera isn't occluded
-  const visibleInMode = cameraMode !== "fps";
-
   return (
     <>
       <pointLight
         ref={lanternLightRef}
         position={[0, 1.2, 10.5]}
         color={loadout.lanternColor}
-        intensity={lanternOn ? 4.4 : 0}
-        distance={11.5}
-        decay={1.75}
+        intensity={active && lanternOn ? lighting.lantern.intensity : 0}
+        castShadow={active && lanternOn}
+        shadow-mapSize={[512, 512]}
+        shadow-bias={-0.0002}
+        distance={lighting.lantern.distance}
+        decay={lighting.lantern.decay}
       />
 
-      <group ref={groupRef} visible={visibleInMode}>
-      {/* Winter Explorer Long Coat */}
-      <mesh position={[0, 0.96, 0]} castShadow>
-        <capsuleGeometry args={[0.25, 0.72, 8, 16]} />
-        <meshStandardMaterial color={loadout.coatColor} roughness={0.78} />
-      </mesh>
-      {/* Coat Lower Skirt */}
-      <mesh position={[0, 0.56, 0]} castShadow>
-        <cylinderGeometry args={[0.25, 0.36, 0.46, 12]} />
-        <meshStandardMaterial color={loadout.coatColor} roughness={0.82} />
-      </mesh>
-      {/* Fur / Antique Gold Collar */}
-      <mesh position={[0, 1.38, 0.04]}>
-        <cylinderGeometry args={[0.22, 0.27, 0.14, 12]} />
-        <meshStandardMaterial color={loadout.trimColor} metalness={0.35} roughness={0.55} />
-      </mesh>
-
-      {/* Head */}
-      <mesh position={[0, 1.6, 0]} castShadow>
-        <sphereGeometry args={[0.16, 14, 14]} />
-        <meshStandardMaterial color="#DFCBB8" roughness={0.55} />
-      </mesh>
-      <mesh position={[0, 1.66, -0.02]}>
-        <sphereGeometry args={[0.17, 14, 14]} />
-        <meshStandardMaterial color="#1A1718" roughness={0.8} />
-      </mesh>
-
-      {/* Left Arm */}
-      <mesh position={[-0.3, 0.96, 0]} castShadow>
-        <capsuleGeometry args={[0.075, 0.48, 6, 10]} />
-        <meshStandardMaterial color={loadout.coatColor} roughness={0.78} />
-      </mesh>
-
-      {/* Right Arm + Handheld Brass Oil Lantern */}
-      <group ref={lanternArmRef} position={[0.31, 1.0, 0.15]}>
-        <mesh position={[0, -0.1, 0.1]} rotation-x={-0.6} castShadow>
-          <capsuleGeometry args={[0.075, 0.46, 6, 10]} />
-          <meshStandardMaterial color={loadout.coatColor} roughness={0.78} />
-        </mesh>
-        {/* Brass Oil Lantern */}
-        <group position={[0.04, -0.22, 0.34]}>
-          <mesh>
-            <cylinderGeometry args={[0.06, 0.07, 0.16, 8]} />
-            <meshStandardMaterial
-              color={lanternOn ? loadout.lanternColor : "#363A42"}
-              emissive={lanternOn ? loadout.lanternColor : "#000000"}
-              emissiveIntensity={lanternOn ? 2.2 : 0}
-              transparent
-              opacity={0.9}
-            />
-          </mesh>
-          <mesh position={[0, 0.1, 0]}>
-            <coneGeometry args={[0.08, 0.06, 8]} />
-            <meshStandardMaterial color="#C8A252" metalness={0.85} roughness={0.25} />
-          </mesh>
-        </group>
-      </group>
-
-      {/* Boots / Legs */}
-      <mesh ref={leftLegRef} position={[-0.13, 0.34, 0]} castShadow>
-        <capsuleGeometry args={[0.085, 0.56, 6, 10]} />
-        <meshStandardMaterial color="#0E1016" roughness={0.7} />
-      </mesh>
-      <mesh ref={rightLegRef} position={[0.13, 0.34, 0]} castShadow>
-        <capsuleGeometry args={[0.085, 0.56, 6, 10]} />
-        <meshStandardMaterial color="#0E1016" roughness={0.7} />
-      </mesh>
-    </group>
+      <group ref={groupRef} rotation={[0, Math.PI, 0]} visible={active && cameraMode !== "fps"} />
     </>
   );
 }
