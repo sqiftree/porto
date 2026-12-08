@@ -4,6 +4,7 @@ import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { getSoftParticleTexture } from "./textures";
+import lighting from "./lighting.json";
 
 interface AtmosphereProps {
   quality: "high" | "medium";
@@ -90,15 +91,16 @@ export function Atmosphere({ quality, reducedMotion = false }: AtmosphereProps) 
 
   return (
     <>
-      <color attach="background" args={["#080B12"]} />
-      <fogExp2 attach="fog" args={["#0B101A", 0.024]} />
+      <color attach="background" args={["#0B1019"]} />
+      {/* Lighter, shallower haze: keeps distant spires readable without eating interior midtones */}
+      <fogExp2 attach="fog" args={["#1A2434", 0.012]} />
 
-      {/* Cold Carpathian Moonlight */}
-      <hemisphereLight args={["#7FA4CC", "#151218", 0.55]} />
-      <ambientLight intensity={0.28} color="#9BB6D4" />
+      {/* Cold Carpathian Moonlight + warm stone bounce off the ground */}
+      <hemisphereLight args={["#9CBBDD", "#3B3630", lighting.hemisphere]} />
+      <ambientLight intensity={lighting.ambient} color="#A9C0D8" />
       <directionalLight
         position={[14, 24, 18]}
-        intensity={1.55}
+        intensity={lighting.moon}
         color="#A8C8EE"
         castShadow={quality === "high"}
         shadow-mapSize={quality === "high" ? [2048, 2048] : [1024, 1024]}
@@ -112,7 +114,10 @@ export function Atmosphere({ quality, reducedMotion = false }: AtmosphereProps) 
       />
 
       {/* Rim Backlight from behind the spires */}
-      <directionalLight position={[-10, 14, -28]} intensity={0.65} color="#6384B0" />
+      <directionalLight position={[-10, 14, -28]} intensity={lighting.rim} color="#6384B0" />
+
+      {/* Low facade bounce so the gate and courtyard walls keep shape in shade */}
+      <directionalLight position={[0, 5, 26]} intensity={lighting.facadeBounce} color="#8FA8C8" />
 
       {/* Pale Full Moon & Halo */}
       <group position={[10, 22, -42]}>
@@ -136,7 +141,7 @@ export function Atmosphere({ quality, reducedMotion = false }: AtmosphereProps) 
       {mountains.map((m, idx) => (
         <mesh key={`mt-${idx}`} position={m.pos}>
           <coneGeometry args={[m.r, m.h, 6]} />
-          <meshStandardMaterial color="#101521" roughness={0.95} />
+          <meshStandardMaterial color="#1C2431" roughness={0.95} />
         </mesh>
       ))}
 

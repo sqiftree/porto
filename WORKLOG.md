@@ -12,6 +12,17 @@ Catatan kerja ini mendokumentasikan jejak perubahan teknis, keputusan arsitektur
 
 ---
 
+## Pilihan penjelajah
+
+Layar judul menampilkan Rani Sekarwangi dan Damar Wicaksono dengan miniatur dari referensi desain. Pilihan tersimpan di browser bersama progres kastel, tanpa pertanyaan gender. Simpanan Frost Sentinel memakai Damar untuk mempertahankan lentera dingin; dua preset lama lainnya memakai Rani.
+
+Model pilihan kini dipakai langsung dalam permainan, lengkap dengan gerak kaki dan tangan. Cahaya lentera mengikuti tangan pada kamera bahu, sementara mode orang pertama tetap menyembunyikan badan dan mempertahankan sumber cahaya.
+
+## Pembaruan gerbang dan mode perekrut
+
+- Gerbang luar memakai lengkung runcing, batu bertekstur, ornamen besi dan alas pilar bersalju. Perubahan dibuat langsung di scene tanpa aset Blender baru.
+- Mode perekrut memakai sampul editorial dan navigasi bab. Header serta jarak antarbagian sampul dipadatkan pada layar pendek agar tombol utama tetap terlihat.
+
 ## 2. Riwayat Terverifikasi: Transisi Docker-Only (PR #3 -> `0a3b59f`)
 
 - **Commit acuan di `main`:** `0a3b59f` (`Merge pull request #3 from sqiftree/chore/docker-only`, menggabungkan `9bec803`).
@@ -88,8 +99,25 @@ Berdasarkan pengujian langsung pada kontainer `yashif-portfolio-dev` (`http://lo
 
 ## 6. Audit Bug Lanjutan & Pemurnian Sistem Desain Kastil (Desember 2026)
 
-1. **Lentera mati di mode First-Person (`ExplorerController.tsx`):** `pointLight` lentera sebelumnya berada di dalam `<group visible={cameraMode !== "fps"}>` sehingga ikut dinonaktifkan Three.js saat kamera masuk mode FPS. Dipindahkan ke `pointLight` mandiri dengan pelacakan posisi per-frame agar pencahayaan lentera bekerja di semua 3 mode kamera (`OTS`, `FPS`, `ORBIT`).
+1. **Lentera mati di mode First-Person (`ExplorerController.tsx`):** `pointLight` lentera sebelumnya berada di dalam `<group visible={cameraMode !== "fps"}>` sehingga ikut dinonaktifkan Three.js saat kamera masuk mode FPS. Dipindahkan ke `pointLight` mandiri dengan pelacakan posisi per-frame agar pencahayaan lentera bekerja di semua mode kamera yang ada saat itu (`OTS`, `FPS`, `ORBIT`; kamera `ORBIT` kemudian dihapus, lihat bagian 7).
 2. **Salju menembus atap kastil & objek padat tembus (`Atmosphere.tsx`, `world.ts`, `ExplorerController.tsx`):** partikel salju dibatasi ke koordinat luar ruangan (`z >= 0.8`), ditambahkan `CASTLE_OBSTACLES` untuk 6 kolom Main Hall, air mancur halaman, pedestal labirin, dan dais, serta jalur `WAYPOINT_GRAPH` dialihkan lewat lorong kiri/kanan agar auto-walk tidak menabrak meja labirin. Klik lantai luar tembok halaman dijaga dengan `clampFloorTarget`.
 3. **Kebocoran tekstur GPU, klik-drag palsu, dan fisika labirin (`CastleArchitecture.tsx`, `LabyrinthMiniGame.tsx`, `CastleGameRoot.tsx`):** ditambahkan `dispose()` tekstur saat unmount, penjagaan `e.delta > 5` pada beacon/medali, pantulan vektor normal dinding pada labirin + update `setRunesCount` hanya saat rune baru terambil, pembersihan timer toast saat unmount, orientasi kamera ke artefak saat tiba di ruang, serta pintasan `[Enter]` judul, `[ESC]/[Space]` skip sinematik, dan `[J]` toggle Expedition Log.
 4. **Sistem UI/UX Kastil Anti-"AI Slop" (`globals.css`, `CastleGameRoot.tsx`, `CastleHUD.tsx`, `ClassicPortfolioView.tsx`, `CodexModal.tsx`):** penyelarasan palet 60-30-10 (`#080A0E`, `#0F131B`, `#EAE2D3`, `#C5A059`, `#6E171E`, `#65A384`), sudut terpotong `2px` + bingkai kuningan `.castle-corner-frame`, tata letak layar judul asimetris RE8 agar siluet menara kastil 3D tampil utuh di sisi kanan, dan sistem tombol 3 tingkat tanpa 4 kotak sejajar di footer kartu.
 5. **Nol peringatan ESLint (`CodexModal.tsx`, `ProfileHeader.tsx`, `ProjectCarousel.tsx`, `StatBar.tsx`, `StatRadar.tsx`):** pemakaian `next/image`, perbaikan dependensi hook `useCallback`, dan pembaruan token CSS komponen lama.
+
+---
+
+## 7. Penghapusan Kamera Pengamat Jauh (`tactical`)
+
+Kamera pengamat jauh yang menempatkan bidikan pada `(pos + 6.5, 11.5, pos + 9.5)` dan menukik ke pemain dihapus total karena memperlihatkan keseluruhan kastil dari atas dan merusak kesan horor skala manusia.
+
+- **Mode kamera:** `CameraMode` kini hanya `"ots" | "fps"`. Siklus tombol `[V]` hanya berpindah OTS ke FPS dan sebaliknya (`CastleGameRoot.tsx`), dan label HUD hanya menampilkan `OTS [V]` atau `FPS [V]` (`CastleHUD.tsx`).
+- **Modul rig murni baru:** `src/game/cameraRig.ts` memuat `computeOtsCamera`, `computeTitleCamera`, `computeCinematicCamera`, serta batas `PLAY_CAMERA` dan `CINEMATIC_CAMERA`, sehingga kamera bermain tidak pernah melewati `maxHeight` 2.85 m dan pitch OTS dijepit ke `0.42` rad.
+- **Modul tabrakan murni baru:** `src/game/castleCollision.ts` memindahkan `isInsideAnyWall`, `pushAgainstCastleWalls`, dan `sweepCameraAgainstWalls` agar sapuan kamera terhadap dinding dapat diuji langsung tanpa React.
+- **Sinematik:** `CastleCinematic.tsx` memakai `cameraRig` sehingga seluruh bingkai judul dan 3 babak pendekatan tetap rendah (maksimum 4.0 m) serta menengadah atau mendatar, tidak pernah menukik ke atap.
+- **Dokumentasi:** `docs/UI_UX_PLAN.md` menyebut dua perspektif kamera; mesh avatar tidak diubah.
+- **Regresi baru:** `tests/camera-mode.test.mjs` memverifikasi tidak ada label/mode overhead yang tersisa, batas tinggi dan pitch OTS, sapuan kamera berhenti sebelum dinding, serta bingkai sinematik tidak menukik.
+
+## 8. Wajah penjelajah
+
+Wajah Rani dan Damar yang disetujui kini dipasang oleh `buildExplorer`. Halaman pratinjau dan karakter yang dimainkan di kastel memakai model yang sama.

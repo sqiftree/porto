@@ -25,10 +25,14 @@ import { experienceData } from "@/data/experience";
 import { qaMetrics, testCasesData } from "@/data/qa-report";
 import { RankedSkillList } from "@/components/RankedSkillList";
 import {
-  ChapterHeading,
+  ChapterCounter,
+  ChapterOpener,
+  ChapterRail,
+  ChapterReadout,
+} from "@/components/ChapterMotion";
+import {
   EditorialReveal,
   MagneticWrap,
-  MaskTextReveal,
   SpotlightCard,
   usePrefersReducedMotion,
 } from "@/components/EditorialMotion";
@@ -59,6 +63,15 @@ const CHAPTER_WAYPOINTS: ReadonlyArray<{ id: NavSectionId; href: string; label: 
   { id: "experience", href: "#experience", label: "Riwayat" },
   { id: "contact", href: "#contact", label: "Kontak" },
 ];
+
+/** Short editorial descriptors for the cover table of contents. */
+const CHAPTER_NOTES: Record<string, string> = {
+  about: "TENTANG",
+  projects: "STUDI KASUS",
+  skills: "KOMPETENSI",
+  experience: "KRONIK",
+  contact: "KOLABORASI",
+};
 
 function GothicCrestMark() {
   return (
@@ -233,6 +246,10 @@ export function ClassicPortfolioView({
 
   return (
     <div className="min-h-screen bg-obsidian text-parchment relative selection:bg-gold/25 selection:text-gold-light">
+      <noscript>
+        <style>{`.chapter-reveal{opacity:1!important;transform:none!important}`}</style>
+      </noscript>
+
       {/* ─── FLOATING TRANSLUCENT FILIGREE HEADER ──────────────────────── */}
       <header
         className={`fixed top-0 inset-x-0 z-40 transition-all duration-300 ${
@@ -241,7 +258,7 @@ export function ClassicPortfolioView({
             : "bg-gradient-to-b from-obsidian/85 via-obsidian/45 to-transparent"
         }`}
       >
-        <div className="max-w-6xl mx-auto px-5 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-6xl mx-auto px-5 sm:px-6 h-16 flex items-center justify-between gap-3 lg:gap-4">
           <a href="#hero" className="flex items-center gap-2.5 group">
             <GothicCrestMark />
             <span className="font-display text-lg sm:text-xl tracking-[0.22em] text-parchment group-hover:text-gold-light transition-colors">
@@ -249,7 +266,7 @@ export function ClassicPortfolioView({
             </span>
           </a>
 
-          <nav className="hidden md:flex items-center gap-7 text-[11px] font-sans uppercase tracking-[0.2em] text-mid">
+          <nav className="hidden md:flex items-center gap-3 lg:gap-4 xl:gap-7 text-[11px] font-sans uppercase tracking-[0.12em] lg:tracking-[0.16em] xl:tracking-[0.2em] text-mid">
             {CHAPTER_WAYPOINTS.map((item) => {
               const isActive = activeSection === item.id;
               return (
@@ -278,7 +295,7 @@ export function ClassicPortfolioView({
                 <button
                   type="button"
                   onClick={onEnterCastle}
-                  className="btn-filigree-portal px-4 py-2 text-[11px]"
+                  className="btn-filigree-portal whitespace-nowrap px-4 py-2 text-[11px]"
                 >
                   <Landmark className="h-3.5 w-3.5 text-gold-light" />
                   <span>KASTEL 3D</span>
@@ -289,7 +306,7 @@ export function ClassicPortfolioView({
             <button
               type="button"
               onClick={onEnterCastle}
-              className="md:hidden btn-filigree-portal px-3 py-1.5 text-[10px]"
+              className="md:hidden btn-filigree-portal px-2.5 py-1.5 text-[10px]"
             >
               <Landmark className="h-3.5 w-3.5 text-gold-light" />
               <span>KASTEL 3D</span>
@@ -331,56 +348,29 @@ export function ClassicPortfolioView({
         )}
       </header>
 
-      {/* ─── RIGHT-EDGE CHAPTER WAYPOINT RAIL ──────────────────────────── */}
-      <aside
-        className="hidden xl:flex fixed right-6 top-1/2 -translate-y-1/2 z-30 flex-col items-end gap-5"
-        aria-label="Navigasi cepat seksi"
-      >
-        <div
-          className="absolute right-[4.5px] top-1 bottom-1 w-px bg-gradient-to-b from-transparent via-gold/25 to-transparent pointer-events-none"
-          aria-hidden="true"
-        />
-        {CHAPTER_WAYPOINTS.map((item) => {
-          const isActive = activeSection === item.id;
-          return (
-            <a
-              key={item.id}
-              href={item.href}
-              className="group relative flex items-center gap-3"
-            >
-              <span
-                className={`text-[10px] font-mono uppercase tracking-[0.2em] transition-all duration-200 ${
-                  isActive
-                    ? "opacity-100 text-gold-light translate-x-0"
-                    : "opacity-0 translate-x-2 text-muted group-hover:opacity-100 group-hover:translate-x-0"
-                }`}
-              >
-                {item.label}
-              </span>
-              <span
-                className={`h-2.5 w-2.5 rotate-45 border transition-all duration-300 ${
-                  isActive
-                    ? "bg-gold border-gold-light scale-110 shadow-[0_0_12px_rgba(223,192,124,0.65)]"
-                    : "bg-obsidian border-gold/45 group-hover:border-gold-light group-hover:scale-110"
-                }`}
-              />
-            </a>
-          );
-        })}
-      </aside>
+      {/* ─── RIGHT-EDGE CHAPTER INDEX ──────────────────────────────────── */}
+      <ChapterRail
+        chapters={CHAPTER_WAYPOINTS}
+        activeId={activeSection}
+        progress={scrollProgress}
+      />
 
-      {/* ─── FULL-VIEWPORT CINEMATIC HERO ──────────────────────────────── */}
+      {scrolled && !mobileMenu && (
+        <ChapterReadout chapters={CHAPTER_WAYPOINTS} activeId={activeSection} />
+      )}
+
+      {/* ─── FULL-VIEWPORT EDITORIAL COVER ─────────────────────────────── */}
       <section
         id="hero"
         ref={heroRef}
         onMouseMove={handleHeroMouseMove}
-        className="relative min-h-[100dvh] flex flex-col justify-between pt-20 overflow-hidden"
+        className="relative min-h-[100dvh] flex flex-col overflow-hidden pt-16"
       >
         <div
-          className="absolute inset-0 bg-cover bg-center will-change-transform"
+          className="cover-media"
           style={{
             backgroundImage: "url('/castle-village-hero.png')",
-            transform: `translate3d(0, ${heroParallax}px, 0) scale(1.06)`,
+            transform: `translate3d(0, ${heroParallax}px, 0)`,
           }}
           aria-hidden="true"
         />
@@ -422,85 +412,140 @@ export function ClassicPortfolioView({
           ))}
         </div>
 
-        {/* Hero Center-Left Composition */}
-        <div className="relative z-10 flex-1 flex items-center max-w-6xl mx-auto px-5 sm:px-6 w-full py-6 sm:py-10">
-          <div className="max-w-2xl space-y-4 sm:space-y-5">
-            <MaskTextReveal delayMs={40}>
-              <div className="inline-flex items-center gap-3 text-[11px] font-mono uppercase tracking-[0.26em] text-gold-light">
-                <span className="h-px w-8 bg-gold/60" />
-                <span className="text-[9px] text-gold">&#9670;</span>
-                <span>YASHIF VICTORIAWAN · AERO GCS &amp; FRONTEND</span>
-              </div>
-            </MaskTextReveal>
-
-            <h1 className="font-display text-4xl sm:text-6xl lg:text-[5.25rem] tracking-[0.08em] leading-[0.94] text-parchment drop-shadow-[0_10px_32px_rgba(0,0,0,0.85)]">
-              <MaskTextReveal delayMs={100}>
-                <span>YASHIF</span>
-              </MaskTextReveal>
-              <MaskTextReveal delayMs={190}>
-                <span className="text-gold">VICTORIAWAN</span>
-              </MaskTextReveal>
-            </h1>
-
-            <EditorialReveal delayMs={260} yOffset={16}>
-              <p className="font-serif text-lg sm:text-2xl text-parchment/90 leading-relaxed max-w-xl">
-                Merancang antarmuka web modern dan perangkat lunak Ground Control Station untuk
-                wahana tanpa awak Narash BUV di Bengawan UV Team UNS.
-              </p>
-            </EditorialReveal>
-
-            <EditorialReveal delayMs={340} yOffset={14}>
-              <div className="flex flex-wrap items-center gap-3.5 pt-2">
-                <MagneticWrap>
-                  <a href="#projects" className="btn-filigree-gold px-6 py-3 text-xs">
-                    <span>LIHAT KARYA</span>
-                    <ArrowUpRight className="h-4 w-4" />
-                  </a>
-                </MagneticWrap>
-
-                <MagneticWrap>
-                  <button
-                    type="button"
-                    onClick={onEnterCastle}
-                    className="btn-filigree-glass px-6 py-3 text-xs"
-                  >
-                    <Compass className="h-4 w-4 text-gold" />
-                    <span>MASUK KASTEL 3D</span>
-                  </button>
-                </MagneticWrap>
-              </div>
-            </EditorialReveal>
-          </div>
+        <div className="cover-grain" aria-hidden="true" />
+        <div className="cover-frame" aria-hidden="true">
+          <span className="cover-frame-inner" />
         </div>
 
-        {/* Hero Bottom Architectural Anchor Strip (Replaces Boxy Grid & Marquee) */}
-        <div className="relative z-10 border-t border-gold/15 bg-obsidian/70 backdrop-blur-md">
-          <div className="max-w-6xl mx-auto px-5 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-6 flex-1">
+        {/* Masthead: edition line */}
+        <div className="cover-masthead">
+          <span className="cover-masthead-left">PORTFOLIO · EDISI 2026</span>
+          <span className="cover-masthead-right">
+            <span>SURAKARTA, ID</span>
+            <span className="cover-masthead-dot" aria-hidden="true">
+              &#9670;
+            </span>
+            <span className="cover-masthead-count">
+              <ChapterCounter to={CHAPTER_WAYPOINTS.length - 1} pad={2} /> BAB
+            </span>
+          </span>
+        </div>
+
+        {/* Cover Composition */}
+        <div
+          className="cover-grid"
+          style={{
+            transform: reducedMotion ? undefined : `translate3d(0, ${heroParallax * -0.12}px, 0)`,
+            opacity: reducedMotion ? 1 : Math.max(0.25, 1 - heroParallax / 260),
+          }}
+        >
+          <div className="max-w-2xl">
+            <div className="cover-seq" style={{ "--cover-delay": "140ms" } as React.CSSProperties}>
+              <div className="cover-eyebrow">
+                <span className="cover-eyebrow-line" aria-hidden="true" />
+                <span className="text-[9px] text-gold" aria-hidden="true">
+                  &#9670;
+                </span>
+                <span>YASHIF VICTORIAWAN · AERO GCS &amp; FRONTEND</span>
+              </div>
+            </div>
+
+            <h1 className="cover-name">
+              <span
+                className="cover-seq block"
+                style={{ "--cover-delay": "220ms" } as React.CSSProperties}
+              >
+                YASHIF
+              </span>
+              <span
+                className="cover-name-gold cover-seq"
+                style={{ "--cover-delay": "320ms" } as React.CSSProperties}
+              >
+                VICTORIAWAN
+              </span>
+            </h1>
+
+            <p
+              className="cover-standfirst cover-seq"
+              style={{ "--cover-delay": "430ms" } as React.CSSProperties}
+            >
+              Merancang antarmuka web modern dan perangkat lunak Ground Control Station untuk
+              wahana tanpa awak Narash BUV di Bengawan UV Team UNS.
+            </p>
+
+            <div
+              className="cover-actions cover-seq"
+              style={{ "--cover-delay": "520ms" } as React.CSSProperties}
+            >
+              <MagneticWrap>
+                <a href="#projects" className="btn-filigree-gold px-6 py-3 text-xs">
+                  <span>LIHAT KARYA</span>
+                  <ArrowUpRight className="h-4 w-4" />
+                </a>
+              </MagneticWrap>
+
+              <MagneticWrap>
+                <button
+                  type="button"
+                  onClick={onEnterCastle}
+                  className="btn-filigree-glass px-6 py-3 text-xs"
+                >
+                  <Compass className="h-4 w-4 text-gold" />
+                  <span>MASUK KASTEL 3D</span>
+                </button>
+              </MagneticWrap>
+            </div>
+          </div>
+
+          {/* Table of contents plate */}
+          <aside
+            className="cover-index cover-seq"
+            style={{ "--cover-delay": "400ms" } as React.CSSProperties}
+            aria-label="Daftar isi edisi"
+          >
+            <div className="cover-index-head">
+              <span className="cover-index-title">DI EDISI INI</span>
+              <span className="cover-index-meta">
+                {String(CHAPTER_WAYPOINTS.length - 1).padStart(2, "0")} BAB
+              </span>
+            </div>
+
+            <div>
+              {CHAPTER_WAYPOINTS.slice(1).map((item, index) => (
+                <a key={item.id} href={item.href} className="cover-index-link">
+                  <span className="cover-index-num">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className="cover-index-label">{item.label}</span>
+                  <span className="cover-index-note">{CHAPTER_NOTES[item.id]}</span>
+                </a>
+              ))}
+            </div>
+          </aside>
+        </div>
+
+        {/* Cover contents bar */}
+        <div className="cover-bar">
+          <div className="cover-bar-inner">
+            <div className="hero-stat-strip flex-1">
               {[
                 ["Kompetisi Tim", "KRTI 2026 · Racing Plane"],
                 ["Divisi Riset", "Aero GCS Programming · Narash BUV"],
                 ["Fokus Utama", "Next.js · TypeScript · MAVLink"],
               ].map(([kicker, val]) => (
-                <div
-                  key={kicker}
-                  className="sm:border-l sm:first:border-l-0 sm:first:pl-0 sm:pl-5 border-gold/20"
-                >
-                  <span className="block text-[10px] font-mono uppercase tracking-[0.22em] text-gold">
-                    {kicker}
+                <div key={kicker} className="hero-stat">
+                  <span className="hero-stat-label">{kicker}</span>
+                  <span className="mt-1 block text-[11px] sm:text-xs text-parchment/90 leading-snug">
+                    {val}
                   </span>
-                  <span className="block text-xs font-sans text-parchment/90 mt-0.5">{val}</span>
                 </div>
               ))}
             </div>
 
-            <a
-              href="#about"
-              className="hidden md:inline-flex items-center gap-2.5 text-[10px] font-mono uppercase tracking-[0.24em] text-gold/80 hover:text-gold-light transition-colors flex-shrink-0"
-            >
+            <a href="#about" className="hero-scroll-cue">
               <span>GULIR</span>
-              <span className="relative h-6 w-px bg-gold/25 overflow-hidden block" aria-hidden="true">
-                <span className="scroll-line-pulse absolute inset-x-0 h-3 bg-gold-light block" />
+              <span className="hero-scroll-cue-track" aria-hidden="true">
+                <span className="scroll-line-pulse hero-scroll-cue-thumb" />
               </span>
             </a>
           </div>
@@ -509,7 +554,7 @@ export function ClassicPortfolioView({
 
       {/* ─── CHAPTER I: PROFIL & FOKUS KARYA ───────────────────────────── */}
       <section id="about" className="py-24 max-w-6xl mx-auto px-5 sm:px-6">
-        <ChapterHeading
+        <ChapterOpener
           numeral="I"
           kicker="PROFIL ARSITEK"
           title="REKAYASA &amp; FOKUS KARYA"
@@ -619,7 +664,7 @@ export function ClassicPortfolioView({
 
       {/* ─── CHAPTER II: KARYA PILIHAN ─────────────────────────────────── */}
       <section id="projects" className="py-24 max-w-6xl mx-auto px-5 sm:px-6 border-t border-gold/15">
-        <ChapterHeading
+        <ChapterOpener
           numeral="II"
           kicker="KARYA PILIHAN"
           title="ARSIP STUDI KASUS"
@@ -802,7 +847,7 @@ export function ClassicPortfolioView({
 
       {/* ─── CHAPTER III: ARSENAL TEKNIS ───────────────────────────────── */}
       <section id="skills" className="py-24 max-w-6xl mx-auto px-5 sm:px-6 border-t border-gold/15">
-        <ChapterHeading
+        <ChapterOpener
           numeral="III"
           kicker="ARSENAL TEKNIS"
           title="KEAHLIAN &amp; ARTEFAK"
@@ -861,7 +906,7 @@ export function ClassicPortfolioView({
         id="experience"
         className="py-24 max-w-6xl mx-auto px-5 sm:px-6 border-t border-gold/15"
       >
-        <ChapterHeading
+        <ChapterOpener
           numeral="IV"
           kicker="KRONIK &amp; STANDAR"
           title="RIWAYAT &amp; MUTU REKAYASA"
@@ -962,7 +1007,7 @@ export function ClassicPortfolioView({
         className="py-24 max-w-6xl mx-auto px-5 sm:px-6 border-t border-gold/15"
       >
         <div className="max-w-3xl mx-auto text-center">
-          <ChapterHeading
+          <ChapterOpener
             align="center"
             numeral="V"
             kicker="KONTAK LANGSUNG"

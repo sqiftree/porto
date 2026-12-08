@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
+import lighting from "./lighting.json";
 import {
   BLUE_MEDALLIONS,
   CASTLE_WALLS,
@@ -159,7 +160,7 @@ export function CastleArchitecture({
 
     // 3. Fireplace dynamic flicker
     if (fireLightRef.current) {
-      fireLightRef.current.intensity = 3.2 + Math.sin(t * 11) * 0.45 + Math.cos(t * 17) * 0.25;
+      fireLightRef.current.intensity = 13 + Math.sin(t * 11) * 1.8 + Math.cos(t * 17) * 1.0;
     }
     if (fireFlameRef.current) {
       const s = 1 + Math.sin(t * 13) * 0.12;
@@ -197,7 +198,7 @@ export function CastleArchitecture({
       >
         <planeGeometry args={[68, 36]} />
         <meshStandardMaterial
-          color="#BCC9D8"
+          color="#E9F0F8"
           map={textures.snow?.map || null}
           bumpMap={textures.snow?.bumpMap || null}
           bumpScale={0.08}
@@ -206,14 +207,17 @@ export function CastleArchitecture({
       </mesh>
 
       {/* Cobblestone Approach Road */}
+      {/* Approach road stops at the facade threshold (z = 0.2): it used to run to
+          z = -0.5, i.e. 6 mm above the hall floor, which both poked cobbles into the
+          doorway and z-fought the marble at grazing angles. */}
       <mesh
         rotation-x={-Math.PI / 2}
-        position={[0, 0.01, 11.5]}
+        position={[0, 0.045, 11.8]}
         receiveShadow
       >
-        <planeGeometry args={[4.4, 24]} />
+        <planeGeometry args={[4.4, 23.2]} />
         <meshStandardMaterial
-          color="#5D6676"
+          color="#E8ECF2"
           map={textures.cobble?.map || null}
           bumpMap={textures.cobble?.bumpMap || null}
           bumpScale={0.07}
@@ -224,12 +228,12 @@ export function CastleArchitecture({
       {/* Courtyard Stone Plaza */}
       <mesh
         rotation-x={-Math.PI / 2}
-        position={[0, 0.005, 7.5]}
+        position={[0, 0.03, 7.5]}
         receiveShadow
       >
         <planeGeometry args={[21.5, 14.5]} />
         <meshStandardMaterial
-          color="#485160"
+          color="#DCE2EA"
           map={textures.cobble?.map || null}
           bumpMap={textures.cobble?.bumpMap || null}
           bumpScale={0.05}
@@ -269,18 +273,18 @@ export function CastleArchitecture({
           <mesh position={[0, 3.1, 0]}>
             <octahedronGeometry args={[0.22, 0]} />
             <meshStandardMaterial
-              color="#FFB75E"
-              emissive="#FF9E3D"
-              emissiveIntensity={1.9}
+              color="#FFC778"
+              emissive="#FFAD4F"
+              emissiveIntensity={2.6}
               roughness={0.2}
             />
           </mesh>
           <pointLight
             position={[0, 3.05, 0]}
             color="#FFA94D"
-            intensity={idx >= 2 ? 3.5 : 2.2}
-            distance={10}
-            decay={2}
+            intensity={idx >= 2 ? 9 : 7}
+            distance={15}
+            decay={1.8}
           />
         </group>
       ))}
@@ -290,7 +294,7 @@ export function CastleArchitecture({
         <mesh position={[0, 0.35, 0]} castShadow receiveShadow>
           <cylinderGeometry args={[1.8, 2.0, 0.7, 12]} />
           <meshStandardMaterial
-            color="#3B424E"
+            color="#E4E7EC"
             map={textures.stone?.map || null}
             roughness={0.8}
           />
@@ -298,12 +302,12 @@ export function CastleArchitecture({
         {/* Frozen Ice Basin */}
         <mesh position={[0, 0.66, 0]} rotation-x={-Math.PI / 2}>
           <circleGeometry args={[1.55, 16]} />
-          <meshStandardMaterial color="#90B4D6" roughness={0.18} metalness={0.25} />
+          <meshStandardMaterial color="#BBD8F2" roughness={0.18} metalness={0.25} />
         </mesh>
         {/* Center Spire */}
         <mesh position={[0, 1.3, 0]} castShadow>
           <cylinderGeometry args={[0.25, 0.45, 1.6, 8]} />
-          <meshStandardMaterial color="#464E5D" roughness={0.75} />
+          <meshStandardMaterial color="#D8DCE4" roughness={0.75} />
         </mesh>
       </group>
 
@@ -311,25 +315,206 @@ export function CastleArchitecture({
       <group position={[0, 0, 15]}>
         <mesh position={[-2.5, 2.4, 0]} castShadow receiveShadow>
           <boxGeometry args={[1.1, 4.8, 1.1]} />
-          <meshStandardMaterial color="#3A404D" map={textures.stone?.map || null} roughness={0.85} />
+          <meshStandardMaterial color="#FFFFFF" map={textures.stone?.map || null} roughness={0.85} />
         </mesh>
         <mesh position={[2.5, 2.4, 0]} castShadow receiveShadow>
           <boxGeometry args={[1.1, 4.8, 1.1]} />
-          <meshStandardMaterial color="#3A404D" map={textures.stone?.map || null} roughness={0.85} />
+          <meshStandardMaterial color="#FFFFFF" map={textures.stone?.map || null} roughness={0.85} />
         </mesh>
         <mesh position={[0, 4.7, 0]} castShadow>
           <boxGeometry args={[6.4, 1.1, 1.2]} />
-          <meshStandardMaterial color="#3A404D" map={textures.stone?.map || null} roughness={0.85} />
+          <meshStandardMaterial color="#FFFFFF" map={textures.stone?.map || null} roughness={0.85} />
         </mesh>
-        {/* Crimson Banner Flags */}
-        <mesh position={[-2.5, 3.0, 0.6]}>
+        {/* Heraldic roundel on the lintel face: iron disc, gilt ring, crimson boss */}
+        <mesh position={[0, 4.72, 0.61]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.44, 0.44, 0.06, 24]} />
+          <meshStandardMaterial color="#1B1F26" metalness={0.85} roughness={0.38} />
+        </mesh>
+        <mesh position={[0, 4.72, 0.65]}>
+          <torusGeometry args={[0.36, 0.05, 8, 24]} />
+          <meshStandardMaterial color="#B8964E" metalness={0.9} roughness={0.24} />
+        </mesh>
+        <mesh position={[0, 4.72, 0.66]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.19, 0.19, 0.04, 16]} />
+          <meshStandardMaterial color="#6D131A" roughness={0.7} />
+        </mesh>
+        {/* Stepped plinth blocks at each pier foot, dusted with snow: footprint stays clear of the walkway */}
+        {[-2.5, 2.5].map((bx) => (
+          <group key={`gate-plinth-${bx}`} position={[bx, 0, 0]}>
+            <mesh position={[0, 0.12, 0]} castShadow receiveShadow>
+              <boxGeometry args={[1.28, 0.24, 1.26]} />
+              <meshStandardMaterial
+                color="#E6E2D8"
+                map={textures.stone?.map || null}
+                bumpMap={textures.stone?.bumpMap || null}
+                bumpScale={0.05}
+                roughness={0.88}
+              />
+            </mesh>
+            <mesh position={[0, 0.32, 0]} castShadow receiveShadow>
+              <boxGeometry args={[1.18, 0.16, 1.16]} />
+              <meshStandardMaterial
+                color="#F2EEE6"
+                map={textures.stone?.map || null}
+                roughness={0.85}
+              />
+            </mesh>
+            <mesh position={[0, 0.41, 0]} receiveShadow>
+              <boxGeometry args={[1.2, 0.03, 1.18]} />
+              <meshStandardMaterial color="#C9D6E6" roughness={0.95} metalness={0.02} />
+            </mesh>
+          </group>
+        ))}
+        {/* Crimson Banner Flags: hung proud of the iron bands and shaft collars */}
+        <mesh position={[-2.5, 3.0, 0.78]}>
           <boxGeometry args={[0.55, 1.8, 0.05]} />
           <meshStandardMaterial color="#6D131A" roughness={0.8} />
         </mesh>
-        <mesh position={[2.5, 3.0, 0.6]}>
+        <mesh position={[2.5, 3.0, 0.78]}>
           <boxGeometry args={[0.55, 1.8, 0.05]} />
           <meshStandardMaterial color="#6D131A" roughness={0.8} />
         </mesh>
+
+        {/* Forged-iron reinforcing bands: cool metal against warm stone, kept at pillar width so the path stays clear */}
+        {[1.0, 2.42, 3.72].map((by) =>
+          [-2.5, 2.5].map((bx) => (
+            <group key={`gate-band-${bx}-${by}`} position={[bx, by, 0]}>
+              <mesh castShadow receiveShadow>
+                <boxGeometry args={[1.16, 0.16, 1.34]} />
+                <meshStandardMaterial
+                  color="#1B1F26"
+                  metalness={0.9}
+                  roughness={0.34}
+                  bumpMap={textures.stone?.bumpMap || null}
+                  bumpScale={0.02}
+                />
+              </mesh>
+              {/* Rivet heads along the band face */}
+              {[-0.34, 0, 0.34].map((rx) => (
+                <mesh key={`rivet-${rx}`} position={[rx, 0, 0.68]} castShadow>
+                  <sphereGeometry args={[0.045, 8, 8]} />
+                  <meshStandardMaterial color="#C8A252" metalness={0.9} roughness={0.24} />
+                </mesh>
+              ))}
+            </group>
+          ))
+        )}
+
+        {/* Clustered gothic shafts on the outer pillar faces (pale limestone vs. dark hammered iron collars) */}
+        {[-2.5, 2.5].map((bx) =>
+          [-0.32, 0, 0.32].map((ox, si) => (
+            <group key={`gate-shaft-${bx}-${si}`} position={[bx + ox, 2.4, 0.58]}>
+              <mesh castShadow receiveShadow>
+                <cylinderGeometry args={[0.085, 0.095, 4.4, 6]} />
+                <meshStandardMaterial
+                  color="#F4EFE4"
+                  map={textures.stone?.map || null}
+                  roughness={0.82}
+                />
+              </mesh>
+              <mesh position={[0, 1.55, 0]}>
+                <cylinderGeometry args={[0.13, 0.13, 0.12, 6]} />
+                <meshStandardMaterial color="#C8A252" metalness={0.85} roughness={0.28} />
+              </mesh>
+            </group>
+          ))
+        )}
+
+        {/* Moulded pointed arch: two voussoir braces meeting at a shared apex (y=6.7), plus a raised
+            hood-mould riding just outside them. Both spring from the lintel top, clear of the opening. */}
+        {[
+          { a: 1.95, b: 1.45, t: 0.34, depth: 1.0, n: 0, len: 2.5, c: "#E9E4D8" },
+          { a: 1.95, b: 1.45, t: 0.16, depth: 1.04, n: 0.24, len: 3.05, c: "#F7F2E6" },
+        ].map((band, bi) =>
+          [1, -1].map((dir) => {
+            const ang = Math.atan2(band.b, band.a);
+            const nx = dir * band.n * Math.sin(ang);
+            const ny = band.n * Math.cos(ang);
+            return (
+              <mesh
+                key={`gate-ogive-${bi}-${dir}`}
+                position={[dir * (band.a / 2) + nx, 5.25 + band.b / 2 + ny, 0]}
+                rotation={[0, 0, -dir * ang]}
+                castShadow
+                receiveShadow
+              >
+                <boxGeometry args={[band.len, band.t, band.depth]} />
+                <meshStandardMaterial
+                  color={band.c}
+                  map={textures.stone?.map || null}
+                  bumpMap={textures.stone?.bumpMap || null}
+                  bumpScale={0.07}
+                  roughness={0.84}
+                  metalness={0.06}
+                />
+              </mesh>
+            );
+          })
+        )}
+
+        {/* Carved keystone boss wedging the arch apex shut, pinned by a gilt crown and iron tie */}
+        <mesh position={[0, 6.82, 0.02]} castShadow receiveShadow>
+          <boxGeometry args={[0.44, 0.84, 0.42]} />
+          <meshStandardMaterial
+            color="#EDE8DC"
+            map={textures.stone?.map || null}
+            bumpMap={textures.stone?.bumpMap || null}
+            bumpScale={0.09}
+            roughness={0.8}
+            metalness={0.1}
+          />
+        </mesh>
+        <mesh position={[0, 7.28, 0.03]} castShadow>
+          <boxGeometry args={[0.62, 0.12, 0.46]} />
+          <meshStandardMaterial color="#B8964E" metalness={0.88} roughness={0.26} />
+        </mesh>
+        <mesh position={[0, 6.58, 0.03]}>
+          <boxGeometry args={[0.24, 0.28, 0.44]} />
+          <meshStandardMaterial color="#1B1F26" metalness={0.92} roughness={0.3} />
+        </mesh>
+
+        {/* Corner pinnacles crowning the lintel ends: dark slate with a gilt finial */}
+        {[-2.95, 2.95].map((bx) => (
+          <group key={`gate-pinnacle-${bx}`} position={[bx, 5.25, 0]}>
+            <mesh position={[0, 0.2, 0]} castShadow receiveShadow>
+              <boxGeometry args={[0.46, 0.4, 0.5]} />
+              <meshStandardMaterial
+                color="#D9D6CE"
+                map={textures.stone?.map || null}
+                roughness={0.82}
+              />
+            </mesh>
+            <mesh position={[0, 0.72, 0]} castShadow>
+              <coneGeometry args={[0.3, 0.86, 4]} />
+              <meshStandardMaterial color="#2A323F" roughness={0.68} metalness={0.2} />
+            </mesh>
+            <mesh position={[0, 1.24, 0]}>
+              <cylinderGeometry args={[0.03, 0.05, 0.4, 6]} />
+              <meshStandardMaterial color="#C8A252" metalness={0.85} roughness={0.25} />
+            </mesh>
+          </group>
+        ))}
+
+        {/* Hanging gate sconces on the pier faces: diegetic light for the threshold,
+            so the entrance reads without relying on the player lantern */}
+        {[-2.5, 2.5].map((sx) => (
+          <group key={`gate-sconce-${sx}`} position={[sx, 0, 0.66]}>
+            <mesh position={[0, 3.92, 0]}>
+              <cylinderGeometry args={[0.03, 0.03, 0.62, 6]} />
+              <meshStandardMaterial color="#1B1F26" metalness={0.85} roughness={0.4} />
+            </mesh>
+            <mesh position={[0, 3.46, 0]}>
+              <octahedronGeometry args={[0.19, 0]} />
+              <meshStandardMaterial
+                color="#FFC778"
+                emissive="#FFAD4F"
+                emissiveIntensity={2.4}
+                roughness={0.2}
+              />
+            </mesh>
+            <pointLight position={[0, 3.4, 0.12]} color="#FFB264" intensity={13} distance={13} decay={1.8} />
+          </group>
+        ))}
       </group>
 
       {/* ─── TOWERING GOTHIC CASTLE FACADE & TWIN SPIRES (z = 0) ──────────── */}
@@ -337,7 +522,7 @@ export function CastleArchitecture({
       <mesh position={[0, 6.2, 0]} castShadow receiveShadow>
         <boxGeometry args={[28.4, 5.2, 0.9]} />
         <meshStandardMaterial
-          color="#3A404B"
+          color="#FFFFFF"
           map={textures.stone?.map || null}
           bumpMap={textures.stone?.bumpMap || null}
           bumpScale={0.09}
@@ -351,7 +536,7 @@ export function CastleArchitecture({
           <mesh position={[0, 6.5, 0]} castShadow receiveShadow>
             <cylinderGeometry args={[2.3, 2.6, 13.0, 8]} />
             <meshStandardMaterial
-              color="#393F4A"
+              color="#FFFFFF"
               map={textures.stone?.map || null}
               bumpMap={textures.stone?.bumpMap || null}
               bumpScale={0.08}
@@ -361,7 +546,7 @@ export function CastleArchitecture({
           {/* Conical Dark Slate Roof */}
           <mesh position={[0, 15.6, 0]} castShadow>
             <coneGeometry args={[2.8, 5.6, 8]} />
-            <meshStandardMaterial color="#181F2D" roughness={0.7} metalness={0.2} />
+            <meshStandardMaterial color="#232C3B" roughness={0.7} metalness={0.2} />
           </mesh>
           {/* Gold Spire Finial */}
           <mesh position={[0, 18.8, 0]}>
@@ -372,38 +557,66 @@ export function CastleArchitecture({
       ))}
 
       {/* Central Keep Bell Tower above Grand Hall */}
-      <group position={[0, 0, -15.5]}>
+      <group position={[0, 0, -18.0]}>
         <mesh position={[0, 8.5, 0]} castShadow>
           <boxGeometry args={[7.4, 17, 4.2]} />
           <meshStandardMaterial
-            color="#353B46"
+            color="#FFFFFF"
             map={textures.stone?.map || null}
             roughness={0.85}
           />
         </mesh>
         <mesh position={[0, 19.6, 0]} castShadow>
           <coneGeometry args={[4.4, 6.2, 4]} />
-          <meshStandardMaterial color="#151B28" roughness={0.72} />
+          <meshStandardMaterial color="#202836" roughness={0.72} />
         </mesh>
       </group>
 
-      {/* Glowing Amber Gothic Stained Glass Lancet Windows on Facade */}
+      {/* Glowing Amber Gothic Stained Glass Lancet Windows on Facade.
+          Placement note: the pane used to be a single plane parked EXACTLY on the
+          stone surround's front face (both at world z = 0.50), i.e. a pure depth
+          tie. Half of each quad lost the tie to the frame slab, which is why the
+          glass looked "punctured" in wedges / speckled and the dark frame read as
+          a hole through to the wall. The pane now sits in a real reveal: an opaque
+          dark backing, surround bars 12 cm proud of the glass, and polygonOffset so
+          no two faces can ever tie on depth again. */}
       {[-9.5, -5.2, 5.2, 9.5].map((wx, idx) => (
-        <group key={`facade-win-${idx}`} position={[wx, 5.6, 0.5]}>
+        <group key={`facade-win-${idx}`} position={[wx, 5.6, 0.56]}>
+          {/* Opaque backing plate: the aperture can never read as see-through */}
+          <mesh position={[0, 0, -0.08]}>
+            <boxGeometry args={[1.52, 2.94, 0.05]} />
+            <meshStandardMaterial color="#0B0E15" roughness={0.95} />
+          </mesh>
+          {/* Leaded glass pane, recessed 12 cm behind the surround face */}
           <mesh>
             <planeGeometry args={[1.4, 2.8]} />
             <meshStandardMaterial
+              side={THREE.DoubleSide}
               map={textures.stainedGlass || null}
               emissive="#D98A3C"
               emissiveMap={textures.stainedGlass || null}
               emissiveIntensity={1.25}
               roughness={0.3}
+              polygonOffset
+              polygonOffsetFactor={-2}
+              polygonOffsetUnits={-2}
             />
           </mesh>
-          {/* Stone frame */}
-          <mesh position={[0, 0, -0.04]}>
-            <boxGeometry args={[1.65, 3.05, 0.08]} />
-            <meshStandardMaterial color="#252A34" roughness={0.9} />
+          {/* Stone surround: four bars (never a slab behind the glass) */}
+          {[1, -1].map((sx) => (
+            <mesh key={`win-stile-${sx}`} position={[sx * 0.845, 0, 0.05]} castShadow receiveShadow>
+              <boxGeometry args={[0.17, 3.2, 0.14]} />
+              <meshStandardMaterial color="#3E4453" roughness={0.9} />
+            </mesh>
+          ))}
+          <mesh position={[0, 1.525, 0.05]} castShadow receiveShadow>
+            <boxGeometry args={[1.86, 0.16, 0.14]} />
+            <meshStandardMaterial color="#3E4453" roughness={0.9} />
+          </mesh>
+          {/* Protruding sill / window ledge */}
+          <mesh position={[0, -1.555, 0.1]} castShadow receiveShadow>
+            <boxGeometry args={[1.98, 0.14, 0.3]} />
+            <meshStandardMaterial color="#474E5E" roughness={0.88} />
           </mesh>
         </group>
       ))}
@@ -414,7 +627,7 @@ export function CastleArchitecture({
           <mesh position={[1.07, 1.85, 0]} castShadow receiveShadow>
             <boxGeometry args={[2.1, 3.7, 0.16]} />
             <meshStandardMaterial
-              color="#332018"
+              color="#EADCC8"
               map={textures.wood?.map || null}
               bumpMap={textures.wood?.bumpMap || null}
               bumpScale={0.06}
@@ -433,7 +646,7 @@ export function CastleArchitecture({
           <mesh position={[-1.07, 1.85, 0]} castShadow receiveShadow>
             <boxGeometry args={[2.1, 3.7, 0.16]} />
             <meshStandardMaterial
-              color="#332018"
+              color="#EADCC8"
               map={textures.wood?.map || null}
               bumpMap={textures.wood?.bumpMap || null}
               bumpScale={0.06}
@@ -451,12 +664,12 @@ export function CastleArchitecture({
       {/* Veined Gothic Marble Floor */}
       <mesh
         rotation-x={-Math.PI / 2}
-        position={[0, 0.004, -8]}
+        position={[0, 0, -8]}
         receiveShadow
       >
         <planeGeometry args={[28.4, 16.4]} />
         <meshStandardMaterial
-          color="#2B303C"
+          color="#FFFFFF"
           map={textures.marble?.map || null}
           bumpMap={textures.marble?.bumpMap || null}
           bumpScale={0.03}
@@ -468,12 +681,12 @@ export function CastleArchitecture({
       {/* Royal Crimson Carpet Runner */}
       <mesh
         rotation-x={-Math.PI / 2}
-        position={[0, 0.014, -7.2]}
+        position={[0, 0.02, -7.2]}
         receiveShadow
       >
         <planeGeometry args={[2.6, 14.4]} />
         <meshStandardMaterial
-          color="#8C1D24"
+          color="#FFFFFF"
           map={textures.carpet || null}
           roughness={0.85}
         />
@@ -482,12 +695,12 @@ export function CastleArchitecture({
       {/* Castle Vaulted Ceiling & Oak Beams */}
       <mesh rotation-x={Math.PI / 2} position={[0, 6.4, -8]}>
         <planeGeometry args={[28.4, 16.4]} />
-        <meshStandardMaterial color="#12151E" roughness={0.92} />
+        <meshStandardMaterial color="#33363F" roughness={0.92} />
       </mesh>
       {[-12, -8, -4, 0].map((bz) => (
         <mesh key={`beam-${bz}`} position={[0, 6.15, bz]}>
           <boxGeometry args={[28, 0.42, 0.35]} />
-          <meshStandardMaterial color="#261A13" map={textures.wood?.map || null} roughness={0.8} />
+          <meshStandardMaterial color="#FFFFFF" map={textures.wood?.map || null} roughness={0.8} />
         </mesh>
       ))}
 
@@ -500,7 +713,7 @@ export function CastleArchitecture({
             <mesh position={[cx, height / 2, cz]} castShadow receiveShadow>
               <boxGeometry args={[w, height, d]} />
               <meshStandardMaterial
-                color="#3A404B"
+                color="#FFFFFF"
                 map={textures.stone?.map || null}
                 bumpMap={textures.stone?.bumpMap || null}
                 bumpScale={0.08}
@@ -510,11 +723,16 @@ export function CastleArchitecture({
             {/* Dark stone plinth baseboard */}
             <mesh position={[cx, 0.16, cz]}>
               <boxGeometry args={[w + 0.04, 0.32, d + 0.04]} />
-              <meshStandardMaterial color="#1A1E28" roughness={0.7} />
+              <meshStandardMaterial color="#2B303C" roughness={0.7} />
             </mesh>
           </group>
         );
       })}
+
+      {/* Wing bounce fills: broad warm pools in the side halls so every chamber is
+          walkable with the lantern off, without adding shadow-casting lights */}
+      <pointLight position={[-10.5, 4.4, -8]} color="#FFD8A8" intensity={lighting.wingFill} distance={14} decay={1.8} />
+      <pointLight position={[10.5, 4.4, -8]} color="#FFD8A8" intensity={lighting.wingFill} distance={14} decay={1.8} />
 
       {/* Grand Main Hall Stone Columns */}
       {[
@@ -528,15 +746,15 @@ export function CastleArchitecture({
         <group key={`col-${idx}`} position={[cx, 0, cz]}>
           <mesh position={[0, 0.3, 0]} castShadow receiveShadow>
             <boxGeometry args={[0.9, 0.6, 0.9]} />
-            <meshStandardMaterial color="#252B36" roughness={0.75} />
+            <meshStandardMaterial color="#3C424E" roughness={0.75} />
           </mesh>
           <mesh position={[0, 3.2, 0]} castShadow receiveShadow>
             <cylinderGeometry args={[0.32, 0.38, 5.4, 12]} />
-            <meshStandardMaterial color="#343A47" map={textures.stone?.map || null} roughness={0.8} />
+            <meshStandardMaterial color="#F2EEE6" map={textures.stone?.map || null} roughness={0.8} />
           </mesh>
           <mesh position={[0, 6.0, 0]}>
             <boxGeometry args={[0.95, 0.45, 0.95]} />
-            <meshStandardMaterial color="#252B36" roughness={0.75} />
+            <meshStandardMaterial color="#3C424E" roughness={0.75} />
           </mesh>
         </group>
       ))}
@@ -549,7 +767,7 @@ export function CastleArchitecture({
         </mesh>
         <mesh rotation-x={Math.PI / 2}>
           <torusGeometry args={[1.35, 0.06, 8, 24]} />
-          <meshStandardMaterial color="#2A241E" metalness={0.8} roughness={0.35} />
+          <meshStandardMaterial color="#5A4C3E" metalness={0.8} roughness={0.35} />
         </mesh>
         {Array.from({ length: 8 }).map((_, i) => {
           const ang = (i / 8) * Math.PI * 2;
@@ -566,14 +784,14 @@ export function CastleArchitecture({
             </group>
           );
         })}
-        <pointLight position={[0, -0.2, 0]} color="#FFB057" intensity={8.5} distance={18} decay={1.6} />
+        <pointLight position={[0, -0.2, 0]} color="#FFB057" intensity={lighting.chandelier} distance={22} decay={1.7} />
       </group>
 
       {/* Main Hall Gothic Hearth Fireplace */}
       <group position={[4.2, 0, -15.3]}>
         <mesh position={[0, 1.3, 0]} castShadow receiveShadow>
           <boxGeometry args={[2.6, 2.6, 0.7]} />
-          <meshStandardMaterial color="#252A34" map={textures.stone?.map || null} roughness={0.85} />
+          <meshStandardMaterial color="#FFFFFF" map={textures.stone?.map || null} roughness={0.85} />
         </mesh>
         <mesh position={[0, 0.85, 0.2]}>
           <boxGeometry args={[1.5, 1.4, 0.4]} />
@@ -587,8 +805,8 @@ export function CastleArchitecture({
           ref={fireLightRef}
           position={[0, 1.1, 0.7]}
           color="#FF8C3B"
-          intensity={3.5}
-          distance={10}
+          intensity={13}
+          distance={14}
           decay={2}
         />
       </group>
@@ -598,7 +816,7 @@ export function CastleArchitecture({
         {/* Raised Stone Dais */}
         <mesh position={[0, 0.2, 0.8]} receiveShadow>
           <boxGeometry args={[4.8, 0.4, 2.6]} />
-          <meshStandardMaterial color="#252B36" roughness={0.7} />
+          <meshStandardMaterial color="#3C424E" roughness={0.7} />
         </mesh>
         {/* Framed Castle Artwork */}
         <group position={[0, 3.0, -1.15]}>
@@ -618,7 +836,7 @@ export function CastleArchitecture({
         {/* Lectern Pedestal */}
         <mesh position={[0, 0.85, 1.7]} castShadow>
           <cylinderGeometry args={[0.25, 0.35, 1.0, 8]} />
-          <meshStandardMaterial color="#2B1D15" map={textures.wood?.map || null} />
+          <meshStandardMaterial color="#FFFFFF" map={textures.wood?.map || null} />
         </mesh>
       </group>
 
@@ -627,7 +845,7 @@ export function CastleArchitecture({
         {/* Curved GCS Desk */}
         <mesh position={[0, 0.55, 0]} castShadow receiveShadow>
           <boxGeometry args={[3.0, 0.08, 1.1]} />
-          <meshStandardMaterial color="#251C16" map={textures.wood?.map || null} />
+          <meshStandardMaterial color="#FFFFFF" map={textures.wood?.map || null} />
         </mesh>
         {/* Dual MAVLink Telemetry Screens */}
         <group position={[0, 0.96, -0.2]}>
@@ -696,17 +914,17 @@ export function CastleArchitecture({
           </mesh>
         </group>
 
-        <pointLight position={[0, 2.4, 0.5]} color="#6CB8E6" intensity={4.0} distance={9} decay={2} />
+        <pointLight position={[0, 2.4, 0.5]} color="#7FC4EE" intensity={13} distance={13} decay={1.8} />
       </group>
 
       {/* ─── CHAMBER 3: GRAND LIBRARY (Technical Skills) ─────────────────── */}
       <group position={[-11.0, 0, -3.5]}>
         {/* Towering Mahogany Bookshelves against West Wall */}
-        {[-1.8, 1.8].map((bz, idx) => (
-          <group key={`shelf-${idx}`} position={[-2.3, 1.8, bz]}>
+        {[-0.75, -2.85].map((bz, idx) => (
+          <group key={`shelf-${idx}`} position={[-2.2, 1.8, bz]}>
             <mesh castShadow receiveShadow>
               <boxGeometry args={[0.6, 3.6, 2.4]} />
-              <meshStandardMaterial color="#291B13" map={textures.wood?.map || null} roughness={0.8} />
+              <meshStandardMaterial color="#FFFFFF" map={textures.wood?.map || null} roughness={0.8} />
             </mesh>
             {/* Colored book spine bands */}
             {[0.8, 1.6, 2.4, 3.1].map((by, bi) => (
@@ -723,7 +941,7 @@ export function CastleArchitecture({
         {/* Astrolabe & Glowing Knowledge Orb */}
         <mesh position={[0, 0.55, 0]} castShadow>
           <cylinderGeometry args={[0.45, 0.55, 1.1, 10]} />
-          <meshStandardMaterial color="#251C16" map={textures.wood?.map || null} />
+          <meshStandardMaterial color="#FFFFFF" map={textures.wood?.map || null} />
         </mesh>
         <mesh position={[0, 1.35, 0]}>
           <sphereGeometry args={[0.24, 16, 16]} />
@@ -735,7 +953,7 @@ export function CastleArchitecture({
             roughness={0.2}
           />
         </mesh>
-        <pointLight position={[0, 2.2, 0]} color="#E6C983" intensity={3.5} distance={8} decay={2} />
+        <pointLight position={[0, 2.2, 0]} color="#E6C983" intensity={12} distance={12} decay={1.8} />
       </group>
 
       {/* ─── CHAMBER 4: ARTISAN ATELIER (Software Projects) ──────────────── */}
@@ -743,7 +961,7 @@ export function CastleArchitecture({
         {/* Drafting Blueprint Workbench */}
         <mesh position={[0, 0.55, 0]} castShadow receiveShadow>
           <boxGeometry args={[3.0, 0.1, 1.4]} />
-          <meshStandardMaterial color="#2B1F18" map={textures.wood?.map || null} />
+          <meshStandardMaterial color="#FFFFFF" map={textures.wood?.map || null} />
         </mesh>
         <mesh position={[0, 0.61, 0]} rotation-x={-Math.PI / 2}>
           <planeGeometry args={[1.5, 1.0]} />
@@ -759,14 +977,14 @@ export function CastleArchitecture({
           <boxGeometry args={[0.55, 0.36, 0.05]} />
           <meshStandardMaterial color="#11151E" emissive="#C8A252" emissiveIntensity={0.55} />
         </mesh>
-        <pointLight position={[0, 2.4, 0]} color="#E6C983" intensity={3.8} distance={9} decay={2} />
+        <pointLight position={[0, 2.4, 0]} color="#E6C983" intensity={12} distance={12} decay={1.8} />
       </group>
 
       {/* ─── CHAMBER 5: HALL OF CHRONICLES (Experience & QA) ─────────────── */}
       <group position={[11.2, 0, -5.0]}>
         <mesh position={[0, 0.52, 0]} castShadow receiveShadow>
           <boxGeometry args={[2.2, 0.12, 1.3]} />
-          <meshStandardMaterial color="#261B15" map={textures.wood?.map || null} />
+          <meshStandardMaterial color="#FFFFFF" map={textures.wood?.map || null} />
         </mesh>
         {/* KRTI 1st Place Golden Wing Trophy */}
         <mesh position={[0, 0.72, 0]}>
@@ -783,28 +1001,28 @@ export function CastleArchitecture({
             roughness={0.15}
           />
         </mesh>
-        <pointLight position={[0, 2.2, 0]} color="#FFB85C" intensity={3.0} distance={7} decay={2} />
+        <pointLight position={[0, 2.2, 0]} color="#FFB85C" intensity={10} distance={10} decay={1.8} />
       </group>
 
       {/* ─── CHAMBER 6: MERCHANT'S STUDY (Contact) ───────────────────────── */}
-      <group position={[11.2, 0, -1.6]}>
+      <group position={[10.9, 0, -2.1]}>
         <mesh position={[0, 0.5, 0]} castShadow>
           <boxGeometry args={[1.6, 0.1, 0.9]} />
-          <meshStandardMaterial color="#2D1E15" map={textures.wood?.map || null} />
+          <meshStandardMaterial color="#FFFFFF" map={textures.wood?.map || null} />
         </mesh>
         {/* Brass Raven Postbox */}
         <mesh position={[0.45, 0.78, 0]} castShadow>
           <boxGeometry args={[0.38, 0.46, 0.28]} />
           <meshStandardMaterial color="#C8A252" metalness={0.85} roughness={0.25} />
         </mesh>
-        <pointLight position={[0, 1.8, 0]} color="#FF9E42" intensity={3.2} distance={7} decay={2} />
+        <pointLight position={[0, 1.8, 0]} color="#FF9E42" intensity={9} distance={9} decay={1.8} />
       </group>
 
       {/* ─── CHAMBER 7: CLOCKWORK LABYRINTH MINI-GAME PEDESTAL ────────────── */}
       <group position={[0, 0, -6.2]}>
         <mesh position={[0, 0.45, 0]} castShadow receiveShadow>
           <boxGeometry args={[1.2, 0.9, 1.2]} />
-          <meshStandardMaterial color="#251C16" map={textures.wood?.map || null} />
+          <meshStandardMaterial color="#FFFFFF" map={textures.wood?.map || null} />
         </mesh>
         <mesh position={[0, 0.95, 0]}>
           <boxGeometry args={[0.92, 0.12, 0.92]} />
@@ -915,7 +1133,7 @@ export function CastleArchitecture({
                   roughness={0.15}
                 />
               </mesh>
-              <pointLight color="#38BDF8" intensity={1.8} distance={5} decay={2} />
+              <pointLight color="#38BDF8" intensity={4.5} distance={6} decay={1.9} />
             </group>
           );
         })}

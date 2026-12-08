@@ -1,0 +1,10 @@
+{
+  "ambient": 0.23,
+  "hemisphere": 0.64,
+  "moon": 0.98,
+  "rim": 0.55,
+  "facadeBounce": 0.22,
+  "wingFill": 4.5,
+  "chandelier": 18,
+  "lantern": { "intensity": 6.4, "distance": 6.8, "decay": 2 }
+}

@@ -41,7 +41,7 @@ Buka /?mode=classic (atau klik "MODE PEREKRUT" / "OPEN CLASSIC CODEX" dari layar
 
 ```text
 Buka / (Mode Kastel 3D)
-  -> Fase "title": pilih mantel & lentera penjelajah (Winter Trench / Crimson Inquisitor / Frost Sentinel)
+  -> Fase "title": pilih Rani Sekarwangi (mantel panjang) atau Damar Wicaksono (jaket pendek).
      - Klik "ENTER THE CASTLE" -> masuk Fase "cinematic" (kamera pendekatan musim dingin, bisa dilewati dengan "SKIP CINEMATIC"; otomatis dilewati bila prefers-reduced-motion aktif)
      - Klik "Continue (N/6)" (muncul bila ada progres tersimpan di localStorage "castle-sqiftree-save-v1") -> langsung ke Fase "play"
      - Klik "OPEN CLASSIC CODEX" -> pindah instan ke /?mode=classic
@@ -114,7 +114,7 @@ Halaman memakai pembungkus pusat `max-w-6xl mx-auto px-5` dengan pemisah antarba
 - **`CastleHUD` (`z-[45]`):** menggunakan pembungkus `pointer-events-none` agar klik kanvas 3D tetap tembus ke lantai dan medali, sementara sub-panel aktif diberi `pointer-events-auto`:
   - Kiri atas: nama sayap ruangan aktif (`getWingName`), penghitung `CHAMBERS (N/6)`, `MEDALLIONS (N/5)`, perolehan `Lei`, serta pita status `Auto-Walk` dengan tombol `BATAL`.
   - Tengah atas (`xl:flex`): bilah pintas 7 ruang untuk auto-walk satu klik di layar lebar.
-  - Kanan atas: tombol ganti kamera `[V]` (`OTS VIEW`, `FIRST PERSON`, `CASTLE CAM`), sakelar lentera `[L]`, tombol peta `[M]`, sakelar jurnal `EXPEDITION LOG`, sakelar audio, dan tombol utama `MODE PEREKRUT`.
+  - Kanan atas: tombol ganti kamera `[V]` dengan dua perspektif (`OTS VIEW`, `FIRST PERSON`), sakelar lentera `[L]`, tombol peta `[M]`, sakelar jurnal `EXPEDITION LOG`, sakelar audio, dan tombol utama `MODE PEREKRUT`.
   - Kanan tengah (`lg:flex`): panel lipat `EXPEDITION LOG` berisi daftar checklist ketujuh titik tujuan.
   - Tengah bawah: prompt interaksi diegetik `[E]` yang muncul otomatis ketika jarak pemain ke pedestal ruang kurang dari ambang interaksi, serta pita notifikasi pencapaian di tengah atas.
   - Bawah HUD (`Band 3`): bar stamina & legenda kontrol keyboard di desktop, atau analog virtual sentuh + tombol `MAP` dan `OPEN [E]` di perangkat mobile.
