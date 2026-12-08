@@ -49,7 +49,7 @@ export const projectsData: Project[] = [
       "Dashboard stasiun darat untuk tim UAV Bengawan UV UNS. Attitude, posisi GPS, altitude, dan tegangan baterai terbaca dalam satu layar.",
     category: "Robotics & UAV",
     year: "2025 - Sekarang",
-    role: "GCS & Telemetry Programmer",
+    role: "Aero GCS Programming",
     stack: ["React", "TypeScript", "MAVLink", "Leaflet", "WebSockets"],
     featured: true,
     coverAccent: "#0062FF",
@@ -57,7 +57,7 @@ export const projectsData: Project[] = [
     caseStudy: {
       problem:
         "Operator butuh membaca kondisi wahana saat uji lapangan. Data mentah MAVLink tidak praktis dibaca sambil mengawasi pesawat.",
-      role: "Programmer GCS di sub-tim Narash BUV, mengerjakan antarmuka stasiun darat dan pembacaan telemetri.",
+      role: "Anggota Divisi Aero GCS Programming pada sub-tim Narash BUV, mengerjakan antarmuka stasiun kendali darat (GCS) yang mengolah aliran data telemetri wahana.",
       solution:
         "Dashboard web yang memetakan koordinat ke Leaflet dan menampilkan instrumen terbang: artificial horizon, heading, altitude, dan voltase baterai.",
       myContribution: [

@@ -23,9 +23,9 @@ const stats: StatItem[] = [
     icon: FolderGit2,
   },
   {
-    label: "Prestasi Tim",
-    value: "Juara 1",
-    sublabel: "KRTI Nasional Racing Plane",
+    label: "Kompetisi Tim",
+    value: "KRTI 2026",
+    sublabel: "Racing Plane · Bengawan UV",
     icon: Award,
   },
   {
@@ -56,20 +56,20 @@ export function StatBar() {
         return (
           <div
             key={i}
-            className="lastfm-card p-3 rounded-lg flex flex-col justify-between group hover:border-accent/40"
+            className="gothic-panel p-3 flex flex-col justify-between group hover:border-gold/50 transition-colors"
           >
-            <div className="flex items-center justify-between text-text-muted mb-1">
+            <div className="flex items-center justify-between text-muted mb-1">
               <span className="text-[11px] font-mono uppercase tracking-wider truncate">
                 {stat.label}
               </span>
-              <Icon className="w-3.5 h-3.5 group-hover:text-accent transition-colors flex-shrink-0 ml-1" />
+              <Icon className="w-3.5 h-3.5 group-hover:text-gold transition-colors flex-shrink-0 ml-1" />
             </div>
             <div className="flex items-baseline gap-1 my-1">
-              <span className="text-xl sm:text-2xl font-mono font-bold text-text tabular-nums tracking-tight group-hover:text-accent transition-colors">
+              <span className="text-xl sm:text-2xl font-mono font-bold text-parchment tabular-nums tracking-tight group-hover:text-gold-light transition-colors">
                 {stat.value}
               </span>
             </div>
-            <span className="text-[10px] text-text-muted font-mono truncate">
+            <span className="text-[10px] text-muted font-mono truncate">
               {stat.sublabel}
             </span>
           </div>

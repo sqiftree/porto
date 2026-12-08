@@ -44,7 +44,7 @@ export function ProjectsTab({ onSelectProject }: ProjectsTabProps) {
             </span>
           </div>
           <h2 className="font-heading text-2xl sm:text-3xl font-bold text-text tracking-tight">
-            Katalog Proyek &amp; Rekayasa Terverifikasi
+            Katalog Proyek &amp; Studi Kasus
           </h2>
           <p className="text-xs sm:text-sm text-text-muted mt-1 leading-relaxed font-sans">
             Kumpulan artefak perangkat lunak, sistem telemetri drone balap KRTI Bengawan UV, aplikasi mobile Kotlin, dan sistem pembukuan akuntansi produksi.

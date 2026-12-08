@@ -59,7 +59,7 @@ export function QATestingTab() {
         <div className="gothic-panel p-3.5 rounded">
           <div className="flex items-center justify-between text-muted text-[11px] font-mono uppercase">
             <span>Build Gate</span>
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+            <CheckCircle2 className="w-4 h-4 text-gold" />
           </div>
           <span className="text-lg font-mono font-bold text-parchment block mt-1">
             {qaMetrics.buildGate}
@@ -109,10 +109,10 @@ export function QATestingTab() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
           <div>
             <h3 className="text-sm font-mono font-semibold uppercase tracking-wider text-parchment">
-              Daftar Pemeriksaan Terverifikasi
+              Daftar Standar Mutu
             </h3>
             <span className="text-[11px] font-mono text-muted">
-              Menampilkan {filteredTests.length} butir pemeriksaan
+              Rekam pengujian fungsional &amp; reliabilitas sistem
             </span>
           </div>
 
@@ -152,10 +152,6 @@ export function QATestingTab() {
                 <div className="flex items-center gap-2 self-start sm:self-auto">
                   <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-crypt border border-border text-muted">
                     {tc.tool}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-bold">
-                    <CheckCircle2 className="w-3 h-3" />
-                    {tc.status}
                   </span>
                 </div>
               </div>

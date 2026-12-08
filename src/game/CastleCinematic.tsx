@@ -27,12 +27,12 @@ export function CastleCinematic({ mode, onComplete }: CastleCinematicProps) {
     const t = clock.elapsedTime;
 
     if (mode === "title") {
-      // Slow, menacing Carpathian ridge camera sway looking up at the moonlit spires
-      const px = Math.sin(t * 0.16) * 2.8;
-      const py = 2.4 + Math.sin(t * 0.25) * 0.22;
-      const pz = 21.5 + Math.cos(t * 0.14) * 1.2;
+      // Slow, elevated Carpathian ridge camera sway looking cleanly past approach lanterns at the moonlit spires
+      const px = Math.sin(t * 0.14) * 1.4;
+      const py = 3.8 + Math.sin(t * 0.22) * 0.2;
+      const pz = 23.4 + Math.cos(t * 0.12) * 0.9;
       camera.position.set(px, py, pz);
-      camera.lookAt(0, 7.2, -4.0);
+      camera.lookAt(1.6, 6.6, -4.0);
       return;
     }
 

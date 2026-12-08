@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { ThreeEvent, useFrame } from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
 import {
   BLUE_MEDALLIONS,
   CASTLE_WALLS,
@@ -28,8 +28,6 @@ interface CastleArchitectureProps {
   brokenMedallions: string[];
   labyrinthSolved: boolean;
   cinematicActive: boolean;
-  clickTarget: [number, number] | null;
-  onFloorClick: (x: number, z: number) => void;
   onSelectChamber: (chamber: ChamberDef) => void;
   onShatterMedallion: (medallion: MedallionDef) => void;
 }
@@ -40,8 +38,6 @@ export function CastleArchitecture({
   brokenMedallions,
   labyrinthSolved,
   cinematicActive,
-  clickTarget,
-  onFloorClick,
   onSelectChamber,
   onShatterMedallion,
 }: CastleArchitectureProps) {
@@ -54,19 +50,23 @@ export function CastleArchitecture({
   const chandelierRef = useRef<THREE.Group>(null);
   const beaconsRef = useRef<THREE.Group>(null);
   const medallionsRef = useRef<THREE.Group>(null);
-  const rippleRef = useRef<THREE.Mesh>(null);
 
   const [heroTex, setHeroTex] = useState<THREE.Texture | null>(null);
 
   // Load generated castle artwork safely for the Main Hall grand oil painting
   useEffect(() => {
     let active = true;
+    let loaded: THREE.Texture | null = null;
     const loader = new THREE.TextureLoader();
     loader.load(
       "/castle-village-hero.png",
       (tex) => {
-        if (!active) return;
+        if (!active) {
+          tex.dispose();
+          return;
+        }
         tex.colorSpace = THREE.SRGBColorSpace;
+        loaded = tex;
         setHeroTex(tex);
       },
       undefined,
@@ -76,6 +76,7 @@ export function CastleArchitecture({
     );
     return () => {
       active = false;
+      loaded?.dispose();
     };
   }, []);
 
@@ -184,34 +185,7 @@ export function CastleArchitecture({
         child.rotation.y = t * 2.1 + idx;
       });
     }
-
-    // 7. Click-to-walk floor ripple
-    if (rippleRef.current) {
-      const pulse = 0.8 + Math.sin(t * 6) * 0.18;
-      rippleRef.current.scale.set(pulse, pulse, 1);
-    }
   });
-
-  const floorDownRef = useRef<{ x: number; y: number; time: number } | null>(null);
-
-  const handleFloorPointerStart = (e: ThreeEvent<PointerEvent>) => {
-    if (e.button !== 0) return;
-    floorDownRef.current = { x: e.clientX, y: e.clientY, time: performance.now() };
-  };
-
-  const handleFloorPointerDown = (e: ThreeEvent<PointerEvent>) => {
-    if (e.button !== 0) return;
-    const start = floorDownRef.current;
-    floorDownRef.current = null;
-    if (e.delta > 4) return;
-    if (start) {
-      const movedPx = Math.hypot(e.clientX - start.x, e.clientY - start.y);
-      const heldMs = performance.now() - start.time;
-      if (movedPx > 5 || heldMs > 260) return;
-    }
-    e.stopPropagation();
-    onFloorClick(e.point.x, e.point.z);
-  };
 
   return (
     <group>
@@ -220,8 +194,6 @@ export function CastleArchitecture({
         rotation-x={-Math.PI / 2}
         position={[0, -0.02, 12]}
         receiveShadow
-        onPointerDown={handleFloorPointerStart}
-        onPointerUp={handleFloorPointerDown}
       >
         <planeGeometry args={[68, 36]} />
         <meshStandardMaterial
@@ -238,8 +210,6 @@ export function CastleArchitecture({
         rotation-x={-Math.PI / 2}
         position={[0, 0.01, 11.5]}
         receiveShadow
-        onPointerDown={handleFloorPointerStart}
-        onPointerUp={handleFloorPointerDown}
       >
         <planeGeometry args={[4.4, 24]} />
         <meshStandardMaterial
@@ -256,8 +226,6 @@ export function CastleArchitecture({
         rotation-x={-Math.PI / 2}
         position={[0, 0.005, 7.5]}
         receiveShadow
-        onPointerDown={handleFloorPointerStart}
-        onPointerUp={handleFloorPointerDown}
       >
         <planeGeometry args={[21.5, 14.5]} />
         <meshStandardMaterial
@@ -268,18 +236,6 @@ export function CastleArchitecture({
           roughness={0.82}
         />
       </mesh>
-
-      {/* Click-to-Walk Destination Marker */}
-      {clickTarget && (
-        <mesh
-          ref={rippleRef}
-          rotation-x={-Math.PI / 2}
-          position={[clickTarget[0], 0.05, clickTarget[1]]}
-        >
-          <ringGeometry args={[0.25, 0.38, 24]} />
-          <meshBasicMaterial color="#E6C983" transparent opacity={0.85} side={THREE.DoubleSide} />
-        </mesh>
-      )}
 
       {/* Snow-Dusted Pine Trees */}
       {pineTrees.map((pos, idx) => (
@@ -497,8 +453,6 @@ export function CastleArchitecture({
         rotation-x={-Math.PI / 2}
         position={[0, 0.004, -8]}
         receiveShadow
-        onPointerDown={handleFloorPointerStart}
-        onPointerUp={handleFloorPointerDown}
       >
         <planeGeometry args={[28.4, 16.4]} />
         <meshStandardMaterial
@@ -516,8 +470,6 @@ export function CastleArchitecture({
         rotation-x={-Math.PI / 2}
         position={[0, 0.014, -7.2]}
         receiveShadow
-        onPointerDown={handleFloorPointerStart}
-        onPointerUp={handleFloorPointerDown}
       >
         <planeGeometry args={[2.6, 14.4]} />
         <meshStandardMaterial
@@ -878,6 +830,7 @@ export function CastleArchitecture({
               key={c.id}
               position={[c.position[0], 2.25, c.position[2]]}
               onClick={(e) => {
+                if (e.delta > 5) return;
                 e.stopPropagation();
                 onSelectChamber(c);
               }}
@@ -916,6 +869,7 @@ export function CastleArchitecture({
             rotation-x={-Math.PI / 2}
             position={[c.waypoint[0], 0.03, c.waypoint[1]]}
             onClick={(e) => {
+              if (e.delta > 5) return;
               e.stopPropagation();
               onSelectChamber(c);
             }}
@@ -940,6 +894,7 @@ export function CastleArchitecture({
               key={m.id}
               position={m.position}
               onClick={(e) => {
+                if (e.delta > 5) return;
                 e.stopPropagation();
                 onShatterMedallion(m);
               }}

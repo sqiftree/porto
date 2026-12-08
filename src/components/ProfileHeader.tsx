@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Mail, Check, Play, Github, Linkedin, Disc, ArrowUpRight, Award, FolderGit2, CheckCircle2 } from "lucide-react";
+import Image from "next/image";
+import { Mail, Check, Play, Github, Disc, ArrowUpRight } from "lucide-react";
 
 interface ProfileHeaderProps {
   onContactClick: () => void;
@@ -10,6 +11,7 @@ interface ProfileHeaderProps {
 
 export function ProfileHeader({ onContactClick, onOpenTopProject }: ProfileHeaderProps) {
   const [copied, setCopied] = useState(false);
+  const [avatarError, setAvatarError] = useState(false);
 
   const copyEmail = () => {
     navigator.clipboard.writeText("yashif.vkt@gmail.com");
@@ -92,14 +94,16 @@ export function ProfileHeader({ onContactClick, onOpenTopProject }: ProfileHeade
         <div className="absolute -top-16 sm:-top-20 left-4 sm:left-6 z-20">
           <div className="relative group">
             <div className="w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 rounded-full ring-4 ring-surface bg-surface shadow-lg overflow-hidden border border-border">
-              <img
-                src="https://avatars.githubusercontent.com/u/244948029?v=4"
-                alt="sqiftree - Yashif Victoriawan"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                onError={(e) => {
-                  e.currentTarget.style.display = "none";
-                }}
-              />
+              {!avatarError && (
+                <Image
+                  src="https://avatars.githubusercontent.com/u/244948029?v=4"
+                  alt="sqiftree - Yashif Victoriawan"
+                  width={128}
+                  height={128}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  onError={() => setAvatarError(true)}
+                />
+              )}
               <div className="absolute inset-0 bg-surface flex flex-col items-center justify-center -z-10">
                 <span className="font-heading font-extrabold text-3xl text-accent">YV</span>
               </div>

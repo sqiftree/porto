@@ -53,24 +53,24 @@ export function CastleMapModal({
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto"
+      className="castle-modal-backdrop z-[70]"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
     >
       <div
-        className="gothic-panel w-full max-w-4xl my-auto max-h-[90vh] overflow-y-auto rounded shadow-2xl"
+        className="gothic-panel castle-corner-frame castle-modal-shell max-w-4xl shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-obsidian/70">
-          <div className="flex items-center gap-3">
-            <Compass className="h-5 w-5 text-gold" />
-            <div>
+        <div className="flex-shrink-0 flex items-center justify-between gap-4 px-5 py-3.5 sm:px-6 sm:py-4 border-b border-border bg-obsidian/70">
+          <div className="flex items-center gap-3 min-w-0">
+            <Compass className="h-5 w-5 text-gold flex-shrink-0" />
+            <div className="min-w-0">
               <span className="text-[10px] font-mono uppercase tracking-[0.22em] text-gold block">
                 ARCHITECTURAL BLUEPRINT
               </span>
-              <h2 className="font-display text-xl tracking-wider text-parchment">
+              <h2 className="font-display text-lg sm:text-xl tracking-wider text-parchment truncate">
                 MAP OF CASTLE SQIFTREE
               </h2>
             </div>
@@ -78,17 +78,18 @@ export function CastleMapModal({
           <button
             onClick={onClose}
             type="button"
-            className="p-2 rounded border border-border hover:border-gold text-muted hover:text-gold transition-colors"
+            className="flex-shrink-0 btn-castle-secondary inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs"
             aria-label="Tutup peta"
           >
-            <X className="h-5 w-5" />
+            <span className="hidden sm:inline text-[10px] font-mono tracking-widest opacity-80">ESC</span>
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 p-5">
+        <div className="flex-1 min-h-0 overflow-y-auto grid grid-cols-1 md:grid-cols-12 gap-4 p-4 sm:p-5">
           {/* Interactive SVG Blueprint */}
           <div className="md:col-span-7 bg-obsidian border border-border rounded p-3 flex items-center justify-center">
-            <svg viewBox="0 0 500 460" className="w-full max-h-[420px]">
+            <svg viewBox="0 0 500 460" className="w-full max-h-[min(360px,50vh)]">
               {/* Grid lines */}
               <defs>
                 <pattern id="mapGrid" width="25" height="25" patternUnits="userSpaceOnUse">
@@ -230,7 +231,7 @@ export function CastleMapModal({
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
-                          {done && <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />}
+                          {done && <CheckCircle2 className="h-3.5 w-3.5 text-verdigris" />}
                           <span className="text-xs font-semibold text-parchment truncate">
                             {ch.shortName}
                           </span>

@@ -48,7 +48,7 @@ export function ContactTab() {
             Mari Terhubung &amp; Berkolaborasi
           </h2>
           <p className="text-xs sm:text-sm text-text-muted mt-1 leading-relaxed font-sans">
-            Terbuka untuk peluang magang (Frontend Engineering, QA Testing, UAV GCS Telemetry), proyek web reaktif berbasis Next.js/Tailwind, dan beasiswa riset akademis.
+            Terbuka untuk peluang magang (Frontend Engineering, QA Testing, Aero GCS Programming), proyek web reaktif berbasis Next.js/Tailwind, dan beasiswa riset akademis.
           </p>
         </div>
         <div className="flex-shrink-0 flex items-center gap-2 text-xs font-mono text-text-muted">

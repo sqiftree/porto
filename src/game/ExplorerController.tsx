@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import {
+  CASTLE_OBSTACLES,
   CASTLE_WALLS,
   CHAMBERS,
   ChamberDef,
@@ -30,7 +31,6 @@ interface ExplorerControllerProps {
   playerPosRef: React.MutableRefObject<THREE.Vector3>;
   playerYawRef: React.MutableRefObject<number>;
   autoWalkTargetId: string | null;
-  clickTarget: [number, number] | null;
   touchInputRef: React.MutableRefObject<TouchInputState>;
   onClearAutoWalk: () => void;
   onArriveChamber: (chamber: ChamberDef) => void;
@@ -92,12 +92,18 @@ function shortestAngleStep(current: number, target: number, factor: number): num
 }
 
 function pushAgainstCastleWalls(x: number, z: number): [number, number] {
-  // World perimeter clamp
-  x = THREE.MathUtils.clamp(x, -13.3, 13.3);
+  // Walkable perimeter clamp (keeps player inside approach road, courtyard, or castle)
+  if (z >= 14.6) {
+    x = THREE.MathUtils.clamp(x, -4.2, 4.2);
+  } else if (z > 0.4) {
+    x = THREE.MathUtils.clamp(x, -10.4, 10.4);
+  } else {
+    x = THREE.MathUtils.clamp(x, -13.3, 13.3);
+  }
   z = THREE.MathUtils.clamp(z, -15.3, 21.5);
 
   const radius = 0.42;
-  for (const [cx, cz, w, d] of CASTLE_WALLS) {
+  for (const [cx, cz, w, d] of [...CASTLE_WALLS, ...CASTLE_OBSTACLES]) {
     const hx = w / 2 + radius;
     const hz = d / 2 + radius;
     const dx = x - cx;
@@ -122,7 +128,6 @@ export function ExplorerController({
   playerPosRef,
   playerYawRef,
   autoWalkTargetId,
-  clickTarget,
   touchInputRef,
   onClearAutoWalk,
   onArriveChamber,
@@ -197,14 +202,6 @@ export function ExplorerController({
     stuckTimerRef.current = 0;
   }, [autoWalkTargetId, playerPosRef]);
 
-  // Direct click-to-walk on floor
-  useEffect(() => {
-    if (!clickTarget) return;
-    pathRef.current = [clickTarget];
-    pendingArrivalRef.current = null;
-    stuckTimerRef.current = 0;
-  }, [clickTarget]);
-
   const cbRef = useRef({
     active,
     paused,
@@ -229,12 +226,22 @@ export function ExplorerController({
   useEffect(() => {
     const dom = gl.domElement;
 
+    const clearAllInput = () => {
+      keys.current = {};
+      phys.current.dragging = false;
+      touchInputRef.current = { forward: 0, right: 0, sprint: false };
+    };
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (!cbRef.current.active || cbRef.current.paused) return;
       if (
         document.activeElement &&
         ["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)
       ) {
+        return;
+      }
+      if (e.ctrlKey || e.altKey || e.metaKey) {
+        clearAllInput();
         return;
       }
 
@@ -257,6 +264,15 @@ export function ExplorerController({
         document.activeElement.blur();
       }
 
+      if (e.code === "Escape") {
+        clearAllInput();
+        pathRef.current = [];
+        pendingArrivalRef.current = null;
+        stuckTimerRef.current = 0;
+        cbRef.current.onClearAutoWalk();
+        return;
+      }
+
       keys.current[e.code] = true;
 
       // Cancel auto-walk on manual movement keys
@@ -268,6 +284,7 @@ export function ExplorerController({
         if (pathRef.current.length > 0) {
           pathRef.current = [];
           pendingArrivalRef.current = null;
+          stuckTimerRef.current = 0;
           cbRef.current.onClearAutoWalk();
         }
       }
@@ -287,6 +304,10 @@ export function ExplorerController({
 
     const handleKeyUp = (e: KeyboardEvent) => {
       keys.current[e.code] = false;
+      if (!e.shiftKey) {
+        keys.current.ShiftLeft = false;
+        keys.current.ShiftRight = false;
+      }
     };
 
     const handlePointerDown = (e: PointerEvent) => {
@@ -320,14 +341,18 @@ export function ExplorerController({
       phys.current.dragging = false;
     };
 
-    const handleWindowBlur = () => {
-      keys.current = {};
-      phys.current.dragging = false;
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        clearAllInput();
+      }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     window.addEventListener("keyup", handleKeyUp);
-    window.addEventListener("blur", handleWindowBlur);
+    window.addEventListener("blur", clearAllInput);
+    window.addEventListener("contextmenu", clearAllInput);
+    window.addEventListener("pointercancel", clearAllInput);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
     dom.addEventListener("pointerdown", handlePointerDown);
     window.addEventListener("pointermove", handlePointerMove);
     window.addEventListener("pointerup", handlePointerUp);
@@ -335,12 +360,15 @@ export function ExplorerController({
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("keyup", handleKeyUp);
-      window.removeEventListener("blur", handleWindowBlur);
+      window.removeEventListener("blur", clearAllInput);
+      window.removeEventListener("contextmenu", clearAllInput);
+      window.removeEventListener("pointercancel", clearAllInput);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       dom.removeEventListener("pointerdown", handlePointerDown);
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("pointerup", handlePointerUp);
     };
-  }, [gl, playerYawRef]);
+  }, [gl, playerYawRef, touchInputRef]);
 
   useFrame(({ clock }, dt) => {
     if (!active) return;
@@ -355,13 +383,21 @@ export function ExplorerController({
     if (!paused) {
       const k = keys.current;
       const touch = touchInputRef.current;
-      let f = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0) + touch.forward;
-      let r = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0) + touch.right;
+      const f = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0) + touch.forward;
+      const r = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0) + touch.right;
+      const rawMag = Math.hypot(f, r);
+      const inputMag = Math.min(1, rawMag);
 
       let moveDx = 0;
       let moveDz = 0;
 
-      if (Math.hypot(f, r) > 0.05) {
+      if (rawMag > 0.05) {
+        if (pathRef.current.length > 0) {
+          pathRef.current = [];
+          pendingArrivalRef.current = null;
+          stuckTimerRef.current = 0;
+          cbRef.current.onClearAutoWalk();
+        }
         const yaw = playerYawRef.current;
         moveDx = -Math.sin(yaw) * f + Math.cos(yaw) * r;
         moveDz = -Math.cos(yaw) * f - Math.sin(yaw) * r;
@@ -410,7 +446,12 @@ export function ExplorerController({
       if (moving) {
         const prevX = pos.x;
         const prevZ = pos.z;
-        const speed = isSprinting ? 6.4 : pathRef.current.length > 0 ? 4.6 : 3.7;
+        const activeWaypoint = pathRef.current[0];
+        const prevDist = activeWaypoint
+          ? Math.hypot(activeWaypoint[0] - prevX, activeWaypoint[1] - prevZ)
+          : 0;
+        const baseSpeed = isSprinting ? 6.4 : pathRef.current.length > 0 ? 4.6 : 3.7;
+        const speed = pathRef.current.length > 0 ? baseSpeed : baseSpeed * inputMag;
         const [nx, nz] = pushAgainstCastleWalls(
           pos.x + moveDx * speed * dt,
           pos.z + moveDz * speed * dt
@@ -418,12 +459,14 @@ export function ExplorerController({
         pos.x = nx;
         pos.z = nz;
 
-        if (pathRef.current.length > 0 && !pendingArrivalRef.current) {
-          const actualMoved = Math.hypot(pos.x - prevX, pos.z - prevZ);
-          if (actualMoved < speed * dt * 0.18) {
+        if (activeWaypoint) {
+          const nextDist = Math.hypot(activeWaypoint[0] - pos.x, activeWaypoint[1] - pos.z);
+          const progress = prevDist - nextDist;
+          if (progress < speed * dt * 0.15) {
             stuckTimerRef.current += dt;
-            if (stuckTimerRef.current > 0.65) {
+            if (stuckTimerRef.current > 0.55) {
               pathRef.current = [];
+              pendingArrivalRef.current = null;
               stuckTimerRef.current = 0;
               cbRef.current.onClearAutoWalk();
             }
@@ -479,11 +522,26 @@ export function ExplorerController({
       groupRef.current.position.set(pos.x, pos.y, pos.z);
     }
 
-    // Lantern subtle sway & flicker
+    // Lantern subtle sway & flicker (kept in independent world-space pointLight so FPS mode stays lit)
     if (lanternArmRef.current) {
       lanternArmRef.current.rotation.z = Math.sin(t * (moving ? 7 : 1.5)) * 0.08;
     }
     if (lanternLightRef.current) {
+      const yawNow = playerYawRef.current;
+      if (cameraMode === "fps") {
+        lanternLightRef.current.position.set(
+          pos.x - Math.sin(yawNow - 0.35) * 0.55,
+          pos.y + 1.48 + (moving ? Math.sin(t * 10) * 0.04 : 0),
+          pos.z - Math.cos(yawNow - 0.35) * 0.55
+        );
+      } else {
+        const bodyYaw = groupRef.current ? groupRef.current.rotation.y : yawNow;
+        lanternLightRef.current.position.set(
+          pos.x + Math.cos(bodyYaw) * 0.36 + Math.sin(bodyYaw) * 0.45,
+          pos.y + 1.05,
+          pos.z - Math.sin(bodyYaw) * 0.36 + Math.cos(bodyYaw) * 0.45
+        );
+      }
       lanternLightRef.current.intensity = lanternOn ? 4.4 + Math.sin(t * 14) * 0.25 : 0;
     }
 
@@ -556,7 +614,17 @@ export function ExplorerController({
   const visibleInMode = cameraMode !== "fps";
 
   return (
-    <group ref={groupRef} visible={visibleInMode}>
+    <>
+      <pointLight
+        ref={lanternLightRef}
+        position={[0, 1.2, 10.5]}
+        color={loadout.lanternColor}
+        intensity={lanternOn ? 4.4 : 0}
+        distance={11.5}
+        decay={1.75}
+      />
+
+      <group ref={groupRef} visible={visibleInMode}>
       {/* Winter Explorer Long Coat */}
       <mesh position={[0, 0.96, 0]} castShadow>
         <capsuleGeometry args={[0.25, 0.72, 8, 16]} />
@@ -611,14 +679,6 @@ export function ExplorerController({
             <coneGeometry args={[0.08, 0.06, 8]} />
             <meshStandardMaterial color="#C8A252" metalness={0.85} roughness={0.25} />
           </mesh>
-          <pointLight
-            ref={lanternLightRef}
-            position={[0, 0.05, 0.1]}
-            color={loadout.lanternColor}
-            intensity={lanternOn ? 4.4 : 0}
-            distance={11}
-            decay={1.8}
-          />
         </group>
       </group>
 
@@ -632,5 +692,6 @@ export function ExplorerController({
         <meshStandardMaterial color="#0E1016" roughness={0.7} />
       </mesh>
     </group>
+    </>
   );
 }

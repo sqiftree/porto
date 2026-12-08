@@ -1,24 +1,22 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowUp,
   ArrowUpRight,
   Award,
   Check,
+  Compass,
   Copy,
   ExternalLink,
   FileText,
-  Gamepad2,
   Github,
   Instagram,
+  Landmark,
   Linkedin,
   Mail,
   Menu,
-  Plane,
   Search,
-  Shield,
-  ShieldCheck,
   X,
 } from "lucide-react";
 import { Project, projectsData } from "@/data/projects";
@@ -26,23 +24,115 @@ import { capabilityRadarData } from "@/data/skills";
 import { experienceData } from "@/data/experience";
 import { qaMetrics, testCasesData } from "@/data/qa-report";
 import { RankedSkillList } from "@/components/RankedSkillList";
+import {
+  ChapterHeading,
+  EditorialReveal,
+  MagneticWrap,
+  MaskTextReveal,
+  SpotlightCard,
+  usePrefersReducedMotion,
+} from "@/components/EditorialMotion";
 
 interface ClassicPortfolioViewProps {
   onEnterCastle: () => void;
   onOpenProject: (project: Project) => void;
 }
 
-const SNOW_SPECS = Array.from({ length: 28 }).map((_, i) => ({
+const EMBER_SPECS = Array.from({ length: 18 }).map((_, i) => ({
   id: i,
-  left: `${(i * 37) % 100}%`,
+  left: `${(i * 41 + 7) % 96}%`,
   size: `${2 + (i % 3)}px`,
-  dur: `${10 + (i % 7) * 2}s`,
-  delay: `${-(i % 9) * 1.4}s`,
-  drift: `${((i % 5) - 2) * 18}px`,
+  dur: `${9 + (i % 5) * 2.5}s`,
+  delay: `${-(i % 7) * 1.3}s`,
+  drift: `${((i % 5) - 2) * 14}px`,
   opacity: 0.25 + (i % 4) * 0.14,
 }));
 
 type ProjectFilterKey = "all" | "uav" | "web" | "tooling";
+type NavSectionId = "hero" | "about" | "projects" | "skills" | "experience" | "contact";
+
+const CHAPTER_WAYPOINTS: ReadonlyArray<{ id: NavSectionId; href: string; label: string }> = [
+  { id: "hero", href: "#hero", label: "Gerbang" },
+  { id: "about", href: "#about", label: "Profil" },
+  { id: "projects", href: "#projects", label: "Karya" },
+  { id: "skills", href: "#skills", label: "Arsenal" },
+  { id: "experience", href: "#experience", label: "Riwayat" },
+  { id: "contact", href: "#contact", label: "Kontak" },
+];
+
+function GothicCrestMark() {
+  return (
+    <svg
+      viewBox="0 0 32 32"
+      className="h-6 w-6 text-gold flex-shrink-0"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M16 2.5L26 12.5L16 29.5L6 12.5L16 2.5Z"
+        stroke="currentColor"
+        strokeWidth="1.25"
+        opacity="0.85"
+      />
+      <path
+        d="M16 7.5L21 12.5L16 23L11 12.5L16 7.5Z"
+        stroke="currentColor"
+        strokeWidth="1"
+        opacity="0.55"
+      />
+      <rect x="14.5" y="11" width="3" height="3" transform="rotate(45 16 12.5)" fill="currentColor" />
+    </svg>
+  );
+}
+
+function ProjectPlateArt({ projectId }: { projectId: string }) {
+  if (projectId === "narash-buv") {
+    return (
+      <svg viewBox="0 0 320 96" className="w-full h-full opacity-55" fill="none" aria-hidden="true">
+        <circle cx="228" cy="48" r="54" stroke="#8FAAC4" strokeOpacity="0.32" strokeDasharray="3 4" />
+        <circle cx="228" cy="48" r="34" stroke="#C5A059" strokeOpacity="0.48" />
+        <line x1="158" y1="48" x2="298" y2="48" stroke="#C5A059" strokeOpacity="0.35" />
+        <path d="M214 48L228 40L242 48L228 53Z" stroke="#DFC07C" strokeWidth="1.2" />
+        <path d="M18 76Q84 22 146 62T276 34" stroke="#8FAAC4" strokeOpacity="0.26" />
+      </svg>
+    );
+  }
+  if (projectId === "bingilo-ledger") {
+    return (
+      <svg viewBox="0 0 320 96" className="w-full h-full opacity-55" fill="none" aria-hidden="true">
+        <line x1="168" y1="16" x2="292" y2="16" stroke="#C5A059" strokeOpacity="0.28" />
+        <line x1="168" y1="38" x2="278" y2="38" stroke="#C5A059" strokeOpacity="0.42" />
+        <line x1="168" y1="60" x2="292" y2="60" stroke="#C5A059" strokeOpacity="0.28" />
+        <line x1="168" y1="80" x2="250" y2="80" stroke="#C5A059" strokeOpacity="0.2" />
+        <rect x="240" y="24" width="38" height="38" transform="rotate(45 259 43)" stroke="#DFC07C" strokeOpacity="0.48" />
+        <circle cx="259" cy="43" r="6" stroke="#DFC07C" strokeOpacity="0.7" />
+      </svg>
+    );
+  }
+  if (projectId === "tapclinic") {
+    return (
+      <svg viewBox="0 0 320 96" className="w-full h-full opacity-55" fill="none" aria-hidden="true">
+        <circle cx="232" cy="48" r="36" stroke="#8FAAC4" strokeOpacity="0.38" />
+        <circle cx="232" cy="48" r="18" stroke="#C5A059" strokeOpacity="0.52" />
+        <line x1="232" y1="6" x2="232" y2="90" stroke="#8FAAC4" strokeOpacity="0.25" />
+        <line x1="186" y1="48" x2="278" y2="48" stroke="#8FAAC4" strokeOpacity="0.25" />
+        <circle cx="232" cy="30" r="3" fill="#DFC07C" />
+        <circle cx="216" cy="54" r="3" fill="#8FAAC4" />
+        <circle cx="248" cy="54" r="3" fill="#8FAAC4" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 320 96" className="w-full h-full opacity-55" fill="none" aria-hidden="true">
+      <circle cx="204" cy="48" r="7" stroke="#C5A059" strokeOpacity="0.7" />
+      <circle cx="268" cy="24" r="5" stroke="#8FAAC4" strokeOpacity="0.6" />
+      <circle cx="268" cy="72" r="5" stroke="#8FAAC4" strokeOpacity="0.6" />
+      <line x1="211" y1="45" x2="263" y2="26" stroke="#C5A059" strokeOpacity="0.42" />
+      <line x1="211" y1="51" x2="263" y2="70" stroke="#C5A059" strokeOpacity="0.42" />
+      <path d="M168 48Q184 20 204 48T240 48" stroke="#C5A059" strokeOpacity="0.26" />
+    </svg>
+  );
+}
 
 export function ClassicPortfolioView({
   onEnterCastle,
@@ -50,19 +140,70 @@ export function ClassicPortfolioView({
 }: ClassicPortfolioViewProps) {
   const [scrolled, setScrolled] = useState(false);
   const [showTop, setShowTop] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [heroParallax, setHeroParallax] = useState(0);
+  const [activeSection, setActiveSection] = useState<NavSectionId>("hero");
   const [mobileMenu, setMobileMenu] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<ProjectFilterKey>("all");
   const [copied, setCopied] = useState(false);
+  const heroRef = useRef<HTMLElement | null>(null);
+  const reducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 40);
-      setShowTop(window.scrollY > 420);
+    let rafId: number | null = null;
+    const updateScroll = () => {
+      rafId = null;
+      const y = window.scrollY;
+      setScrolled(y > 40);
+      setShowTop(y > 420);
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      setScrollProgress(maxScroll > 0 ? Math.min(1, Math.max(0, y / maxScroll)) : 0);
+      setHeroParallax(reducedMotion ? 0 : Math.min(y * 0.18, 120));
     };
+
+    const onScroll = () => {
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(updateScroll);
+    };
+
+    updateScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
+  }, [reducedMotion]);
+
+  useEffect(() => {
+    const elements = CHAPTER_WAYPOINTS.map((w) => document.getElementById(w.id)).filter(
+      (el): el is HTMLElement => el !== null
+    );
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveSection(entry.target.id as NavSectionId);
+          }
+        }
+      },
+      { rootMargin: "-35% 0px -50% 0px", threshold: 0.01 }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
   }, []);
+
+  const handleHeroMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    if (reducedMotion || !heroRef.current) return;
+    const rect = heroRef.current.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    heroRef.current.style.setProperty("--pointer-x", `${x.toFixed(1)}%`);
+    heroRef.current.style.setProperty("--pointer-y", `${y.toFixed(1)}%`);
+  };
 
   const filteredProjects = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -91,67 +232,73 @@ export function ClassicPortfolioView({
   };
 
   return (
-    <div className="min-h-screen bg-obsidian text-parchment relative">
-      {/* NAVBAR */}
+    <div className="min-h-screen bg-obsidian text-parchment relative selection:bg-gold/25 selection:text-gold-light">
+      {/* ─── FLOATING TRANSLUCENT FILIGREE HEADER ──────────────────────── */}
       <header
-        className={`fixed top-0 inset-x-0 z-40 transition-all border-b ${
+        className={`fixed top-0 inset-x-0 z-40 transition-all duration-300 ${
           scrolled
-            ? "bg-obsidian/95 border-gold/30 backdrop-blur-md shadow-2xl"
-            : "bg-obsidian/75 border-border/60 backdrop-blur-sm"
+            ? "bg-obsidian/88 backdrop-blur-xl border-b border-gold/20 shadow-[0_12px_40px_rgba(0,0,0,0.65)]"
+            : "bg-gradient-to-b from-obsidian/85 via-obsidian/45 to-transparent"
         }`}
       >
-        <div className="max-w-6xl mx-auto px-5 py-3.5 flex items-center justify-between gap-4">
-          <a href="#hero" className="flex items-center gap-2.5">
-            <Shield className="h-5 w-5 text-gold" />
-            <div className="flex items-baseline gap-2">
-              <span className="font-display text-xl tracking-[0.16em] text-parchment">
-                SQIFTREE
-              </span>
-              <span className="hidden sm:inline text-[10px] font-mono uppercase tracking-[0.18em] text-gold-light">
-                Mode Baca Perekrut
-              </span>
-            </div>
+        <div className="max-w-6xl mx-auto px-5 sm:px-6 h-16 flex items-center justify-between gap-4">
+          <a href="#hero" className="flex items-center gap-2.5 group">
+            <GothicCrestMark />
+            <span className="font-display text-lg sm:text-xl tracking-[0.22em] text-parchment group-hover:text-gold-light transition-colors">
+              SQIFTREE
+            </span>
           </a>
 
-          <nav className="hidden md:flex items-center gap-6 text-xs font-mono uppercase tracking-[0.14em] text-mid">
-            <a href="#about" className="hover:text-gold transition-colors">
-              Profil
-            </a>
-            <a href="#projects" className="hover:text-gold transition-colors">
-              Proyek (4)
-            </a>
-            <a href="#skills" className="hover:text-gold transition-colors">
-              Bukti Skill
-            </a>
-            <a href="#experience" className="hover:text-gold transition-colors">
-              Jejak &amp; Mutu
-            </a>
-            <a href="#contact" className="hover:text-gold transition-colors">
-              Kontak
-            </a>
-            <button
-              type="button"
-              onClick={onEnterCastle}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded bg-gradient-to-r from-crimson to-crimson-bright border border-gold/60 text-parchment font-display text-xs tracking-[0.16em] hover:brightness-110 transition-all shadow-lg"
-            >
-              <Gamepad2 className="h-3.5 w-3.5" />
-              <span>MASUK KASTEL 3D</span>
-            </button>
+          <nav className="hidden md:flex items-center gap-7 text-[11px] font-sans uppercase tracking-[0.2em] text-mid">
+            {CHAPTER_WAYPOINTS.map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={item.href}
+                  className={`relative py-2 transition-colors ${
+                    isActive ? "text-gold-light font-semibold" : "hover:text-parchment"
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  <span
+                    className={`absolute left-1/2 -bottom-0.5 -translate-x-1/2 h-1.5 w-1.5 rotate-45 bg-gold transition-all duration-300 ${
+                      isActive ? "opacity-100 scale-100" : "opacity-0 scale-0"
+                    }`}
+                    aria-hidden="true"
+                  />
+                </a>
+              );
+            })}
           </nav>
 
-          <div className="flex items-center gap-2 md:hidden">
+          <div className="flex items-center gap-2.5">
+            <div className="hidden md:block">
+              <MagneticWrap>
+                <button
+                  type="button"
+                  onClick={onEnterCastle}
+                  className="btn-filigree-portal px-4 py-2 text-[11px]"
+                >
+                  <Landmark className="h-3.5 w-3.5 text-gold-light" />
+                  <span>KASTEL 3D</span>
+                </button>
+              </MagneticWrap>
+            </div>
+
             <button
               type="button"
               onClick={onEnterCastle}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-crimson border border-gold/60 text-[11px] font-mono text-parchment"
+              className="md:hidden btn-filigree-portal px-3 py-1.5 text-[10px]"
             >
-              <Gamepad2 className="h-3.5 w-3.5" />
+              <Landmark className="h-3.5 w-3.5 text-gold-light" />
               <span>KASTEL 3D</span>
             </button>
+
             <button
               type="button"
               onClick={() => setMobileMenu((v) => !v)}
-              className="p-2 rounded border border-border text-parchment"
+              className="md:hidden p-2 border border-gold/25 bg-obsidian/70 text-parchment hover:border-gold transition-colors"
               aria-label="Buka menu navigasi"
             >
               {mobileMenu ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
@@ -159,407 +306,531 @@ export function ClassicPortfolioView({
           </div>
         </div>
 
+        {/* Reading Progress Line */}
+        <div
+          className="h-[1.5px] w-full bg-gradient-to-r from-gold via-gold-light to-crimson-bright origin-left transition-transform duration-75 pointer-events-none"
+          style={{ transform: `scaleX(${scrollProgress})` }}
+          aria-hidden="true"
+        />
+
         {mobileMenu && (
-          <div className="md:hidden border-t border-border bg-obsidian/95 px-5 py-4 flex flex-col gap-3 text-xs font-mono uppercase tracking-wider">
-            {[
-              ["#about", "Profil"],
-              ["#projects", "Proyek (4)"],
-              ["#skills", "Bukti Skill"],
-              ["#experience", "Jejak & Mutu"],
-              ["#contact", "Kontak"],
-            ].map(([href, label]) => (
+          <div className="md:hidden border-t border-gold/20 bg-obsidian/95 backdrop-blur-xl px-5 py-4 flex flex-col gap-3 text-xs font-mono uppercase tracking-[0.18em]">
+            {CHAPTER_WAYPOINTS.map((item) => (
               <a
-                key={href}
-                href={href}
+                key={item.id}
+                href={item.href}
                 onClick={() => setMobileMenu(false)}
-                className="py-1.5 border-b border-border/50 text-mid hover:text-gold"
+                className={`py-1.5 border-b border-border/40 transition-colors ${
+                  activeSection === item.id ? "text-gold-light" : "text-mid hover:text-gold"
+                }`}
               >
-                {label}
+                {item.label}
               </a>
             ))}
           </div>
         )}
       </header>
 
-      {/* HERO */}
-      <section
-        id="hero"
-        className="relative min-h-[88vh] flex items-center pt-24 pb-16 overflow-hidden"
+      {/* ─── RIGHT-EDGE CHAPTER WAYPOINT RAIL ──────────────────────────── */}
+      <aside
+        className="hidden xl:flex fixed right-6 top-1/2 -translate-y-1/2 z-30 flex-col items-end gap-5"
+        aria-label="Navigasi cepat seksi"
       >
         <div
-          className="absolute inset-0 bg-cover bg-center scale-105"
-          style={{ backgroundImage: "url('/castle-village-hero.png')" }}
+          className="absolute right-[4.5px] top-1 bottom-1 w-px bg-gradient-to-b from-transparent via-gold/25 to-transparent pointer-events-none"
+          aria-hidden="true"
+        />
+        {CHAPTER_WAYPOINTS.map((item) => {
+          const isActive = activeSection === item.id;
+          return (
+            <a
+              key={item.id}
+              href={item.href}
+              className="group relative flex items-center gap-3"
+            >
+              <span
+                className={`text-[10px] font-mono uppercase tracking-[0.2em] transition-all duration-200 ${
+                  isActive
+                    ? "opacity-100 text-gold-light translate-x-0"
+                    : "opacity-0 translate-x-2 text-muted group-hover:opacity-100 group-hover:translate-x-0"
+                }`}
+              >
+                {item.label}
+              </span>
+              <span
+                className={`h-2.5 w-2.5 rotate-45 border transition-all duration-300 ${
+                  isActive
+                    ? "bg-gold border-gold-light scale-110 shadow-[0_0_12px_rgba(223,192,124,0.65)]"
+                    : "bg-obsidian border-gold/45 group-hover:border-gold-light group-hover:scale-110"
+                }`}
+              />
+            </a>
+          );
+        })}
+      </aside>
+
+      {/* ─── FULL-VIEWPORT CINEMATIC HERO ──────────────────────────────── */}
+      <section
+        id="hero"
+        ref={heroRef}
+        onMouseMove={handleHeroMouseMove}
+        className="relative min-h-[100dvh] flex flex-col justify-between pt-20 overflow-hidden"
+      >
+        <div
+          className="absolute inset-0 bg-cover bg-center will-change-transform"
+          style={{
+            backgroundImage: "url('/castle-village-hero.png')",
+            transform: `translate3d(0, ${heroParallax}px, 0) scale(1.06)`,
+          }}
           aria-hidden="true"
         />
         <div
-          className="absolute inset-0 bg-gradient-to-r from-obsidian via-obsidian/88 to-obsidian/50"
+          className="absolute inset-0 bg-gradient-to-r from-obsidian via-obsidian/80 to-obsidian/35"
           aria-hidden="true"
         />
         <div
-          className="absolute inset-0 bg-gradient-to-t from-obsidian via-transparent to-obsidian/60"
+          className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/20 to-obsidian/60"
+          aria-hidden="true"
+        />
+        <div
+          className="absolute inset-0 pointer-events-none transition-opacity duration-300"
+          style={{
+            background:
+              "radial-gradient(540px circle at var(--pointer-x, 28%) var(--pointer-y, 44%), rgba(223, 192, 124, 0.11), transparent 65%)",
+          }}
           aria-hidden="true"
         />
 
+        {/* Delicate Rising Golden Embers */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
-          {SNOW_SPECS.map((s) => (
+          {EMBER_SPECS.map((e) => (
             <span
-              key={s.id}
-              className="snow-flake"
+              key={e.id}
+              className="gold-ember"
               style={
                 {
-                  left: s.left,
-                  width: s.size,
-                  height: s.size,
-                  "--snow-dur": s.dur,
-                  "--snow-delay": s.delay,
-                  "--snow-drift": s.drift,
-                  "--snow-opacity": s.opacity,
+                  left: e.left,
+                  width: e.size,
+                  height: e.size,
+                  "--ember-dur": e.dur,
+                  "--ember-delay": e.delay,
+                  "--ember-drift": e.drift,
+                  "--ember-opacity": e.opacity,
                 } as React.CSSProperties
               }
             />
           ))}
         </div>
 
-        <div className="relative z-10 max-w-6xl mx-auto px-5 w-full">
-          <div className="max-w-2xl space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded border border-gold/50 bg-obsidian/80 text-[11px] font-mono uppercase tracking-[0.2em] text-gold-light">
-              <span>SURAKARTA · S1 INFORMATIKA UNS &apos;24 · BENGAWAN UV</span>
-            </div>
+        {/* Hero Center-Left Composition */}
+        <div className="relative z-10 flex-1 flex items-center max-w-6xl mx-auto px-5 sm:px-6 w-full py-6 sm:py-10">
+          <div className="max-w-2xl space-y-4 sm:space-y-5">
+            <MaskTextReveal delayMs={40}>
+              <div className="inline-flex items-center gap-3 text-[11px] font-mono uppercase tracking-[0.26em] text-gold-light">
+                <span className="h-px w-8 bg-gold/60" />
+                <span className="text-[9px] text-gold">&#9670;</span>
+                <span>YASHIF VICTORIAWAN · AERO GCS &amp; FRONTEND</span>
+              </div>
+            </MaskTextReveal>
 
-            <h1 className="font-display text-5xl sm:text-7xl lg:text-8xl tracking-[0.06em] leading-[0.95] text-parchment">
-              YASHIF <br />
-              <span className="text-gold">VICTORIAWAN</span>
+            <h1 className="font-display text-4xl sm:text-6xl lg:text-[5.25rem] tracking-[0.08em] leading-[0.94] text-parchment drop-shadow-[0_10px_32px_rgba(0,0,0,0.85)]">
+              <MaskTextReveal delayMs={100}>
+                <span>YASHIF</span>
+              </MaskTextReveal>
+              <MaskTextReveal delayMs={190}>
+                <span className="text-gold">VICTORIAWAN</span>
+              </MaskTextReveal>
             </h1>
 
-            <p className="font-serif text-lg sm:text-xl text-parchment/95 leading-relaxed">
-              Frontend Developer &amp; Programmer Divisi Ground Control Station (GCS) di Bengawan UV
-              Team UNS. Membangun aplikasi web tervalidasi dengan Next.js, prototipe antarmuka studi
-              kebergunaan, dan dashboard telemetri wahana tanpa awak Narash BUV.
-            </p>
+            <EditorialReveal delayMs={260} yOffset={16}>
+              <p className="font-serif text-lg sm:text-2xl text-parchment/90 leading-relaxed max-w-xl">
+                Merancang antarmuka web modern dan perangkat lunak Ground Control Station untuk
+                wahana tanpa awak Narash BUV di Bengawan UV Team UNS.
+              </p>
+            </EditorialReveal>
 
-            {/* Quick Recruiter Summary Strip */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+            <EditorialReveal delayMs={340} yOffset={14}>
+              <div className="flex flex-wrap items-center gap-3.5 pt-2">
+                <MagneticWrap>
+                  <a href="#projects" className="btn-filigree-gold px-6 py-3 text-xs">
+                    <span>LIHAT KARYA</span>
+                    <ArrowUpRight className="h-4 w-4" />
+                  </a>
+                </MagneticWrap>
+
+                <MagneticWrap>
+                  <button
+                    type="button"
+                    onClick={onEnterCastle}
+                    className="btn-filigree-glass px-6 py-3 text-xs"
+                  >
+                    <Compass className="h-4 w-4 text-gold" />
+                    <span>MASUK KASTEL 3D</span>
+                  </button>
+                </MagneticWrap>
+              </div>
+            </EditorialReveal>
+          </div>
+        </div>
+
+        {/* Hero Bottom Architectural Anchor Strip (Replaces Boxy Grid & Marquee) */}
+        <div className="relative z-10 border-t border-gold/15 bg-obsidian/70 backdrop-blur-md">
+          <div className="max-w-6xl mx-auto px-5 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-6 flex-1">
               {[
-                ["4 Proyek", "Terverifikasi"],
-                ["Juara 1 KRTI", "Tim Bengawan UV"],
-                ["Next.js & Zod", "Produksi Klien"],
-                ["MAVLink GCS", "Telemetri UAV"],
-              ].map(([val, sub]) => (
+                ["Kompetisi Tim", "KRTI 2026 · Racing Plane"],
+                ["Divisi Riset", "Aero GCS Programming · Narash BUV"],
+                ["Fokus Utama", "Next.js · TypeScript · MAVLink"],
+              ].map(([kicker, val]) => (
                 <div
-                  key={val}
-                  className="rounded border border-border/80 bg-obsidian/80 px-3 py-2 backdrop-blur-sm"
+                  key={kicker}
+                  className="sm:border-l sm:first:border-l-0 sm:first:pl-0 sm:pl-5 border-gold/20"
                 >
-                  <div className="font-mono text-xs sm:text-sm font-bold text-gold-light">
-                    {val}
-                  </div>
-                  <div className="font-mono text-[10px] text-muted">{sub}</div>
+                  <span className="block text-[10px] font-mono uppercase tracking-[0.22em] text-gold">
+                    {kicker}
+                  </span>
+                  <span className="block text-xs font-sans text-parchment/90 mt-0.5">{val}</span>
                 </div>
               ))}
             </div>
 
-            <div className="flex flex-wrap items-center gap-3.5 pt-2">
-              <a
-                href="#projects"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded bg-gold text-obsidian font-mono text-xs font-bold uppercase tracking-[0.16em] hover:bg-gold-light transition-colors"
-              >
-                <span>TELUSURI 4 PROYEK</span>
-                <ArrowUpRight className="h-4 w-4" />
-              </a>
-
-              <button
-                type="button"
-                onClick={onEnterCastle}
-                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded bg-gradient-to-r from-crimson to-crimson-bright border border-gold/60 text-parchment font-display text-xs sm:text-sm tracking-[0.16em] uppercase shadow-[0_0_24px_rgba(140,29,36,0.45)] hover:brightness-110 transition-all"
-              >
-                <Gamepad2 className="h-4 w-4" />
-                <span>JELAJAHI KASTEL 3D</span>
-              </button>
-            </div>
+            <a
+              href="#about"
+              className="hidden md:inline-flex items-center gap-2.5 text-[10px] font-mono uppercase tracking-[0.24em] text-gold/80 hover:text-gold-light transition-colors flex-shrink-0"
+            >
+              <span>GULIR</span>
+              <span className="relative h-6 w-px bg-gold/25 overflow-hidden block" aria-hidden="true">
+                <span className="scroll-line-pulse absolute inset-x-0 h-3 bg-gold-light block" />
+              </span>
+            </a>
           </div>
         </div>
       </section>
 
-      {/* ABOUT */}
-      <section id="about" className="py-20 max-w-6xl mx-auto px-5 border-t border-border/60">
-        <span className="font-mono text-xs uppercase tracking-[0.24em] text-gold block mb-2">
-          BAGIAN I · RINGKASAN PEREKRUT
-        </span>
-        <h2 className="font-display text-3xl sm:text-5xl tracking-wider text-parchment mb-10">
-          PROFIL &amp; FOKUS REKAYASA
-        </h2>
+      {/* ─── CHAPTER I: PROFIL & FOKUS KARYA ───────────────────────────── */}
+      <section id="about" className="py-24 max-w-6xl mx-auto px-5 sm:px-6">
+        <ChapterHeading
+          numeral="I"
+          kicker="PROFIL ARSITEK"
+          title="REKAYASA &amp; FOKUS KARYA"
+          subtitle="Menggabungkan ketajaman tipografi antarmuka web dengan kejelasan instrumen operasi lapangan."
+        />
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-7 space-y-4 text-mid leading-relaxed">
-            <p className="text-parchment/90">
-              Saya <strong className="text-parchment">Yashif Victoriawan</strong> (
-              <code className="text-gold">@sqiftree</code>), mahasiswa S1 Informatika Universitas
-              Sebelas Maret (UNS) angkatan 2024 di Surakarta.
-            </p>
-            <p>
-              Pekerjaan utama saya di luar kelas berpusat pada antarmuka web dengan{" "}
-              <strong className="text-parchment">Next.js, React, TypeScript, dan Tailwind CSS</strong>
-              , penahanan salah input di sisi form menggunakan{" "}
-              <strong className="text-parchment">Zod</strong>, serta pembacaan telemetri penerbangan{" "}
-              <strong className="text-parchment">MAVLink</strong> pada sub-tim{" "}
-              <strong className="text-parchment">Narash BUV di Bengawan UV Team UNS</strong>.
-            </p>
-            <blockquote className="border-l-2 border-gold pl-4 py-1 font-serif italic text-xl text-parchment">
-              &ldquo;Antarmuka yang baik mengutamakan keterbacaan dan urutan langkah yang jelas, baik
-              saat operator memantau pesawat di lapangan maupun saat pemilik usaha mencatat kas
-              harian.&rdquo;
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          {/* Framed Architectural Portrait Plate */}
+          <EditorialReveal delayMs={60} className="lg:col-span-5">
+            <div className="medieval-plate p-3">
+              <div className="relative aspect-[4/4.3] overflow-hidden bg-crypt">
+                <div
+                  className="absolute inset-0 bg-cover bg-center scale-105"
+                  style={{ backgroundImage: "url('/castle-village-hero.png')" }}
+                  aria-hidden="true"
+                />
+                <div
+                  className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/45 to-obsidian/15"
+                  aria-hidden="true"
+                />
+                <div
+                  className="absolute inset-3 border border-gold/25 pointer-events-none"
+                  aria-hidden="true"
+                />
+                <div className="relative z-10 h-full flex flex-col justify-between p-6">
+                  <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.22em] text-gold-light">
+                    <span>SURAKARTA</span>
+                    <span>UNS &apos;24</span>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <span className="text-[10px] font-mono uppercase tracking-[0.24em] text-gold block">
+                      CASTLE SQIFTREE
+                    </span>
+                    <div className="font-display text-lg sm:text-xl tracking-[0.12em] text-parchment">
+                      YASHIF VICTORIAWAN
+                    </div>
+                    <p className="text-xs font-mono text-frost">
+                      Bengawan UV Team UNS · Divisi Aero GCS Programming
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </EditorialReveal>
+
+          {/* Editorial Bio + Open Chronicle Ledger */}
+          <EditorialReveal delayMs={140} className="lg:col-span-7 space-y-6">
+            <div className="space-y-4 text-mid leading-relaxed">
+              <p className="text-parchment/95 text-base sm:text-lg font-serif leading-relaxed">
+                Saya <strong className="text-gold-light font-semibold">Yashif Victoriawan</strong> (
+                <code className="text-gold text-sm font-mono">@sqiftree</code>), mahasiswa S1
+                Informatika Universitas Sebelas Maret (UNS) angkatan 2024 di Surakarta.
+              </p>
+              <p className="text-sm sm:text-base">
+                Fokus rekayasa saya berada pada pengembangan aplikasi web dengan{" "}
+                <strong className="text-parchment">Next.js, React, TypeScript, dan Tailwind CSS</strong>
+                , penahanan validasi skema menggunakan <strong className="text-parchment">Zod</strong>
+                , serta pengembangan perangkat lunak stasiun kendali darat (GCS) pemantau telemetri
+                penerbangan <strong className="text-parchment">MAVLink</strong> di Divisi Aero GCS
+                Programming,{" "}
+                <strong className="text-parchment">Bengawan UV Team UNS (sub-tim Narash BUV)</strong>.
+              </p>
+            </div>
+
+            <blockquote className="border-l border-gold/60 pl-5 py-1 font-serif italic text-xl text-parchment/95">
+              &ldquo;Antarmuka terbaik bekerja dengan tenang: menyaring kebisingan visual dan
+              menghadirkan kejelasan keputusan pada detik pertama.&rdquo;
             </blockquote>
 
-            <div className="flex flex-wrap gap-2 pt-2">
+            <div className="flex flex-wrap gap-2">
               {[
-                "Surakarta, Indonesia",
+                "Surakarta",
                 "Informatika UNS '24",
                 "Bengawan UV Team",
-                "Tim Juara 1 KRTI Racing Plane",
-                "Frontend, Studi UI & UAV GCS",
+                "KRTI 2026 · Racing Plane",
+                "Divisi Aero GCS Programming",
               ].map((pill) => (
                 <span
                   key={pill}
-                  className="px-3 py-1 rounded border border-gold/40 bg-crypt text-xs font-mono text-gold-light"
+                  className="px-3 py-1 border border-gold/25 bg-crypt/80 text-[11px] font-mono text-gold-light"
                 >
                   {pill}
                 </span>
               ))}
             </div>
-          </div>
 
-          <div className="lg:col-span-5 gothic-panel rounded p-5 space-y-4">
-            <div className="flex items-center gap-2 text-xs font-mono text-gold uppercase tracking-wider">
-              <Plane className="h-4 w-4" />
-              <span>LINIMASA AKTIF</span>
-            </div>
-            <div className="space-y-4 border-l border-gold/40 pl-4">
+            {/* Minimal Horizontal Chronicle Ledger */}
+            <div className="pt-4 border-t border-gold/20 grid grid-cols-1 sm:grid-cols-3 gap-4">
               {[
-                ["AKADEMIK", "S1 Informatika UNS", "2024 - Sekarang"],
-                ["PROYEK KLIEN", "Bingilo: Pembukuan Kas UMKM", "2024 - Sekarang"],
-                ["RISET WAHANA", "Bengawan UV: Narash BUV GCS", "2025 - Sekarang"],
-                ["STUDI & TOOLING", "TapClinic & HermesBot WSL2", "2026"],
-              ].map(([kicker, title, period]) => (
-                <div key={title} className="relative">
-                  <span className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full bg-gold ring-4 ring-obsidian" />
-                  <span className="text-[10px] font-mono text-gold block tracking-widest">
-                    {kicker} · {period}
+                ["2024 - Sekarang", "Akademik & Klien", "Informatika UNS & Bingilo"],
+                ["2025 - Sekarang", "Riset Wahana", "Narash BUV Aero GCS"],
+                ["2026", "Studi & Tooling", "TapClinic & HermesBot"],
+              ].map(([period, role, org]) => (
+                <div key={org} className="space-y-0.5">
+                  <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-gold block">
+                    {period}
                   </span>
-                  <span className="font-serif text-lg text-parchment">{title}</span>
+                  <div className="font-serif text-base text-parchment font-semibold">{role}</div>
+                  <div className="text-xs text-muted">{org}</div>
                 </div>
               ))}
             </div>
-          </div>
+          </EditorialReveal>
         </div>
       </section>
 
-      {/* PROJECTS */}
-      <section id="projects" className="py-20 max-w-6xl mx-auto px-5 border-t border-border/60">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-          <div>
-            <span className="font-mono text-xs uppercase tracking-[0.24em] text-gold block mb-2">
-              BAGIAN II · STUDI KASUS TERVERIFIKASI
-            </span>
-            <h2 className="font-display text-3xl sm:text-5xl tracking-wider text-parchment">
-              EMPAT PROYEK INTI
-            </h2>
-          </div>
-          <p className="text-xs font-mono text-muted max-w-md">
-            Hanya memuat proyek klien, riset tim, prototipe studi kebergunaan, dan perkakas yang
-            benar-benar terpakai. Klik kartu untuk membaca masalah, kontribusi, dan bukti hasil.
-          </p>
-        </div>
+      {/* ─── CHAPTER II: KARYA PILIHAN ─────────────────────────────────── */}
+      <section id="projects" className="py-24 max-w-6xl mx-auto px-5 sm:px-6 border-t border-gold/15">
+        <ChapterHeading
+          numeral="II"
+          kicker="KARYA PILIHAN"
+          title="ARSIP STUDI KASUS"
+          subtitle="Setiap karya menyajikan konteks masalah, keputusan arsitektur, serta tautan atau artefak nyata yang bisa ditelusuri."
+        />
 
-        <div className="flex flex-wrap items-center gap-3 mb-8">
-          <div className="relative flex-1 min-w-[240px] max-w-sm">
-            <Search className="h-4 w-4 text-muted absolute left-3 top-1/2 -translate-y-1/2" />
+        {/* Minimalist Toolbar */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 border-b border-gold/20">
+          <div
+            className="flex flex-wrap items-center gap-x-6 gap-y-2"
+            role="group"
+            aria-label="Filter kategori proyek"
+          >
+            {(
+              [
+                ["all", "SEMUA"],
+                ["uav", "UAV & GCS"],
+                ["web", "KLIEN & WEB"],
+                ["tooling", "TOOLING & AGENT"],
+              ] as const
+            ).map(([val, lbl]) => {
+              const active = selectedCategory === val;
+              return (
+                <button
+                  key={val}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setSelectedCategory(val)}
+                  className={`pb-2.5 border-b-2 text-xs font-mono uppercase tracking-[0.16em] transition-colors ${
+                    active
+                      ? "border-gold text-gold-light font-semibold"
+                      : "border-transparent text-muted hover:text-parchment"
+                  }`}
+                >
+                  {lbl}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="relative w-full md:w-72 pb-2">
+            <Search className="h-3.5 w-3.5 text-gold/70 absolute left-0 top-2.5" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cari proyek, peran, atau stack..."
+              placeholder="Cari proyek atau stack..."
               aria-label="Cari proyek atau teknologi"
-              className="w-full pl-9 pr-3 py-2.5 rounded bg-crypt border border-border text-sm text-parchment focus:border-gold outline-none"
+              className="w-full pl-6 pr-2 py-1 bg-transparent border-b border-gold/25 focus:border-gold text-sm text-parchment placeholder:text-muted/70 outline-none transition-colors"
             />
-          </div>
-
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter kategori proyek">
-            {(
-              [
-                ["all", "SEMUA (4)"],
-                ["uav", "UAV & GCS (1)"],
-                ["web", "KLIEN & STUDI WEB (2)"],
-                ["tooling", "TOOLING & AGENT (1)"],
-              ] as const
-            ).map(([val, lbl]) => (
-              <button
-                key={val}
-                type="button"
-                aria-pressed={selectedCategory === val}
-                onClick={() => setSelectedCategory(val)}
-                className={`px-4 py-2 rounded text-xs font-mono border transition-colors ${
-                  selectedCategory === val
-                    ? "bg-gold text-obsidian border-gold font-bold"
-                    : "border-border text-muted hover:border-gold hover:text-parchment"
-                }`}
-              >
-                {lbl}
-              </button>
-            ))}
           </div>
         </div>
 
         {filteredProjects.length === 0 ? (
-          <div className="gothic-panel rounded p-8 text-center text-xs font-mono text-muted">
+          <div className="medieval-plate p-10 text-center text-xs font-mono text-muted">
             Tidak ada proyek yang cocok dengan pencarian tersebut.
           </div>
         ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {filteredProjects.map((project, idx) => {
-            const repoHref = project.caseStudy.links.github || project.repoUrl;
-            const demoHref = project.caseStudy.links.demo;
-            const docsHref = project.caseStudy.links.docs;
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
+            {filteredProjects.map((project, idx) => {
+              const repoHref = project.caseStudy.links.github || project.repoUrl;
+              const demoHref = project.caseStudy.links.demo;
+              const docsHref = project.caseStudy.links.docs;
 
-            return (
-              <article
-                key={project.id}
-                className="gothic-panel rounded p-6 hover:border-gold/70 transition-all flex flex-col justify-between gap-5"
-              >
-                <div className="space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded border border-gold/40 text-gold uppercase">
-                        PROYEK 0{idx + 1}
-                      </span>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-obsidian border border-border text-parchment">
-                        {project.scopeTag}
-                      </span>
-                    </div>
-                    <span className="text-[11px] font-mono text-muted">{project.year}</span>
-                  </div>
-
+              return (
+                <SpotlightCard
+                  key={`${selectedCategory}-${project.id}`}
+                  style={{ animationDelay: `${idx * 75}ms` }}
+                  className="editorial-card-enter group medieval-plate overflow-hidden flex flex-col justify-between"
+                >
+                  {/* Bespoke Architectural Plate Header */}
                   <div>
-                    <h3 className="font-serif text-2xl text-parchment leading-snug">
-                      {project.title}
-                    </h3>
-                    <p className="text-[11px] font-mono text-frost uppercase mt-1">
-                      {project.role}
-                    </p>
+                    <div className="relative h-24 bg-obsidian/80 border-b border-gold/20 px-6 flex items-center justify-between overflow-hidden">
+                      <div className="absolute inset-0 pointer-events-none">
+                        <ProjectPlateArt projectId={project.id} />
+                      </div>
+                      <div className="relative z-10 flex items-center gap-3">
+                        <span className="font-display text-3xl text-gold opacity-35 group-hover:opacity-75 transition-opacity tabular-nums">
+                          0{idx + 1}
+                        </span>
+                        <div>
+                          <span className="block text-[10px] font-mono uppercase tracking-[0.2em] text-gold">
+                            {project.scopeTag}
+                          </span>
+                          <span className="block text-[11px] font-mono text-muted">
+                            {project.year}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="relative z-10 p-6 space-y-3.5">
+                      <div>
+                        <h3 className="font-serif text-2xl text-parchment group-hover:text-gold-light transition-colors leading-snug">
+                          {project.title}
+                        </h3>
+                        <p className="text-[11px] font-mono text-frost uppercase tracking-[0.14em] mt-1">
+                          {project.role}
+                        </p>
+                      </div>
+
+                      <p className="text-sm text-mid leading-relaxed">{project.tagline}</p>
+
+                      {project.caseStudy.paperTitle && (
+                        <div className="p-3 bg-obsidian/70 border-l-2 border-gold/50 text-xs text-parchment/90 font-serif">
+                          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-gold block mb-0.5">
+                            Naskah Studi Terkait
+                          </span>
+                          &ldquo;{project.caseStudy.paperTitle}&rdquo;
+                        </div>
+                      )}
+                    </div>
                   </div>
 
-                  <p className="text-sm text-mid leading-relaxed">{project.tagline}</p>
-
-                  {project.caseStudy.paperTitle && (
-                    <div className="p-2.5 rounded bg-obsidian/70 border border-gold/30 text-xs text-parchment/90 font-serif">
-                      <span className="font-mono text-[10px] uppercase tracking-wider text-gold block mb-0.5">
-                        Naskah Studi Terkait
-                      </span>
-                      &ldquo;{project.caseStudy.paperTitle}&rdquo;
+                  <div className="relative z-10 px-6 pb-6 pt-4 border-t border-gold/15 space-y-4">
+                    <div className="flex flex-wrap gap-1.5">
+                      {project.stack.map((tech) => (
+                        <span
+                          key={tech}
+                          className="text-[11px] font-mono px-2.5 py-0.5 bg-obsidian/80 border border-border/80 text-parchment/85"
+                        >
+                          {tech}
+                        </span>
+                      ))}
                     </div>
-                  )}
-                </div>
 
-                <div className="pt-4 border-t border-border/60 space-y-3">
-                  <div className="flex flex-wrap gap-1.5">
-                    {project.stack.map((tech) => (
-                      <span
-                        key={tech}
-                        className="text-[11px] font-mono px-2 py-0.5 rounded bg-obsidian border border-border text-parchment/90"
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => onOpenProject(project)}
+                        className="btn-filigree-glass px-4 py-2 text-[11px]"
                       >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
+                        <span>Buka Studi Kasus</span>
+                        <ArrowUpRight className="h-3.5 w-3.5 text-gold transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      </button>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => onOpenProject(project)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-gold/15 border border-gold/50 text-xs font-mono font-semibold text-gold-light hover:bg-gold hover:text-obsidian transition-colors"
-                    >
-                      <span>Buka Studi Kasus</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    </button>
-
-                    <div className="flex flex-wrap items-center gap-2">
-                      {demoHref && (
-                        <a
-                          href={demoHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-obsidian border border-gold/40 text-[11px] font-mono text-gold-light hover:border-gold"
-                        >
-                          <span>Demo</span>
-                          <ExternalLink className="h-3 w-3" />
-                        </a>
-                      )}
-                      {docsHref && (
-                        <a
-                          href={docsHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-obsidian border border-border text-[11px] font-mono text-parchment hover:border-gold"
-                        >
-                          <FileText className="h-3 w-3 text-gold" />
-                          <span>Paper</span>
-                        </a>
-                      )}
-                      {repoHref && (
-                        <a
-                          href={repoHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-obsidian border border-border text-[11px] font-mono text-parchment hover:border-gold"
-                        >
-                          <Github className="h-3 w-3 text-gold" />
-                          <span>Repo</span>
-                        </a>
-                      )}
+                      <div className="flex flex-wrap items-center gap-3.5 text-[11px]">
+                        {demoHref && (
+                          <a
+                            href={demoHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn-castle-ghost text-gold-light underline decoration-gold/40 underline-offset-4"
+                          >
+                            <span>Demo</span>
+                            <ExternalLink className="h-3 w-3" />
+                          </a>
+                        )}
+                        {docsHref && (
+                          <a
+                            href={docsHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn-castle-ghost"
+                          >
+                            <FileText className="h-3 w-3 text-gold" />
+                            <span>Paper</span>
+                          </a>
+                        )}
+                        {repoHref && (
+                          <a
+                            href={repoHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn-castle-ghost"
+                          >
+                            <Github className="h-3 w-3 text-gold" />
+                            <span>Repo</span>
+                          </a>
+                        )}
+                      </div>
                     </div>
                   </div>
-                </div>
-              </article>
-            );
-          })}
-        </div>
+                </SpotlightCard>
+              );
+            })}
+          </div>
         )}
       </section>
 
-      {/* SKILLS & EVIDENCE */}
-      <section id="skills" className="py-20 max-w-6xl mx-auto px-5 border-t border-border/60">
-        <span className="font-mono text-xs uppercase tracking-[0.24em] text-gold block mb-2">
-          BAGIAN III · BUKTI KEAHLIAN
-        </span>
-        <h2 className="font-display text-3xl sm:text-5xl tracking-wider text-parchment mb-8">
-          ARSENAL TEKNIS &amp; JEJAK PROYEK
-        </h2>
+      {/* ─── CHAPTER III: ARSENAL TEKNIS ───────────────────────────────── */}
+      <section id="skills" className="py-24 max-w-6xl mx-auto px-5 sm:px-6 border-t border-gold/15">
+        <ChapterHeading
+          numeral="III"
+          kicker="ARSENAL TEKNIS"
+          title="KEAHLIAN &amp; ARTEFAK"
+          subtitle="Setiap kompetensi ditautkan ke proyek nyata dan studi teknik agar rekam jejak bisa ditinjau langsung."
+        />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-8">
+          <EditorialReveal delayMs={60} className="lg:col-span-8">
             <RankedSkillList onSelectProject={onOpenProject} />
-          </div>
+          </EditorialReveal>
 
-          <aside className="lg:col-span-4 gothic-panel rounded p-5 space-y-4">
+          <EditorialReveal delayMs={140} className="lg:col-span-4 medieval-plate p-6 space-y-5">
             <div>
-              <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-gold block">
+              <span className="text-[10px] font-mono uppercase tracking-[0.24em] text-gold block">
                 RINGKASAN CAKUPAN
               </span>
-              <h3 className="font-serif text-xl text-parchment mt-0.5">
-                Sebaran Bukti per Domain
-              </h3>
-              <p className="text-xs text-muted mt-1 leading-relaxed">
-                Indikator bertingkat (1 sampai 4) menunjukkan keluasan artefak nyata yang sudah
-                dikerjakan, bukan klaim persentase kemahiran.
+              <h3 className="font-serif text-2xl text-parchment mt-1">Sebaran Bukti per Domain</h3>
+              <p className="text-xs text-muted mt-1.5 leading-relaxed">
+                Kedalaman implementasi berdasarkan artefak nyata pada proyek web, instrumen GCS,
+                dan infrastruktur.
               </p>
             </div>
 
-            <div className="space-y-3 pt-2 border-t border-border/70">
+            <div className="space-y-4 pt-3 border-t border-gold/15">
               {capabilityRadarData.map((item) => (
-                <div
-                  key={item.axis}
-                  className="p-3 rounded bg-obsidian/70 border border-border/80 space-y-1.5"
-                >
+                <div key={item.axis} className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
-                    <span className="text-parchment font-semibold">{item.axis}</span>
+                    <span className="text-parchment font-medium">{item.axis}</span>
                     <span className="text-gold-light">{item.tierLabel}</span>
                   </div>
 
@@ -570,8 +841,8 @@ export function ClassicPortfolioView({
                     {Array.from({ length: item.fullMark }).map((_, pipIdx) => (
                       <span
                         key={pipIdx}
-                        className={`h-1.5 rounded-sm ${
-                          pipIdx < item.value ? "bg-gold" : "bg-crypt border border-border"
+                        className={`h-1 transition-colors ${
+                          pipIdx < item.value ? "bg-gold" : "bg-obsidian border border-border/80"
                         }`}
                       />
                     ))}
@@ -581,168 +852,226 @@ export function ClassicPortfolioView({
                 </div>
               ))}
             </div>
-          </aside>
+          </EditorialReveal>
         </div>
       </section>
 
-      {/* EXPERIENCE & QA VERIFICATION */}
-      <section id="experience" className="py-20 max-w-6xl mx-auto px-5 border-t border-border/60">
-        <span className="font-mono text-xs uppercase tracking-[0.24em] text-gold block mb-2">
-          BAGIAN IV · RIWAYAT &amp; VERIFIKASI
-        </span>
-        <h2 className="font-display text-3xl sm:text-5xl tracking-wider text-parchment mb-8">
-          PENGALAMAN &amp; PRAKTIK MUTU
-        </h2>
+      {/* ─── CHAPTER IV: KRONIK & MUTU REKAYASA ────────────────────────── */}
+      <section
+        id="experience"
+        className="py-24 max-w-6xl mx-auto px-5 sm:px-6 border-t border-gold/15"
+      >
+        <ChapterHeading
+          numeral="IV"
+          kicker="KRONIK &amp; STANDAR"
+          title="RIWAYAT &amp; MUTU REKAYASA"
+          subtitle="Jejak kontribusi tim kompetisi nasional, proyek klien, serta standar pengujian sebelum rilis."
+        />
 
-        <div className="gothic-panel rounded p-4 mb-8 flex items-center gap-3 border-gold/50">
-          <Award className="h-7 w-7 text-gold flex-shrink-0" />
-          <div className="text-sm">
-            <strong className="text-gold-light block">
-              Tim Peraih Juara 1 Divisi Racing Plane pada Kontes Robot Terbang Indonesia (KRTI)
-              Nasional
-            </strong>
-            <span className="text-mid text-xs">
-              Capaian tim Bengawan UV Team UNS (berkontribusi pada Divisi GCS &amp; Telemetri
-              Narash BUV).
-            </span>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <div className="lg:col-span-7 space-y-4">
-            {experienceData.map((exp) => (
-              <div key={exp.id} className="gothic-panel rounded p-5 space-y-2.5">
-                <span className="text-[11px] font-mono text-gold uppercase">
-                  {exp.period} · {exp.location}
-                </span>
-                <h3 className="font-serif text-xl text-parchment">{exp.role}</h3>
-                <div className="text-xs font-mono text-frost">{exp.organization}</div>
-                <ul className="list-disc list-inside space-y-1.5 text-xs text-mid pt-1 leading-relaxed">
-                  {exp.achievements.map((a, idx) => (
-                    <li key={idx}>{a}</li>
-                  ))}
-                </ul>
+        {/* Heraldic Team Honor Plaque */}
+        <EditorialReveal delayMs={60}>
+          <div className="medieval-plate p-6 mb-10 relative overflow-hidden">
+            <div
+              className="absolute -left-10 -top-10 h-44 w-44 rounded-full bg-gold opacity-10 blur-2xl pointer-events-none"
+              aria-hidden="true"
+            />
+            <div className="relative z-10 flex flex-col sm:flex-row sm:items-center gap-4">
+              <div className="h-12 w-12 flex items-center justify-center border border-gold/45 bg-obsidian/80 flex-shrink-0">
+                <Award className="h-6 w-6 text-gold" />
               </div>
-            ))}
+              <div className="space-y-1">
+                <span className="text-[10px] font-mono uppercase tracking-[0.24em] text-gold block">
+                  KOMPETISI TIM · KONTES ROBOT TERBANG INDONESIA (KRTI) 2026
+                </span>
+                <h3 className="font-serif text-xl sm:text-2xl text-parchment">
+                  Bengawan UV Team UNS · Divisi Racing Plane
+                </h3>
+                <p className="text-xs sm:text-sm text-mid">
+                  Terlibat bersama tim wahana Narash BUV dalam pengembangan dan persiapan
+                  kompetisi KRTI 2026 pada Divisi Aero GCS Programming.
+                </p>
+              </div>
+            </div>
           </div>
+        </EditorialReveal>
 
-          <div className="lg:col-span-5 gothic-panel rounded p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-border pb-3 gap-2">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          {/* Open Chronicle Spine (No Box-in-Box Clutter) */}
+          <EditorialReveal delayMs={100} className="lg:col-span-7">
+            <div className="relative pl-7 border-l border-gold/30 space-y-10">
+              {experienceData.map((exp) => (
+                <div key={exp.id} className="relative space-y-2.5">
+                  <span
+                    className="absolute -left-[33px] top-1.5 h-2.5 w-2.5 rotate-45 bg-obsidian border border-gold ring-4 ring-obsidian"
+                    aria-hidden="true"
+                  />
+                  <span className="text-[11px] font-mono uppercase tracking-[0.18em] text-gold block">
+                    {exp.period} · {exp.location}
+                  </span>
+                  <div>
+                    <h3 className="font-serif text-2xl text-parchment">{exp.role}</h3>
+                    <div className="text-xs font-mono text-frost mt-0.5">{exp.organization}</div>
+                  </div>
+                  <ul className="space-y-1.5 text-sm text-mid leading-relaxed pt-1">
+                    {exp.achievements.map((a, idx) => (
+                      <li key={idx} className="flex items-start gap-2.5">
+                        <span className="text-[9px] text-gold/75 mt-1.5 flex-shrink-0">&#9670;</span>
+                        <span>{a}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </EditorialReveal>
+
+          {/* Architectural Quality Standards Ledger */}
+          <EditorialReveal delayMs={180} className="lg:col-span-5 medieval-plate p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-gold/20 pb-3.5 gap-2">
               <div>
-                <span className="text-[10px] font-mono text-gold uppercase tracking-wider block">
-                  PRAKTIK VERIFIKASI
+                <span className="text-[10px] font-mono text-gold uppercase tracking-[0.22em] block">
+                  STANDAR REKAYASA
                 </span>
-                <h3 className="font-display text-lg text-parchment">CATATAN MUTU PROYEK</h3>
+                <h3 className="font-display text-lg tracking-wider text-parchment mt-0.5">
+                  CATATAN MUTU PROYEK
+                </h3>
               </div>
-              <span className="text-xs font-mono px-2.5 py-1 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              <span className="text-[11px] font-mono px-2.5 py-1 bg-obsidian text-gold-light border border-gold/35">
                 {qaMetrics.buildGate}
               </span>
             </div>
 
-            <div className="space-y-2.5">
+            <div className="divide-y divide-gold/15">
               {testCasesData.slice(0, 5).map((tc) => (
-                <div key={tc.id} className="p-3 rounded bg-obsidian/70 border border-border">
-                  <div className="flex items-center justify-between text-xs font-mono">
-                    <span className="text-gold font-bold">{tc.id}</span>
-                    <span className="inline-flex items-center gap-1 text-emerald-400">
-                      <ShieldCheck className="h-3.5 w-3.5" />
-                      {tc.status}
-                    </span>
+                <div key={tc.id} className="py-3 first:pt-1 last:pb-1 space-y-1">
+                  <div className="flex items-center justify-between gap-2 text-xs font-mono">
+                    <span className="text-gold font-semibold">{tc.id}</span>
+                    <span className="text-[10px] text-muted truncate">{tc.tool}</span>
                   </div>
-                  <div className="text-xs text-parchment font-medium mt-1">{tc.name}</div>
-                  <div className="text-[11px] text-muted mt-0.5">{tc.tool}</div>
+                  <div className="text-xs text-parchment leading-snug">{tc.name}</div>
                 </div>
               ))}
             </div>
-          </div>
+          </EditorialReveal>
         </div>
       </section>
 
-      {/* CONTACT */}
-      <section id="contact" className="py-20 max-w-6xl mx-auto px-5 border-t border-border/60">
-        <span className="font-mono text-xs uppercase tracking-[0.24em] text-gold block mb-2">
-          BAGIAN V · KONTAK LANGSUNG
-        </span>
-        <h2 className="font-display text-3xl sm:text-5xl tracking-wider text-parchment mb-6">
-          DISKUSI &amp; KOLABORASI
-        </h2>
+      {/* ─── CHAPTER V: KONTAK (AUDIENCE CHAMBER) ──────────────────────── */}
+      <section
+        id="contact"
+        className="py-24 max-w-6xl mx-auto px-5 sm:px-6 border-t border-gold/15"
+      >
+        <div className="max-w-3xl mx-auto text-center">
+          <ChapterHeading
+            align="center"
+            numeral="V"
+            kicker="KONTAK LANGSUNG"
+            title="DISKUSI &amp; KOLABORASI"
+            subtitle="Terbuka untuk peluang magang Frontend Developer, pengujian antarmuka web, maupun kolaborasi perangkat lunak Ground Control Station."
+          />
 
-        <div className="gothic-panel rounded p-6 max-w-2xl space-y-5">
-          <p className="text-sm text-mid leading-relaxed">
-            Terbuka untuk peluang magang Frontend Developer, pengujian antarmuka web, maupun
-            kolaborasi pada sistem Ground Control Station (UAV Telemetry).
-          </p>
+          <EditorialReveal delayMs={80} className="space-y-8">
+            <div className="flex flex-wrap items-center justify-center gap-4">
+              <MagneticWrap>
+                <button
+                  type="button"
+                  onClick={copyEmail}
+                  className="btn-filigree-gold px-6 py-3.5 text-xs"
+                >
+                  {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                  <span>{copied ? "EMAIL DISALIN" : "yashif.vkt@gmail.com"}</span>
+                </button>
+              </MagneticWrap>
 
-          <div className="flex flex-wrap items-center gap-3">
+              <MagneticWrap>
+                <a
+                  href="mailto:yashif.vkt@gmail.com"
+                  className="btn-filigree-glass px-6 py-3.5 text-xs"
+                >
+                  <Mail className="h-4 w-4 text-gold" />
+                  <span>Kirim Email</span>
+                </a>
+              </MagneticWrap>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-8 pt-2 text-xs font-mono uppercase tracking-[0.18em] text-muted">
+              <a
+                href="https://github.com/sqiftree"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 hover:text-gold-light transition-colors"
+              >
+                <Github className="h-4 w-4 text-gold" />
+                <span>GitHub</span>
+              </a>
+              <a
+                href="https://www.linkedin.com/in/yashif-victoriawan/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 hover:text-gold-light transition-colors"
+              >
+                <Linkedin className="h-4 w-4 text-gold" />
+                <span>LinkedIn</span>
+              </a>
+              <a
+                href="https://instagram.com/yashifvictoriawan"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 hover:text-gold-light transition-colors"
+              >
+                <Instagram className="h-4 w-4 text-gold" />
+                <span>Instagram</span>
+              </a>
+            </div>
+          </EditorialReveal>
+        </div>
+      </section>
+
+      {/* ─── ARCHITECTURAL CATHEDRAL FOOTER ────────────────────────────── */}
+      <footer className="relative bg-[#05070B] pt-14 pb-12 px-5 sm:px-6 overflow-hidden">
+        <div
+          className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-gold/45 to-transparent pointer-events-none"
+          aria-hidden="true"
+        />
+
+        <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+          <div className="flex items-start gap-3.5">
+            <GothicCrestMark />
+            <div>
+              <div className="font-display text-lg tracking-[0.2em] text-parchment">
+                CASTLE SQIFTREE
+              </div>
+              <p className="text-xs font-mono text-muted mt-1">
+                Yashif Victoriawan · Aero GCS Programming &amp; Frontend · Surakarta
+              </p>
+            </div>
+          </div>
+
+          <nav
+            className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[11px] font-mono uppercase tracking-[0.18em] text-muted"
+            aria-label="Navigasi footer"
+          >
+            {CHAPTER_WAYPOINTS.slice(1).map((item) => (
+              <a
+                key={item.id}
+                href={item.href}
+                className="hover:text-gold-light transition-colors"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          <MagneticWrap>
             <button
               type="button"
-              onClick={copyEmail}
-              className="inline-flex items-center gap-2 px-5 py-3 rounded bg-gold text-obsidian font-mono text-xs font-bold uppercase tracking-wider hover:bg-gold-light transition-colors"
+              onClick={onEnterCastle}
+              className="btn-filigree-portal px-5 py-2.5 text-[11px]"
             >
-              {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-              <span>{copied ? "EMAIL DISALIN" : "yashif.vkt@gmail.com"}</span>
+              <Landmark className="h-3.5 w-3.5 text-gold-light" />
+              <span>JELAJAHI KASTEL 3D</span>
             </button>
-
-            <a
-              href="mailto:yashif.vkt@gmail.com"
-              className="inline-flex items-center gap-1.5 px-4 py-3 rounded border border-border text-xs font-mono text-parchment hover:border-gold"
-            >
-              <Mail className="h-4 w-4 text-gold" />
-              <span>Kirim Email</span>
-            </a>
-          </div>
-
-          <div className="flex flex-wrap gap-4 pt-2 text-xs font-mono text-muted">
-            <a
-              href="https://github.com/sqiftree"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 hover:text-gold"
-            >
-              <Github className="h-4 w-4" />
-              GitHub (@sqiftree)
-            </a>
-            <a
-              href="https://www.linkedin.com/in/yashif-victoriawan/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 hover:text-gold"
-            >
-              <Linkedin className="h-4 w-4" />
-              LinkedIn
-            </a>
-            <a
-              href="https://instagram.com/yashifvictoriawan"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 hover:text-gold"
-            >
-              <Instagram className="h-4 w-4" />
-              @yashifvictoriawan
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* FOOTER */}
-      <footer className="border-t border-border bg-crypt py-12 px-5">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div>
-            <div className="font-display text-2xl tracking-[0.14em] text-parchment">
-              CASTLE SQIFTREE · YASHIF VICTORIAWAN
-            </div>
-            <p className="text-xs font-mono text-muted mt-1">
-              Frontend Developer &amp; UAV Telemetry · S1 Informatika UNS &apos;24 · Surakarta
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onEnterCastle}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded border border-gold/50 text-xs font-mono text-gold hover:bg-gold hover:text-obsidian transition-colors"
-          >
-            <Gamepad2 className="h-4 w-4" />
-            <span>Masuk ke Mode Kastel 3D</span>
-          </button>
+          </MagneticWrap>
         </div>
       </footer>
 
@@ -750,7 +1079,7 @@ export function ClassicPortfolioView({
         <button
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          className="fixed bottom-6 right-6 z-40 h-11 w-11 rounded gothic-panel flex items-center justify-center text-gold hover:border-gold shadow-xl"
+          className="fixed bottom-5 right-5 z-40 h-9 w-9 medieval-plate flex items-center justify-center text-gold hover:border-gold shadow-2xl"
           aria-label="Kembali ke atas"
         >
           <ArrowUp className="h-4 w-4" />

@@ -50,7 +50,7 @@ Dibangun dengan Next.js, TypeScript, Tailwind CSS, dan Three.js.
 - **Ringkasan:** Aplikasi pencatatan kas harian dengan validasi form Zod, daftar transaksi, rekap harian, serta identitas merek klien.
 
 ### 2. Narash BUV: Ground Control Station (`2025 - Sekarang`)
-- **Peran:** GCS & Telemetry Programmer (Bengawan UV UNS)
+- **Peran:** Divisi Aero GCS Programming (Bengawan UV Team UNS)
 - **Stack:** `React` `TypeScript` `MAVLink` `Leaflet` `WebSockets`
 - **Ringkasan:** Dashboard stasiun darat untuk memantau attitude, posisi GPS, altitude, dan tegangan baterai wahana secara langsung pada sesi uji darat.
 
@@ -72,8 +72,8 @@ Dibangun dengan Next.js, TypeScript, Tailwind CSS, dan Three.js.
 
 - **S1 Informatika, Universitas Sebelas Maret (UNS)** (`2024 - Sekarang`)
   - Fokus pada algoritma, struktur data, rekayasa perangkat lunak, serta praktik pengembangan web (antarmuka, validasi data, integrasi API).
-- **Programmer Divisi GCS, Bengawan UV Team UNS (tim Narash BUV)** (`2025 - Sekarang`)
-  - Anggota tim yang meraih Juara 1 Divisi Racing Plane pada KRTI Nasional.
+- **Divisi Aero GCS Programming, Bengawan UV Team UNS (Sub-tim Racing Plane Narash BUV)** (`2025 - Sekarang`)
+  - Berkontribusi sebagai bagian dari tim Bengawan UV Team UNS untuk divisi Racing Plane pada KRTI 2026.
   - Membangun antarmuka GCS berbasis web untuk membaca telemetri MAVLink dan memetakan posisi wahana ke peta Leaflet, serta berkolaborasi dengan tim mekanik dan avionik saat uji komunikasi radio telemetri darat.
 - **Frontend Developer & Desain Merek, Bingilo** (`2024 - Sekarang`)
   - Membangun antarmuka pencatatan kas dengan Next.js, Tailwind CSS, dan validasi Zod, serta membuat identitas merek klien.

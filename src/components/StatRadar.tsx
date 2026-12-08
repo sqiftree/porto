@@ -66,9 +66,9 @@ export function StatRadar({
       >
         <defs>
           <radialGradient id="standRadarGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="var(--stand)" stopOpacity="0.45" />
-            <stop offset="85%" stopColor="var(--stand)" stopOpacity="0.15" />
-            <stop offset="100%" stopColor="var(--accent)" stopOpacity="0.05" />
+            <stop offset="0%" stopColor="var(--clr-gold)" stopOpacity="0.45" />
+            <stop offset="85%" stopColor="var(--clr-gold)" stopOpacity="0.16" />
+            <stop offset="100%" stopColor="var(--clr-crimson-bright)" stopOpacity="0.06" />
           </radialGradient>
 
           <filter id="radarGlow" x="-20%" y="-20%" width="140%" height="140%">
@@ -82,7 +82,7 @@ export function StatRadar({
             key={lvl}
             points={points}
             fill="none"
-            stroke="var(--brass)"
+            stroke="var(--clr-gold)"
             strokeOpacity={lvl === RADAR_LEVELS.length ? 0.45 : 0.18}
             strokeWidth={lvl === RADAR_LEVELS.length ? 1.5 : 0.75}
             strokeDasharray={lvl % 2 === 0 ? "3 3" : undefined}
@@ -98,22 +98,21 @@ export function StatRadar({
               y1={cy}
               x2={outer.x}
               y2={outer.y}
-              stroke="var(--brass)"
+              stroke="var(--clr-gold)"
               strokeOpacity="0.25"
               strokeWidth="1"
             />
           );
         })}
 
-        <circle cx={cx} cy={cy} r="2.5" fill="var(--sand)" opacity="0.6" />
+        <circle cx={cx} cy={cy} r="2.5" fill="var(--clr-gold-light)" opacity="0.6" />
 
         <polygon
           points={dataPolygonPoints}
           fill="url(#standRadarGlow)"
-          stroke="var(--stand)"
+          stroke="var(--clr-gold)"
           strokeWidth="2"
           className="transition-all duration-700 ease-out"
-          style={{ filter: "drop-shadow(0 0 6px rgba(46, 230, 214, 0.4))" }}
         />
 
         {data.map((item, i) => {
@@ -125,12 +124,12 @@ export function StatRadar({
                 cx={x}
                 cy={y}
                 r="4"
-                fill="var(--bg)"
-                stroke="var(--stand)"
+                fill="var(--clr-obsidian)"
+                stroke="var(--clr-gold)"
                 strokeWidth="2"
                 className="transition-transform duration-200 hover:scale-125"
               />
-              <circle cx={x} cy={y} r="1.5" fill="var(--text)" />
+              <circle cx={x} cy={y} r="1.5" fill="var(--clr-parchment)" />
             </g>
           );
         })}
@@ -149,7 +148,7 @@ export function StatRadar({
                   y={labelPos.y}
                   textAnchor={anchor}
                   dominantBaseline="central"
-                  className="fill-text font-display font-bold text-[9.5px] tracking-wider uppercase select-none transition-colors"
+                  className="fill-parchment font-display font-bold text-[9.5px] tracking-wider uppercase select-none transition-colors"
                 >
                   {item.axis}
                 </text>
@@ -158,7 +157,7 @@ export function StatRadar({
                   y={labelPos.y + 11}
                   textAnchor={anchor}
                   dominantBaseline="central"
-                  className="fill-sand font-mono font-semibold text-[8px] tracking-widest select-none"
+                  className="fill-gold-light font-mono font-semibold text-[8px] tracking-widest select-none"
                 >
                   [{item.tierLabel}]
                 </text>
