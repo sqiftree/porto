@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { Project } from "@/data/projects";
+import { ProjectFigures } from "@/components/ProjectFigures";
 import {
   X,
   ExternalLink,
@@ -98,6 +99,13 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
               <span className="font-semibold text-gold">{project.scopeTag}</span>
             </div>
           </div>
+
+          {!!caseStudy.figures?.length && (
+            <section className="space-y-3">
+              <h3 className="font-serif text-xl">Layar prototipe <span className="text-sm text-mid">(data demo)</span></h3>
+              <ProjectFigures figures={caseStudy.figures} />
+            </section>
+          )}
 
           {caseStudy.paperTitle && (
             <div className="p-3.5 rounded bg-gold/10 border border-gold/35 space-y-1">

@@ -1,3 +1,10 @@
+export interface ProjectFigure {
+  src: string;
+  alt: string;
+  caption: string;
+  source: string;
+}
+
 export interface ProjectCaseStudy {
   problem: string;
   role: string;
@@ -6,6 +13,8 @@ export interface ProjectCaseStudy {
   results: string[];
   lessons: string;
   paperTitle?: string;
+  figures?: ProjectFigure[];
+  testFile?: string;
   links: {
     github?: string;
     demo?: string;
@@ -124,6 +133,20 @@ export const projectsData: Project[] = [
     scopeTag: "Berbasis paper",
     repoUrl: "https://github.com/sqiftree/TapClinic",
     caseStudy: {
+      figures: [
+        {
+          src: "/evidence/tapclinic-02-peta-tubuh.png",
+          alt: "Peta tubuh depan dan belakang dengan pilihan Dada Kiri disorot.",
+          caption: "Ketuk area tubuh untuk menandai lokasi keluhan.",
+          source: "https://github.com/sqiftree/TapClinic/blob/4a522406a414b0d7f88c337b512d0ae38f1688df/docs/screenshots/02-peta-tubuh.png",
+        },
+        {
+          src: "/evidence/tapclinic-04-skala-nyeri.png",
+          alt: "Layar skala nyeri dengan pilihan 7 dari 10 dan durasi Hari ini.",
+          caption: "Pilih tingkat nyeri dan kapan keluhan mulai terasa.",
+          source: "https://github.com/sqiftree/TapClinic/blob/4a522406a414b0d7f88c337b512d0ae38f1688df/docs/screenshots/04-skala-nyeri.png",
+        },
+      ],
       paperTitle:
         "Evaluasi Kebergunaan TapClinic (Tap-Where-It-Hurts): Antarmuka Peta Tubuh Interaktif Bebas Papan Ketik untuk Anamnesis Pra-Konsultasi di Klinik Kampus",
       problem:
@@ -163,6 +186,7 @@ export const projectsData: Project[] = [
     scopeTag: "Self project",
     repoUrl: "https://github.com/sqiftree/HermesBot",
     caseStudy: {
+      testFile: "https://github.com/sqiftree/HermesBot/blob/44b7b6348c9482892e38d9c9e55b078311cff4a7/tests/test_bot_core.py",
       problem:
         "Agent hanya hidup selama terminal terbuka. Begitu laptop ditinggal atau tab ditutup, sesi mati dan pekerjaan berhenti.",
       role: "Membangun jembatan antara agent di WSL2 dan Telegram, termasuk urusan service supaya tetap hidup.",
