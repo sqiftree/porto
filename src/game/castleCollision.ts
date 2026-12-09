@@ -15,6 +15,8 @@ export const WALK_BOUNDS = {
 
 /** Radius tubuh kamera saat menyapu dinding (lebih kecil dari radius pemain). */
 export const CAMERA_SWEEP_RADIUS = 0.28;
+/** Jarak minimum kamera OTS dari pusat pemain saat sapuan terblokir dekat origin. */
+export const CAMERA_MIN_STANDOFF = 0.7;
 /** Radius pemain saat didorong keluar dari dinding dan penghalang. */
 export const PLAYER_RADIUS = 0.42;
 const SWEEP_STEPS = 18;
@@ -89,15 +91,28 @@ export function sweepCameraAgainstWalls(
 ): [number, number] {
   let safeX = originX;
   let safeZ = originZ;
+  let safeDistance = 0;
+  let blocked = false;
   for (let i = 1; i <= SWEEP_STEPS; i++) {
     const t = i / SWEEP_STEPS;
     const tx = originX + (targetX - originX) * t;
     const tz = originZ + (targetZ - originZ) * t;
     if (isInsideAnyWall(tx, tz, CAMERA_SWEEP_RADIUS, walls)) {
+      blocked = true;
       break;
     }
     safeX = tx;
     safeZ = tz;
+    safeDistance = Math.hypot(tx - originX, tz - originZ);
+  }
+  if (blocked && safeDistance < CAMERA_MIN_STANDOFF) {
+    const dx = targetX - originX;
+    const dz = targetZ - originZ;
+    const distance = Math.hypot(dx, dz);
+    if (distance > 1e-6) {
+      safeX = originX + (dx / distance) * CAMERA_MIN_STANDOFF;
+      safeZ = originZ + (dz / distance) * CAMERA_MIN_STANDOFF;
+    }
   }
   return pushAgainstCastleWalls(safeX, safeZ, walls, obstacles);
 }

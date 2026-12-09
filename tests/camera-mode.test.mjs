@@ -160,6 +160,7 @@ test("sapuan kamera OTS berhenti sebelum dinding dan tetap di dalam batas jalan"
   const collision = await importTsModule("src/game/castleCollision.ts");
   const {
     CAMERA_SWEEP_RADIUS,
+    CAMERA_MIN_STANDOFF,
     WALK_BOUNDS,
     isInsideAnyWall,
     pushAgainstCastleWalls,
@@ -180,6 +181,20 @@ test("sapuan kamera OTS berhenti sebelum dinding dan tetap di dalam batas jalan"
   const [openX, openZ] = sweepCameraAgainstWalls(0, 3, 0, 3.2, []);
   assert.ok(Math.abs(openZ - 3.2) < 0.05, "Tanpa dinding, kamera tetap mendekati target semula");
   assert.ok(Math.abs(openX) < 1e-6, "Sapuan tanpa dinding tidak boleh menggeser sumbu X");
+
+  // Saat punggung pemain menempel tembok, titik pertama ke arah kamera bisa
+  // langsung terblokir. Kamera tetap harus menjaga jarak dari tubuh pemain.
+  const closeWall = [[0, 0.34, 4, 0.2]];
+  const [closeX, closeZ] = sweepCameraAgainstWalls(0, 0, 0, 3.2, closeWall);
+  assert.ok(
+    Math.hypot(closeX, closeZ) >= CAMERA_MIN_STANDOFF - 1e-6,
+    `Kamera menempel ke tubuh pemain pada jarak ${Math.hypot(closeX, closeZ)}`
+  );
+  assert.equal(
+    isInsideAnyWall(closeX, closeZ, CAMERA_SWEEP_RADIUS, closeWall),
+    false,
+    "Fallback kamera tidak boleh masuk ke dinding dekat pemain"
+  );
 
   const [clampedX, clampedZ] = pushAgainstCastleWalls(0, 999, [], []);
   assert.ok(clampedZ <= WALK_BOUNDS.maxZ, "Pemain tidak boleh melewati batas selatan");
