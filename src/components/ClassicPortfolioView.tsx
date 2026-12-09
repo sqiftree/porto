@@ -24,11 +24,14 @@ import { capabilityRadarData } from "@/data/skills";
 import { experienceData } from "@/data/experience";
 import { qaMetrics, testCasesData } from "@/data/qa-report";
 import { RankedSkillList } from "@/components/RankedSkillList";
+import { StudyChapter } from "@/components/StudyChapter";
+import { ProjectFigures } from "@/components/ProjectFigures";
 import {
   ChapterCounter,
   ChapterOpener,
   ChapterRail,
   ChapterReadout,
+  RevealOnView,
 } from "@/components/ChapterMotion";
 import {
   EditorialReveal,
@@ -53,7 +56,7 @@ const EMBER_SPECS = Array.from({ length: 18 }).map((_, i) => ({
 }));
 
 type ProjectFilterKey = "all" | "uav" | "web" | "tooling";
-type NavSectionId = "hero" | "about" | "projects" | "skills" | "experience" | "contact";
+type NavSectionId = "hero" | "about" | "projects" | "skills" | "experience" | "certifications" | "contact";
 
 const CHAPTER_WAYPOINTS: ReadonlyArray<{ id: NavSectionId; href: string; label: string }> = [
   { id: "hero", href: "#hero", label: "Gerbang" },
@@ -61,6 +64,7 @@ const CHAPTER_WAYPOINTS: ReadonlyArray<{ id: NavSectionId; href: string; label: 
   { id: "projects", href: "#projects", label: "Karya" },
   { id: "skills", href: "#skills", label: "Arsenal" },
   { id: "experience", href: "#experience", label: "Riwayat" },
+  { id: "certifications", href: "#certifications", label: "Sertifikasi" },
   { id: "contact", href: "#contact", label: "Kontak" },
 ];
 
@@ -70,6 +74,7 @@ const CHAPTER_NOTES: Record<string, string> = {
   projects: "STUDI KASUS",
   skills: "KOMPETENSI",
   experience: "KRONIK",
+  certifications: "STUDI",
   contact: "KOLABORASI",
 };
 
@@ -266,7 +271,7 @@ export function ClassicPortfolioView({
             </span>
           </a>
 
-          <nav className="hidden md:flex items-center gap-3 lg:gap-4 xl:gap-7 text-[11px] font-sans uppercase tracking-[0.12em] lg:tracking-[0.16em] xl:tracking-[0.2em] text-mid">
+          <nav className="hidden lg:flex items-center gap-4 xl:gap-7 text-[11px] font-sans uppercase tracking-[0.16em] xl:tracking-[0.2em] text-mid">
             {CHAPTER_WAYPOINTS.map((item) => {
               const isActive = activeSection === item.id;
               return (
@@ -315,8 +320,9 @@ export function ClassicPortfolioView({
             <button
               type="button"
               onClick={() => setMobileMenu((v) => !v)}
-              className="md:hidden p-2 border border-gold/25 bg-obsidian/70 text-parchment hover:border-gold transition-colors"
-              aria-label="Buka menu navigasi"
+              className="lg:hidden p-2 border border-gold/25 bg-obsidian/70 text-parchment hover:border-gold transition-colors"
+              aria-label={mobileMenu ? "Tutup menu navigasi" : "Buka menu navigasi"}
+              aria-expanded={mobileMenu}
             >
               {mobileMenu ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
@@ -331,7 +337,7 @@ export function ClassicPortfolioView({
         />
 
         {mobileMenu && (
-          <div className="md:hidden border-t border-gold/20 bg-obsidian/95 backdrop-blur-xl px-5 py-4 flex flex-col gap-3 text-xs font-mono uppercase tracking-[0.18em]">
+          <div className="lg:hidden border-t border-gold/20 bg-obsidian/95 backdrop-blur-xl px-5 py-4 flex flex-col gap-3 text-xs font-mono uppercase tracking-[0.18em]">
             {CHAPTER_WAYPOINTS.map((item) => (
               <a
                 key={item.id}
@@ -479,7 +485,7 @@ export function ClassicPortfolioView({
             >
               <MagneticWrap>
                 <a href="#projects" className="btn-filigree-gold px-6 py-3 text-xs">
-                  <span>LIHAT KARYA</span>
+                  <span>LIHAT BUKTI KARYA</span>
                   <ArrowUpRight className="h-4 w-4" />
                 </a>
               </MagneticWrap>
@@ -668,7 +674,7 @@ export function ClassicPortfolioView({
           numeral="II"
           kicker="KARYA PILIHAN"
           title="ARSIP STUDI KASUS"
-          subtitle="Setiap karya menyajikan konteks masalah, keputusan arsitektur, serta tautan atau artefak nyata yang bisa ditelusuri."
+          subtitle="Lihat alur prototipe, baca berkas pengujian, atau buka studi kasus untuk melihat kontribusi saya."
         />
 
         {/* Minimalist Toolbar */}
@@ -730,11 +736,8 @@ export function ClassicPortfolioView({
               const docsHref = project.caseStudy.links.docs;
 
               return (
-                <SpotlightCard
-                  key={`${selectedCategory}-${project.id}`}
-                  style={{ animationDelay: `${idx * 75}ms` }}
-                  className="editorial-card-enter group medieval-plate overflow-hidden flex flex-col justify-between"
-                >
+                <RevealOnView key={`${selectedCategory}-${project.id}`} delayMs={(idx % 2) * 70} rise={14} className="min-w-0">
+                <SpotlightCard className="group medieval-plate overflow-hidden h-full flex flex-col justify-between motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:-translate-y-1">
                   {/* Bespoke Architectural Plate Header */}
                   <div>
                     <div className="relative h-24 bg-obsidian/80 border-b border-gold/20 px-6 flex items-center justify-between overflow-hidden">
@@ -767,6 +770,20 @@ export function ClassicPortfolioView({
                       </div>
 
                       <p className="text-sm text-mid leading-relaxed">{project.tagline}</p>
+
+                      {!!project.caseStudy.figures?.length && (
+                        <div className="border-t border-gold/20 pt-3 space-y-2">
+                          <h4 className="text-xs font-mono uppercase tracking-widest text-gold">Lampiran · Layar prototipe (data demo)</h4>
+                          <ProjectFigures figures={project.caseStudy.figures} />
+                        </div>
+                      )}
+
+                      {project.caseStudy.testFile && (
+                        <a href={project.caseStudy.testFile} target="_blank" rel="noopener noreferrer" className="block border-l-2 border-gold/50 bg-obsidian/70 p-3 text-sm text-parchment hover:underline">
+                          <span className="block text-xs font-mono uppercase tracking-widest text-gold">Lampiran · Kode pengujian</span>
+                          Baca pengujian penyimpanan sesi dan pemrosesan pesan ↗
+                        </a>
+                      )}
 
                       {project.caseStudy.paperTitle && (
                         <div className="p-3 bg-obsidian/70 border-l-2 border-gold/50 text-xs text-parchment/90 font-serif">
@@ -839,6 +856,7 @@ export function ClassicPortfolioView({
                     </div>
                   </div>
                 </SpotlightCard>
+                </RevealOnView>
               );
             })}
           </div>
@@ -1001,7 +1019,9 @@ export function ClassicPortfolioView({
         </div>
       </section>
 
-      {/* ─── CHAPTER V: KONTAK (AUDIENCE CHAMBER) ──────────────────────── */}
+      <StudyChapter />
+
+      {/* Bab VI: Kontak */}
       <section
         id="contact"
         className="py-24 max-w-6xl mx-auto px-5 sm:px-6 border-t border-gold/15"
@@ -1009,7 +1029,7 @@ export function ClassicPortfolioView({
         <div className="max-w-3xl mx-auto text-center">
           <ChapterOpener
             align="center"
-            numeral="V"
+            numeral="VI"
             kicker="KONTAK LANGSUNG"
             title="DISKUSI &amp; KOLABORASI"
             subtitle="Terbuka untuk peluang magang Frontend Developer, pengujian antarmuka web, maupun kolaborasi perangkat lunak Ground Control Station."
