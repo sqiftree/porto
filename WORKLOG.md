@@ -12,6 +12,18 @@ Catatan kerja ini mendokumentasikan jejak perubahan teknis, keputusan arsitektur
 
 ---
 
+## Bukti karya dan studi di mode perekrut
+
+- Dua layar demo TapClinic dapat diperbesar dan menyertakan sumber pada revisi yang sama. HermesBot menautkan berkas pengujian publik; karya tim dan klien tanpa izin publik tidak diberi gambar pengganti.
+- Kartu proyek muncul saat masuk layar. Pengunjung yang memilih pengurangan gerak mendapat versi statis.
+- Tiga mata kuliah Coursera ditampilkan sebagai studi berjalan. Tambahkan sertifikat di `src/data/certifications.ts` setelah penerbit menyediakan tautan verifikasi. Tenggat pribadi tidak dimuat di halaman publik.
+
+## Pilihan penjelajah
+
+Layar judul menampilkan Rani Sekarwangi dan Damar Wicaksono dengan miniatur dari referensi desain. Pilihan tersimpan di browser bersama progres kastel, tanpa pertanyaan gender. Simpanan Frost Sentinel memakai Damar untuk mempertahankan lentera dingin; dua preset lama lainnya memakai Rani.
+
+Model pilihan kini dipakai langsung dalam permainan, lengkap dengan gerak kaki dan tangan. Cahaya lentera mengikuti tangan pada kamera bahu, sementara mode orang pertama tetap menyembunyikan badan dan mempertahankan sumber cahaya.
+
 ## Pembaruan gerbang dan mode perekrut
 
 - Gerbang luar memakai lengkung runcing, batu bertekstur, ornamen besi dan alas pilar bersalju. Perubahan dibuat langsung di scene tanpa aset Blender baru.

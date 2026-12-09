@@ -229,6 +229,32 @@ test("src/data/skills.ts dan komponen skill bebas persentase palsu serta semua b
   }
 });
 
+test("lampiran visual proyek menyertakan gambar lokal, keterangan dan sumber publik", async () => {
+  const { projectsData } = await importTsDataModule("src/data/projects.ts");
+  assert.ok(projectsData.find((p) => p.id === "tapclinic")?.caseStudy.figures?.length >= 2,
+    "Alur TapClinic harus bisa dilihat tanpa keluar dari portofolio");
+  for (const project of projectsData) {
+    for (const figure of project.caseStudy.figures ?? []) {
+      assert.match(figure.src, /^\/evidence\/[\w-]+\.png$/);
+      const png = fs.readFileSync(path.join(ROOT_DIR, "public", figure.src));
+      assert.equal(png.toString("hex", 0, 8), "89504e470d0a1a0a");
+      assert.ok(figure.alt.trim() && figure.caption.trim());
+      assertValidPublicUrl(figure.source, `${project.id}.figure.source`);
+    }
+  }
+});
+
+test("setiap sertifikat terbit punya penerbit dan tautan verifikasi", async () => {
+  const { certificates, ongoingStudy } = await importTsDataModule("src/data/certifications.ts");
+  assert.equal(ongoingStudy.provider, "Coursera");
+  assert.equal(ongoingStudy.count, 3);
+  assert.ok(Array.isArray(certificates));
+  for (const item of certificates) {
+    assert.ok(item.title.trim() && item.issuer.trim());
+    assertValidPublicUrl(item.credentialUrl, item.title);
+  }
+});
+
 test("src/data/projects.ts dan qa-report.ts konsisten, tautan jujur, serta marker TODO(isi) terjaga", async () => {
   const projectsRaw = fs.readFileSync(path.join(ROOT_DIR, "src/data/projects.ts"), "utf8");
   const projectsMod = await importTsDataModule("src/data/projects.ts");
@@ -264,6 +290,7 @@ test("src/data/projects.ts dan qa-report.ts konsisten, tautan jujur, serta marke
       ["links.github", project.caseStudy.links.github],
       ["links.demo", project.caseStudy.links.demo],
       ["links.docs", project.caseStudy.links.docs],
+      ["testFile", project.caseStudy.testFile],
     ];
 
     for (const [field, urlVal] of candidateLinks) {
