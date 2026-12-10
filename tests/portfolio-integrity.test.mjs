@@ -244,14 +244,19 @@ test("lampiran visual proyek menyertakan gambar lokal, keterangan dan sumber pub
   }
 });
 
-test("setiap sertifikat terbit punya penerbit dan tautan verifikasi", async () => {
+test("sertifikat terbit punya foto lokal, terpisah dari studi Coursera", async () => {
   const { certificates, ongoingStudy } = await importTsDataModule("src/data/certifications.ts");
   assert.equal(ongoingStudy.provider, "Coursera");
   assert.equal(ongoingStudy.count, 3);
-  assert.ok(Array.isArray(certificates));
+  assert.ok(certificates.length >= 5);
+  assert.equal(new Set(certificates.map((item) => item.photo)).size, certificates.length);
   for (const item of certificates) {
     assert.ok(item.title.trim() && item.issuer.trim());
-    assertValidPublicUrl(item.credentialUrl, item.title);
+    assert.notEqual(item.issuer, ongoingStudy.provider);
+    assert.ok(!("credentialUrl" in item));
+    assert.match(item.photo, /^\/certificates\/[a-z0-9-]+\.jpg$/);
+    const photo = fs.readFileSync(path.join(ROOT_DIR, "public", item.photo));
+    assert.equal(photo.toString("hex", 0, 3), "ffd8ff");
   }
 });
 
