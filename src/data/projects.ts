@@ -136,9 +136,9 @@ export const projectsData: Project[] = [
       figures: [
         {
           src: "/evidence/tapclinic-02-peta-tubuh.png",
-          alt: "Peta tubuh depan dan belakang dengan pilihan Dada Kiri disorot.",
-          caption: "Ketuk area tubuh untuk menandai lokasi keluhan.",
-          source: "https://github.com/sqiftree/TapClinic/blob/4a522406a414b0d7f88c337b512d0ae38f1688df/docs/screenshots/02-peta-tubuh.png",
+          alt: "Peta tubuh depan dan belakang dengan satu titik ketukan di dada kiri dan zona tersorot.",
+          caption: "Titik ketukan dicatat di posisi sentuh, sorotan hanya menandai zona yang memuatnya.",
+          source: "https://github.com/sqiftree/TapClinic/blob/06f8acf6a49dd3a5f53b03da0fe062330c04acf7/docs/screenshots/02-peta-tubuh.png",
         },
         {
           src: "/evidence/tapclinic-04-skala-nyeri.png",
