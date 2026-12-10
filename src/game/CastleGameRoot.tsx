@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
+import Image from "next/image";
 import * as THREE from "three";
 import { BookOpen, Play, RotateCcw, Shield, SkipForward } from "lucide-react";
 import {
@@ -10,6 +11,7 @@ import {
   ChamberDef,
   EXPLORER_LOADOUTS,
   ExplorerLoadout,
+  restoreExplorerId,
   MedallionDef,
   PanelType,
 } from "@/data/world";
@@ -47,9 +49,7 @@ function readSave(): SaveData | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     return {
-      loadoutId: ["winter", "crimson", "obsidian"].includes(parsed.loadoutId)
-        ? parsed.loadoutId
-        : "winter",
+      loadoutId: restoreExplorerId(parsed.loadoutId),
       discoveredChambers: Array.isArray(parsed.discoveredChambers)
         ? parsed.discoveredChambers
         : [],
@@ -68,7 +68,8 @@ export default function CastleGameRoot({
   projectModalOpen,
 }: CastleGameRootProps) {
   const [phase, setPhase] = useState<"title" | "cinematic" | "play">("title");
-  const [loadoutId, setLoadoutId] = useState<ExplorerLoadout["id"]>("winter");
+  const [loadoutId, setLoadoutId] = useState<ExplorerLoadout["id"]>("rani");
+  const [saveLoaded, setSaveLoaded] = useState(false);
   const [discoveredChambers, setDiscoveredChambers] = useState<string[]>([]);
   const [brokenMedallions, setBrokenMedallions] = useState<string[]>([]);
   const [labyrinthSolved, setLabyrinthSolved] = useState(false);
@@ -138,6 +139,7 @@ export default function CastleGameRoot({
     }
 
     const saved = readSave();
+    setSaveLoaded(true);
     if (saved) {
       setLoadoutId(saved.loadoutId);
       setDiscoveredChambers(saved.discoveredChambers);
@@ -159,7 +161,7 @@ export default function CastleGameRoot({
 
   // Persist progress
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (!saveLoaded) return;
     try {
       const payload: SaveData = {
         loadoutId,
@@ -172,7 +174,7 @@ export default function CastleGameRoot({
     } catch {
       // ignore storage quota errors
     }
-  }, [loadoutId, discoveredChambers, brokenMedallions, labyrinthSolved, leiCount]);
+  }, [saveLoaded, loadoutId, discoveredChambers, brokenMedallions, labyrinthSolved, leiCount]);
 
   // Cleanup audio & pending timers when leaving 3D mode
   useEffect(() => {
@@ -294,6 +296,7 @@ export default function CastleGameRoot({
       }
 
       if (phase === "title" && e.key === "Enter") {
+        if (e.target instanceof Element && e.target.closest("button, a, input")) return;
         e.preventDefault();
         handleStartAdventure(hasSavedProgress);
         return;
@@ -392,7 +395,7 @@ export default function CastleGameRoot({
             CastleAudio.playLanternClick();
           }}
           onCycleCamera={() => {
-            setCameraMode((m) => (m === "ots" ? "fps" : m === "fps" ? "tactical" : "ots"));
+            setCameraMode((m) => (m === "ots" ? "fps" : "ots"));
           }}
         />
       </Canvas>
@@ -421,12 +424,11 @@ export default function CastleGameRoot({
               <div className="gothic-divider max-w-md" />
 
               {/* Explorer Loadout Selector */}
-              <div className="gothic-panel castle-corner-frame p-4">
+              <div role="group" aria-labelledby="explorer-heading" className="gothic-panel castle-corner-frame p-4">
                 <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.22em] text-gold mb-2.5">
-                  <span>APPEARANCE &amp; LANTERN</span>
-                  <span className="text-muted">3 PRESETS</span>
+                  <span id="explorer-heading">Pilih penjelajah</span>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {EXPLORER_LOADOUTS.map((item) => {
                     const selected = item.id === loadoutId;
                     return (
@@ -434,23 +436,20 @@ export default function CastleGameRoot({
                         key={item.id}
                         type="button"
                         onClick={() => setLoadoutId(item.id)}
-                        className={`p-2.5 rounded-[2px] border text-left transition-all ${
+                        aria-pressed={selected}
+                        className={`flex items-center gap-3 p-2.5 rounded-[2px] border text-left transition-colors focus-visible:outline-gold ${
                           selected
                             ? "border-gold bg-gold/12"
                             : "border-border bg-obsidian/70 hover:border-gold/50"
                         }`}
                       >
-                        <div className="flex items-center gap-2">
-                          <span
-                            className="h-2.5 w-2.5 rounded-sm border border-parchment/60"
-                            style={{ backgroundColor: item.lanternColor }}
-                          />
-                          <span className="text-xs font-display tracking-wider text-parchment">
+                        <Image src={`/explorers/${item.id}.webp`} alt="" width={42} height={96} loading="eager" unoptimized className="h-20 w-9 shrink-0 object-contain" />
+                        <span>
+                          <span className="block text-sm font-display tracking-wide text-parchment">
                             {item.name}
                           </span>
-                        </div>
-                        <span className="text-[10px] text-muted block mt-1 leading-snug">
-                          {item.subtitle}
+                          <span className="text-xs text-parchment/75 block mt-1 leading-snug">{item.subtitle}</span>
+                          {selected && <span className="block mt-1 text-[10px] font-mono uppercase tracking-wider text-gold-light">Terpilih</span>}
                         </span>
                       </button>
                     );
@@ -564,7 +563,7 @@ export default function CastleGameRoot({
             onCancelAutoWalk={() => setAutoWalkTargetId(null)}
             onInteract={handleOpenChamber}
             onCycleCamera={() =>
-              setCameraMode((m) => (m === "ots" ? "fps" : m === "fps" ? "tactical" : "ots"))
+              setCameraMode((m) => (m === "ots" ? "fps" : "ots"))
             }
             onToggleLantern={() => {
               setLanternOn((v) => !v);

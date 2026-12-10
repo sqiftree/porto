@@ -110,3 +110,20 @@ Berdasarkan pengujian langsung pada kontainer `yashif-portfolio-dev` (`http://lo
 3. **Kebocoran tekstur GPU, klik-drag palsu, dan fisika labirin (`CastleArchitecture.tsx`, `LabyrinthMiniGame.tsx`, `CastleGameRoot.tsx`):** ditambahkan `dispose()` tekstur saat unmount, penjagaan `e.delta > 5` pada beacon/medali, pantulan vektor normal dinding pada labirin + update `setRunesCount` hanya saat rune baru terambil, pembersihan timer toast saat unmount, orientasi kamera ke artefak saat tiba di ruang, serta pintasan `[Enter]` judul, `[ESC]/[Space]` skip sinematik, dan `[J]` toggle Expedition Log.
 4. **Sistem UI/UX Kastil Anti-"AI Slop" (`globals.css`, `CastleGameRoot.tsx`, `CastleHUD.tsx`, `ClassicPortfolioView.tsx`, `CodexModal.tsx`):** penyelarasan palet 60-30-10 (`#080A0E`, `#0F131B`, `#EAE2D3`, `#C5A059`, `#6E171E`, `#65A384`), sudut terpotong `2px` + bingkai kuningan `.castle-corner-frame`, tata letak layar judul asimetris RE8 agar siluet menara kastil 3D tampil utuh di sisi kanan, dan sistem tombol 3 tingkat tanpa 4 kotak sejajar di footer kartu.
 5. **Nol peringatan ESLint (`CodexModal.tsx`, `ProfileHeader.tsx`, `ProjectCarousel.tsx`, `StatBar.tsx`, `StatRadar.tsx`):** pemakaian `next/image`, perbaikan dependensi hook `useCallback`, dan pembaruan token CSS komponen lama.
+
+---
+
+## 7. Penghapusan Kamera Pengamat Jauh (`tactical`)
+
+Kamera pengamat jauh yang menempatkan bidikan pada `(pos + 6.5, 11.5, pos + 9.5)` dan menukik ke pemain dihapus total karena memperlihatkan keseluruhan kastil dari atas dan merusak kesan horor skala manusia.
+
+- **Mode kamera:** `CameraMode` kini hanya `"ots" | "fps"`. Siklus tombol `[V]` hanya berpindah OTS ke FPS dan sebaliknya (`CastleGameRoot.tsx`), dan label HUD hanya menampilkan `OTS [V]` atau `FPS [V]` (`CastleHUD.tsx`).
+- **Modul rig murni baru:** `src/game/cameraRig.ts` memuat `computeOtsCamera`, `computeTitleCamera`, `computeCinematicCamera`, serta batas `PLAY_CAMERA` dan `CINEMATIC_CAMERA`, sehingga kamera bermain tidak pernah melewati `maxHeight` 2.85 m dan pitch OTS dijepit ke `0.42` rad.
+- **Modul tabrakan murni baru:** `src/game/castleCollision.ts` memindahkan `isInsideAnyWall`, `pushAgainstCastleWalls`, dan `sweepCameraAgainstWalls` agar sapuan kamera terhadap dinding dapat diuji langsung tanpa React.
+- **Sinematik:** `CastleCinematic.tsx` memakai `cameraRig` sehingga seluruh bingkai judul dan 3 babak pendekatan tetap rendah (maksimum 4.0 m) serta menengadah atau mendatar, tidak pernah menukik ke atap.
+- **Dokumentasi:** `docs/UI_UX_PLAN.md` menyebut dua perspektif kamera; mesh avatar tidak diubah.
+- **Regresi baru:** `tests/camera-mode.test.mjs` memverifikasi tidak ada label/mode overhead yang tersisa, batas tinggi dan pitch OTS, sapuan kamera berhenti sebelum dinding, serta bingkai sinematik tidak menukik.
+
+## 8. Wajah penjelajah
+
+Wajah Rani dan Damar yang disetujui kini dipasang oleh `buildExplorer`. Halaman pratinjau dan karakter yang dimainkan di kastel memakai model yang sama.
