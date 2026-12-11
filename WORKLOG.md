@@ -16,7 +16,7 @@ Catatan kerja ini mendokumentasikan jejak perubahan teknis, keputusan arsitektur
 
 - Dua layar demo TapClinic dapat diperbesar dan menyertakan sumber pada revisi yang sama. HermesBot menautkan berkas pengujian publik; karya tim dan klien tanpa izin publik tidak diberi gambar pengganti.
 - Kartu proyek muncul saat masuk layar. Pengunjung yang memilih pengurangan gerak mendapat versi statis.
-- Tiga mata kuliah Coursera ditampilkan sebagai studi berjalan. Tambahkan sertifikat di `src/data/certifications.ts` setelah penerbit menyediakan tautan verifikasi. Tenggat pribadi tidak dimuat di halaman publik.
+- Tiga kursus Coursera tetap ditampilkan sebagai studi berjalan, terpisah dari pendidikan UNS dan sertifikat terbit. Lima sertifikat dilampirkan sebagai foto lokal tanpa tautan verifikasi atau PDF asli. Sertifikasi Microsoft dibedakan dari kursus persiapan Azure dan bootcamp persiapan TOEFL.
 
 ## Pilihan penjelajah
 
