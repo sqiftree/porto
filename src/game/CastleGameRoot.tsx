@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Canvas } from "@react-three/fiber";
+import { Canvas, useFrame } from "@react-three/fiber";
 import Image from "next/image";
 import * as THREE from "three";
 import { BookOpen, Play, RotateCcw, Shield, SkipForward } from "lucide-react";
@@ -27,7 +27,20 @@ import { LabyrinthMiniGame } from "./LabyrinthMiniGame";
 import { CodexModal } from "@/components/CodexModal";
 import { CastleAudio } from "./audio";
 
+function FirstFrame({ onReady }: { onReady: () => void }) {
+  const frame = useRef<number | null>(null);
+  useFrame(() => {
+    if (frame.current === null) frame.current = requestAnimationFrame(onReady);
+  });
+  useEffect(() => () => {
+    if (frame.current !== null) cancelAnimationFrame(frame.current);
+    frame.current = null;
+  }, []);
+  return null;
+}
+
 interface CastleGameRootProps {
+  onReady?: () => void;
   onSwitchToClassic: () => void;
   onOpenProject: (project: Project) => void;
   projectModalOpen: boolean;
@@ -64,6 +77,7 @@ function readSave(): SaveData | null {
 }
 
 export default function CastleGameRoot({
+  onReady,
   onSwitchToClassic,
   onOpenProject,
   projectModalOpen,
@@ -290,6 +304,7 @@ export default function CastleGameRoot({
   // Global keyboard shortcuts across Title, Cinematic, and Play phases
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (document.getElementById("castle-arrival")) return;
       if (
         document.activeElement &&
         ["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)
@@ -402,6 +417,7 @@ export default function CastleGameRoot({
             setCameraMode((m) => (m === "ots" ? "fps" : "ots"));
           }}
         />
+        {onReady && <FirstFrame onReady={onReady} />}
       </Canvas>
 
       {/* ─── PHASE: TITLE SCREEN OVERLAY (Asymmetric RE8-Inspired Menu) ─── */}

@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import dynamic from "next/dynamic";
-import { BookOpen } from "lucide-react";
+import { CastleArrival } from "@/components/CastleArrival";
 import { Project } from "@/data/projects";
 import { ProjectModal } from "@/components/ProjectModal";
 import { ClassicPortfolioView } from "@/components/ClassicPortfolioView";
@@ -11,27 +11,24 @@ const MODE_EVENT = "sqiftree:set-mode";
 
 const CastleGameRoot = dynamic(() => import("@/game/CastleGameRoot"), {
   ssr: false,
-  loading: () => (
-    <div className="fixed inset-0 bg-obsidian text-parchment flex flex-col items-center justify-center gap-5 px-6 text-center">
-      <div className="font-display text-3xl sm:text-5xl tracking-[0.2em] text-gold animate-pulse">
-        CASTLE SQIFTREE
-      </div>
-      <div className="text-xs font-mono uppercase tracking-[0.22em] text-muted">
-        Menyiapkan Ruang 3D &amp; Pencahayaan Kastel...
-      </div>
-      <button
-        type="button"
-        onClick={() => {
-          window.dispatchEvent(new CustomEvent(MODE_EVENT, { detail: "classic" }));
-        }}
-        className="mt-2 inline-flex items-center gap-2 px-4 py-2 rounded border border-gold/50 bg-crypt text-xs font-mono uppercase tracking-wider text-gold-light hover:bg-gold hover:text-obsidian transition-colors"
-      >
-        <BookOpen className="h-3.5 w-3.5" />
-        <span>Langsung ke Mode Baca Perekrut</span>
-      </button>
-    </div>
-  ),
 });
+
+function CastleEntry({ onClassic, ...props }: {
+  onClassic: () => void;
+  projectModalOpen: boolean;
+  onOpenProject: (project: Project) => void;
+}) {
+  const [ready, setReady] = useState(false);
+  const reveal = useCallback(() => setReady(true), []);
+  return (
+    <>
+      {!ready && <CastleArrival onClassic={onClassic} />}
+      <div style={{ visibility: ready ? "visible" : "hidden" }}>
+        <CastleGameRoot {...props} onSwitchToClassic={onClassic} onReady={reveal} />
+      </div>
+    </>
+  );
+}
 
 export default function Home() {
   const [viewMode, setViewMode] = useState<"castle" | "classic">("castle");
@@ -49,6 +46,8 @@ export default function Home() {
       window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
     }
   }, []);
+
+  const openClassic = useCallback(() => applyMode("classic"), [applyMode]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -77,10 +76,10 @@ export default function Home() {
   return (
     <>
       {viewMode === "castle" ? (
-        <CastleGameRoot
+        <CastleEntry
           projectModalOpen={selectedProject !== null}
           onOpenProject={(p) => setSelectedProject(p)}
-          onSwitchToClassic={() => applyMode("classic")}
+          onClassic={openClassic}
         />
       ) : (
         <ClassicPortfolioView
