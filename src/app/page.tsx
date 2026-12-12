@@ -2,12 +2,19 @@
 
 import { useEffect, useState, useCallback } from "react";
 import dynamic from "next/dynamic";
+import { arrivalOpen } from "@/lib/pembuka";
 import { CastleArrival } from "@/components/CastleArrival";
 import { Project } from "@/data/projects";
 import { ProjectModal } from "@/components/ProjectModal";
 import { ClassicPortfolioView } from "@/components/ClassicPortfolioView";
 
 const MODE_EVENT = "sqiftree:set-mode";
+
+const ARRIVAL_EXIT_MS = 620;
+
+// Intro pembuka hanya bermain penuh sekali per sesi tab. Saat kembali dari
+// mode baca, layar muat tampil ringkas supaya tidak ada intro ganda.
+let arrivalSeen = false;
 
 const CastleGameRoot = dynamic(() => import("@/game/CastleGameRoot"), {
   ssr: false,
@@ -18,11 +25,33 @@ function CastleEntry({ onClassic, ...props }: {
   projectModalOpen: boolean;
   onOpenProject: (project: Project) => void;
 }) {
-  const [ready, setReady] = useState(false);
-  const reveal = useCallback(() => setReady(true), []);
+  const [frameReady, setFrameReady] = useState(false);
+  const [activated, setActivated] = useState(false);
+  const [showArrival, setShowArrival] = useState(true);
+  const [compact] = useState(() => arrivalSeen);
+  const reveal = useCallback(() => setFrameReady(true), []);
+  const activate = useCallback(() => setActivated(true), []);
+  const ready = arrivalOpen(frameReady, activated, compact);
+
+  useEffect(() => {
+    if (!ready) return;
+    arrivalSeen = true;
+    const id = window.setTimeout(() => setShowArrival(false), ARRIVAL_EXIT_MS);
+    return () => window.clearTimeout(id);
+  }, [ready]);
+
   return (
     <>
-      {!ready && <CastleArrival onClassic={onClassic} />}
+      {showArrival && (
+        <CastleArrival
+          onClassic={onClassic}
+          onActivate={activate}
+          frameReady={frameReady}
+          leaving={ready}
+          compact={compact}
+        />
+      )}
+
       <div style={{ visibility: ready ? "visible" : "hidden" }}>
         <CastleGameRoot {...props} onSwitchToClassic={onClassic} onReady={reveal} />
       </div>
