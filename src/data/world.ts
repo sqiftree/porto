@@ -117,7 +117,6 @@ export const FURNITURE = {
 
 export const CABINETS: Footprint[] = [
   [-13.15, -4, 0.8, 6.1],
-  [-13.15, -12, 0.8, 3.2],
   [13.15, -4, 0.8, 3.4],
   [13.15, -12, 0.8, 3.2],
 ];

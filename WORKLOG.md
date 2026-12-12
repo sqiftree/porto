@@ -146,3 +146,9 @@ Wajah Rani dan Damar yang disetujui kini dipasang oleh `buildExplorer`. Halaman 
 - Perbaiki rak nabrak: hapus bookshelf lama Chamber 3, hapus workbench Atelier lama, naikkan blueprint/tablet/POS ke meja joinery baru (top y 0.9).
 - Gate: tsc OK, lint bersih, 56/56 tes, diff-check OK di container.
 - Commit 61f9979 feat(castle): interior joinery dengan collider satu sumber kebenaran.
+
+## 2026-12-12 rak Grand Library: inset dibatalkan, rak barat dihapus
+- Koreksi dari pengguna: jangan geser rak. Inset dibatalkan, posisi `CABINETS` kembali ke `x = ±13.15` (posisi semula).
+- Rak barat Grand Library (`[-13.15, -12]`) yang tampak menembus tembok dihapus, sisanya 3 kabinet.
+- Titik tes `-13.2, -12` dihapus dari `tests/interior.test.mjs` karena rak di koordinat itu sudah tidak ada.
+- Gate: tsc bersih, lint bersih, 76/76 tes node:test lulus.
