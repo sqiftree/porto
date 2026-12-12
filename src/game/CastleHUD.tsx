@@ -17,6 +17,7 @@ import {
   ChevronRight,
   Coins,
   Navigation,
+  Trophy,
 } from "lucide-react";
 import { BLUE_MEDALLIONS, CHAMBERS, ChamberDef } from "@/data/world";
 import type { CameraMode, TouchInputState } from "./ExplorerController";
@@ -45,6 +46,7 @@ interface CastleHUDProps {
   onToggleJournal: () => void;
   onToggleAudio: () => void;
   onOpenMap: () => void;
+  onOpenQuestBoard: () => void;
   onSwitchToClassic: () => void;
   onTouchUpdate: (patch: Partial<TouchInputState>) => void;
 }
@@ -191,6 +193,7 @@ export function CastleHUD({
   onToggleJournal,
   onToggleAudio,
   onOpenMap,
+  onOpenQuestBoard,
   onSwitchToClassic,
   onTouchUpdate,
 }: CastleHUDProps) {
@@ -291,6 +294,17 @@ export function CastleHUD({
             <MapIcon className="h-3.5 w-3.5 text-gold flex-shrink-0" />
             <span className="hidden md:inline xl:hidden">[M]</span>
             <span className="hidden xl:inline">MAP [M]</span>
+          </button>
+
+          <button
+            onClick={onOpenQuestBoard}
+            type="button"
+            className="btn-castle-secondary h-8 lg:h-9 px-2 lg:px-3 text-[11px] backdrop-blur-md"
+            title="Buka Papan Quest Portfolio [Q]"
+          >
+            <Trophy className="h-3.5 w-3.5 text-gold flex-shrink-0" />
+            <span className="hidden md:inline xl:hidden">[Q]</span>
+            <span className="hidden xl:inline">QUEST [Q]</span>
           </button>
 
           <button
@@ -487,7 +501,7 @@ export function CastleHUD({
           </div>
 
           <div className="min-w-0 text-right text-[10px] font-mono tracking-wider text-muted/90 truncate">
-            WASD gerak · SHIFT lari · Drag putar kamera · [E] buka · [L] lentera · [M] peta · [J] log
+            WASD gerak · SHIFT lari · Drag putar kamera · [E] buka · [Q] quest · [M] peta · [J] log
           </div>
         </div>
 
@@ -503,6 +517,13 @@ export function CastleHUD({
                 className="h-11 w-11 rounded-[2px] gothic-panel text-[11px] font-mono text-gold"
               >
                 MAP
+              </button>
+              <button
+                type="button"
+                onClick={onOpenQuestBoard}
+                className="h-11 w-11 rounded-[2px] gothic-panel text-[11px] font-mono text-gold"
+              >
+                QUEST
               </button>
               {nearChamber && (
                 <button
