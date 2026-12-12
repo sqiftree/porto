@@ -19,7 +19,7 @@ const walk = (x, z) => pushAgainstCastleWalls(x, z, CASTLE_WALLS, CASTLE_OBSTACL
 
 test("pemain berhenti di depan rak, meja, perapian dan alas pameran", () => {
   for (const [x, z] of [
-    [-13.2, -4], [-13.2, -12], [13.2, -4], [13.2, -12], [4.2, -15],
+    [-13.2, -4], [13.2, -4], [13.2, -12], [4.2, -15],
     ...CHAMBERS.map(({ position: [x, , z] }) => [x, z]),
   ]) {
     const [px, pz] = walk(x, z);

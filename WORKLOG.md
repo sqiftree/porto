@@ -147,7 +147,8 @@ Wajah Rani dan Damar yang disetujui kini dipasang oleh `buildExplorer`. Halaman 
 - Gate: tsc OK, lint bersih, 56/56 tes, diff-check OK di container.
 - Commit 61f9979 feat(castle): interior joinery dengan collider satu sumber kebenaran.
 
-## 2026-12-12 inset rak dinding
-- Geser pusat empat kabinet dinding dari `x = ±13.15` ke `x = ±12.98` di `src/data/world.ts` supaya punggung rak (panel dan tiang) tidak lagi menempel/menembus permukaan dalam tembok batu (gap jadi ~0.22 m, sebelumnya ~0.05 m yang tampak menembus dari sudut miring).
-- Sumber tunggal: `CABINETS` dipakai bersama oleh mesh `CastleInterior` dan `CASTLE_OBSTACLES`, jadi collider ikut bergeser konsisten; pemain tetap berhenti di depan rak dan tidak bisa menyusup ke celah belakang.
-- Gate: tsc bersih, lint bersih, seluruh tes node:test lulus (termasuk `interior.test.mjs` rute bebas furnitur dan pemain berhenti di depan rak).
+## 2026-12-12 rak Grand Library: inset dibatalkan, rak barat dihapus
+- Koreksi dari pengguna: jangan geser rak. Inset dibatalkan, posisi `CABINETS` kembali ke `x = ±13.15` (posisi semula).
+- Rak barat Grand Library (`[-13.15, -12]`) yang tampak menembus tembok dihapus, sisanya 3 kabinet.
+- Titik tes `-13.2, -12` dihapus dari `tests/interior.test.mjs` karena rak di koordinat itu sudah tidak ada.
+- Gate: tsc bersih, lint bersih, 76/76 tes node:test lulus.
