@@ -8,6 +8,7 @@ import {
   BLUE_MEDALLIONS,
   CASTLE_WALLS,
   CHAMBERS,
+  CORNER_TOWERS,
   ChamberDef,
   MedallionDef,
 } from "@/data/world";
@@ -534,10 +535,10 @@ export function CastleArchitecture({
       </mesh>
 
       {/* Twin Corner Fortress Towers & Conical Slate Spires */}
-      {[-14, 14].map((tx) => (
-        <group key={`tower-${tx}`} position={[tx, 0, 0]}>
-          <mesh position={[0, 6.5, 0]} castShadow receiveShadow>
-            <cylinderGeometry args={[2.3, 2.6, 13.0, 8]} />
+      {CORNER_TOWERS.map((tower) => (
+        <group key={`tower-${tower.x}`} position={[tower.x, 0, tower.z]}>
+          <mesh position={[0, tower.height / 2, 0]} castShadow receiveShadow>
+            <cylinderGeometry args={[tower.radiusTop, tower.radiusBottom, tower.height, 8]} />
             <meshStandardMaterial
               color="#FFFFFF"
               map={textures.stone?.map || null}

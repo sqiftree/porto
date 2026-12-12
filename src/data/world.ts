@@ -116,15 +116,31 @@ export const FURNITURE = {
 } satisfies Record<string, Footprint>;
 
 export const CABINETS: Footprint[] = [
-  [-13.15, -4, 0.8, 6.1],
-  [13.15, -4, 0.8, 3.4],
+  [-13.15, -5.1, 0.8, 4.4],
+  [13.15, -4.5, 0.8, 3.4],
   [13.15, -12, 0.8, 3.2],
 ];
+
+export const CORNER_TOWERS = [
+  { x: -14, z: 0, radiusTop: 2.3, radiusBottom: 2.6, height: 13.0 },
+  { x: 14, z: 0, radiusTop: 2.3, radiusBottom: 2.6, height: 13.0 },
+] as const;
+
+// Batas fisik menara sudut berbentuk oktagon agar tidak tembus saat di dalam ruang.
+const TOWER_COLLIDERS: Footprint[] = CORNER_TOWERS.flatMap(({ x, z }) => {
+  const side = Math.sign(x);
+  return [
+    [side * 12.8, z - 0.35, 2.4, 1.5],
+    [side * 13.075, z - 1.45, 1.85, 1.1],
+    [side * 13.45, z - 2.175, 1.1, 0.75],
+  ];
+});
 
 export const CASTLE_OBSTACLES: Footprint[] = [
   [-5.4, 7.5, 3.6, 3.6], // Courtyard fountain
   ...Object.values(FURNITURE),
   ...CABINETS,
+  ...TOWER_COLLIDERS,
   // 6 Main Hall Stone Columns
   [-4.2, -2.5, 0.95, 0.95],
   [4.2, -2.5, 0.95, 0.95],

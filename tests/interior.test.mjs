@@ -13,17 +13,35 @@ function load(file) {
   return exports;
 }
 
-const { CHAMBERS, CASTLE_WALLS, CASTLE_OBSTACLES, findWaypointPath } = load("data/world");
+const { CABINETS, CHAMBERS, CASTLE_WALLS, CASTLE_OBSTACLES, CORNER_TOWERS, findWaypointPath } =
+  load("data/world");
 const { pushAgainstCastleWalls, PLAYER_RADIUS } = load("game/castleCollision");
 const walk = (x, z) => pushAgainstCastleWalls(x, z, CASTLE_WALLS, CASTLE_OBSTACLES);
 
-test("pemain berhenti di depan rak, meja, perapian dan alas pameran", () => {
+test("pemain berhenti di depan rak, meja, perapian, menara sudut dan alas pameran", () => {
   for (const [x, z] of [
     [-13.2, -4], [13.2, -4], [13.2, -12], [4.2, -15],
+    [-12.2, -0.8], [-12.6, -1.6], [-13.2, -2.2],
+    [12.2, -0.8], [12.6, -1.6], [13.2, -2.2],
     ...CHAMBERS.map(({ position: [x, , z] }) => [x, z]),
   ]) {
     const [px, pz] = walk(x, z);
     assert.ok(Math.hypot(px - x, pz - z) >= PLAYER_RADIUS, `tembus di ${x}, ${z}`);
+  }
+});
+
+test("rak buku tidak masuk ke dalam dinding tabung menara sudut", () => {
+  for (const [cx, cz, depth, width] of CABINETS) {
+    const outerX = cx + Math.sign(cx) * (depth / 2);
+    const southZ = cz + width / 2;
+    for (const tower of CORNER_TOWERS) {
+      if (Math.sign(tower.x) !== Math.sign(cx)) continue;
+      const distSouthCorner = Math.hypot(outerX - tower.x, southZ - tower.z);
+      assert.ok(
+        distSouthCorner > tower.radiusBottom,
+        `rak di ${cx}, ${cz} menembus menara sudut di ${tower.x}, ${tower.z}`
+      );
+    }
   }
 });
 
