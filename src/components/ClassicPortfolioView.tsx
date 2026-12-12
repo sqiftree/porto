@@ -424,9 +424,9 @@ export function ClassicPortfolioView({
           <span className="cover-frame-inner" />
         </div>
 
-        {/* Masthead: edition line */}
+        {/* Masthead */}
         <div className="cover-masthead">
-          <span className="cover-masthead-left">PORTFOLIO · EDISI 2026</span>
+          <span className="cover-masthead-left">PORTFOLIO</span>
           <span className="cover-masthead-right">
             <span>SURAKARTA, ID</span>
             <span className="cover-masthead-dot" aria-hidden="true">
@@ -508,10 +508,10 @@ export function ClassicPortfolioView({
           <aside
             className="cover-index cover-seq"
             style={{ "--cover-delay": "400ms" } as React.CSSProperties}
-            aria-label="Daftar isi edisi"
+            aria-label="Daftar isi"
           >
             <div className="cover-index-head">
-              <span className="cover-index-title">DI EDISI INI</span>
+              <span className="cover-index-title">DAFTAR ISI</span>
               <span className="cover-index-meta">
                 {String(CHAPTER_WAYPOINTS.length - 1).padStart(2, "0")} BAB
               </span>
