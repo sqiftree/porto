@@ -546,6 +546,8 @@ export function ExplorerController({
     }
 
     const wing = getWingName(pos.x, pos.z);
+    // Musik per area: crossfade tema atmosfer saat pindah sayap kastel.
+    CastleAudio.setArea(wing);
     const nearId = nearChamber ? nearChamber.id : null;
     p.hudTimer -= dt;
 
