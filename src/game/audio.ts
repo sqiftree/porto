@@ -112,32 +112,86 @@ interface Voice {
   gain: GainNode;
 }
 
-class CastleAudioEngine {
+export class CastleAudioEngine {
   private ctx: AudioContext | null = null;
   private enabled = false;
   private masterGain: GainNode | null = null;
+  private masterConnected = false;
 
   private areaKey = "";
   private droneVoices: Voice[] = [];
   private windVoice: { src: AudioBufferSourceNode; gain: GainNode } | null = null;
-  private arpTimer: number | null = null;
+  private arpTimer: ReturnType<typeof setInterval> | null = null;
 
   private ensureContext(): AudioContext | null {
     if (typeof window === "undefined") return null;
     if (!this.ctx) {
       const Ctx =
         window.AudioContext ||
-        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!Ctx) return null;
-      this.ctx = new Ctx();
-      this.masterGain = this.ctx.createGain();
-      this.masterGain.gain.value = 0.35;
-      this.masterGain.connect(this.ctx.destination);
+      try {
+        this.ctx = new Ctx();
+      } catch {
+        this.ctx = null;
+        return null;
+      }
     }
-    if (this.ctx.state === "suspended") {
-      this.ctx.resume().catch(() => {});
+    if (!this.masterGain) {
+      try {
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.value = 0.35;
+        this.masterConnected = false;
+      } catch {
+        this.masterGain = null;
+        return null;
+      }
     }
+    this.wireMaster();
+    this.resumeIfSuspended();
     return this.ctx;
+  }
+
+  /** Sambungkan ulang master ke destination bila sebelumnya terputus. */
+  private wireMaster(): void {
+    if (!this.ctx || !this.masterGain || this.masterConnected) return;
+    try {
+      this.masterGain.connect(this.ctx.destination);
+      this.masterConnected = true;
+    } catch {
+      // abaikan: context mungkin sudah tertutup
+    }
+  }
+
+  /**
+   * AudioContext bisa lahir dalam keadaan "suspended" (kebijakan autoplay).
+   * Saat resume selesai, arpeggio yang tertunda dijadwalkan ulang agar tidak
+   * ada pola yang "hilang" hanya karena clock belum berjalan.
+   */
+  private resumeIfSuspended(): void {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== "suspended" || typeof ctx.resume !== "function") return;
+    try {
+      const pending = ctx.resume();
+      if (pending && typeof pending.then === "function") {
+        pending
+          .then(() => this.rescheduleArpAfterResume())
+          .catch(() => {
+            // resume ditolak sampai ada gesture pengguna; biarkan apa adanya
+          });
+      }
+    } catch {
+      // resume sinkron gagal; abaikan
+    }
+  }
+
+  private rescheduleArpAfterResume(): void {
+    if (!this.enabled || !this.ctx || this.ctx.state !== "running") return;
+    const theme = themeForKey(this.areaKey || DEFAULT_THEME_KEY);
+    if (!theme.arp) return;
+    // Mulai ulang supaya nada pertama langsung berbunyi setelah resume,
+    // bukan menunggu satu interval penuh.
+    this.startArp(this.ctx, theme.arp);
   }
 
   public isEnabled(): boolean {
@@ -145,11 +199,30 @@ class CastleAudioEngine {
   }
 
   public setEnabled(next: boolean): void {
+    if (next === this.enabled) return;
     this.enabled = next;
     if (next) {
       this.startAreaTheme(this.areaKey || DEFAULT_THEME_KEY);
     } else {
       this.stopAreaTheme();
+      this.muteMaster();
+    }
+  }
+
+  /**
+   * Putuskan master lama dari destination. Semua node yang masih mengantre
+   * (SFX panjang, arpeggio, ekor drone) ikut senyap, lalu master baru
+   * dibuat saat audio diaktifkan kembali.
+   */
+  private muteMaster(): void {
+    const master = this.masterGain;
+    this.masterGain = null;
+    this.masterConnected = false;
+    if (!master) return;
+    try {
+      master.disconnect();
+    } catch {
+      // abaikan: node mungkin sudah terputus
     }
   }
 
@@ -174,20 +247,31 @@ class CastleAudioEngine {
     const fade = 1.4;
     const master = this.masterGain;
 
-    this.crossfadeOutVoices(now, fade);
+    try {
+      this.crossfadeOutVoices(now, fade);
 
-    // Wind layer
-    this.windVoice = this.buildWind(ctx, master, theme.wind, now, fade);
+      // Wind layer
+      this.windVoice = this.buildWind(ctx, master, theme.wind, now, fade);
 
-    // Drone chord layer
-    this.droneVoices = theme.drone.map((freq, i) =>
-      this.buildDrone(ctx, master, freq, theme.droneTypes[i] ?? "sine", theme.filterFreq, now, fade)
-    );
+      // Drone chord layer
+      this.droneVoices = theme.drone.map((freq, i) =>
+        this.buildDrone(ctx, master, freq, theme.droneTypes[i] ?? "sine", theme.filterFreq, now, fade)
+      );
 
-    // Melodic arpeggio layer
-    this.stopArp();
-    if (theme.arp) {
-      this.startArp(ctx, master, theme.arp);
+      // Melodic arpeggio layer
+      this.stopArp();
+      if (theme.arp) {
+        this.startArp(ctx, theme.arp);
+      }
+    } catch {
+      // Audio rusak atau ditolak browser tidak boleh menghentikan game.
+      this.stopArp();
+      try {
+        this.crossfadeOutVoices(ctx.currentTime, 0.05);
+      } catch {
+        this.droneVoices = [];
+        this.windVoice = null;
+      }
     }
   }
 
@@ -250,81 +334,116 @@ class CastleAudioEngine {
   }
 
   private crossfadeOutVoices(now: number, fade: number): void {
+    const stopAt = now + fade + 0.1;
     for (const v of this.droneVoices) {
       try {
         v.gain.gain.cancelScheduledValues(now);
         v.gain.gain.setValueAtTime(v.gain.gain.value, now);
         v.gain.gain.linearRampToValueAtTime(0.0001, now + fade);
-        v.osc.stop(now + fade + 0.1);
+        v.osc.stop(stopAt);
+        v.osc.onended = () => {
+          try {
+            v.osc.disconnect();
+            v.gain.disconnect();
+          } catch {
+            // abaikan
+          }
+        };
       } catch {
-        // ignore
+        // abaikan
       }
     }
     this.droneVoices = [];
 
     if (this.windVoice) {
-      try {
-        this.windVoice.gain.gain.cancelScheduledValues(now);
-        this.windVoice.gain.gain.setValueAtTime(this.windVoice.gain.gain.value, now);
-        this.windVoice.gain.gain.linearRampToValueAtTime(0.0001, now + fade);
-        this.windVoice.src.stop(now + fade + 0.1);
-      } catch {
-        // ignore
-      }
+      const wind = this.windVoice;
       this.windVoice = null;
+      try {
+        wind.gain.gain.cancelScheduledValues(now);
+        wind.gain.gain.setValueAtTime(wind.gain.gain.value, now);
+        wind.gain.gain.linearRampToValueAtTime(0.0001, now + fade);
+        wind.src.stop(stopAt);
+        wind.src.onended = () => {
+          try {
+            wind.src.disconnect();
+            wind.gain.disconnect();
+          } catch {
+            // abaikan
+          }
+        };
+      } catch {
+        // abaikan
+      }
     }
   }
 
-  private startArp(
-    ctx: AudioContext,
-    master: GainNode,
-    arp: NonNullable<AreaTheme["arp"]>
-  ): void {
+  private startArp(ctx: AudioContext, arp: NonNullable<AreaTheme["arp"]>): void {
+    // Jangan menumpuk timer ganda untuk pola yang sama.
+    this.stopArp();
     let step = 0;
     const tick = () => {
-      if (!this.enabled || !this.ctx) return;
-      this.playArpNote(ctx, master, arp.freqs[step % arp.freqs.length], arp.type, arp.gain, arp.decay);
+      if (!this.enabled || this.ctx !== ctx) return;
+      // Saat context suspended clock berhenti; menumpuk nada hanya akan
+      // meledak serentak ketika resume. Lewati sampai state "running".
+      if (ctx.state !== "running") return;
+      this.playArpNote(ctx, arp.freqs[step % arp.freqs.length], arp.type, arp.gain, arp.decay);
       step++;
     };
-    tick();
-    this.arpTimer = window.setInterval(tick, arp.interval * 1000);
+    if (ctx.state === "running") {
+      tick();
+    }
+    // Timer tetap hidup saat suspended tetapi tick tidak menjadwalkan nada.
+    // Dengan begitu transisi state ke "running" tetap pulih walau promise
+    // resume tidak pernah diselesaikan oleh browser.
+    this.arpTimer = setInterval(tick, arp.interval * 1000);
   }
 
   private playArpNote(
     ctx: AudioContext,
-    master: GainNode,
     freq: number,
     type: OscillatorType,
     gain: number,
     decay: number
   ): void {
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = type;
-    osc.frequency.value = freq;
-    g.gain.setValueAtTime(0.0001, now);
-    g.gain.linearRampToValueAtTime(gain, now + 0.03);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + decay);
-    osc.connect(g);
-    g.connect(master);
-    osc.start(now);
-    osc.stop(now + decay + 0.1);
+    const master = this.masterGain;
+    if (!master) return;
+    try {
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(gain, now + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + decay);
+      osc.connect(g);
+      g.connect(master);
+      osc.start(now);
+      osc.stop(now + decay + 0.1);
+      osc.onended = () => {
+        try {
+          osc.disconnect();
+          g.disconnect();
+        } catch {
+          // abaikan
+        }
+      };
+    } catch {
+      // abaikan satu nada yang gagal; pola lain tetap berjalan
+    }
   }
 
   private stopArp(): void {
     if (this.arpTimer !== null) {
-      window.clearInterval(this.arpTimer);
+      clearInterval(this.arpTimer);
       this.arpTimer = null;
     }
   }
 
   private stopAreaTheme(): void {
     this.stopArp();
-    if (this.droneVoices.length || this.windVoice) {
-      const now = this.ctx?.currentTime ?? 0;
-      this.crossfadeOutVoices(now, 0.3);
-    }
+    const now = this.ctx?.currentTime ?? 0;
+    this.crossfadeOutVoices(now, 0.3);
   }
 
   public playFootstep(outdoors: boolean): void {
