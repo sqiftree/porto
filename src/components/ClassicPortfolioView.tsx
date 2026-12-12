@@ -20,6 +20,7 @@ import {
   X,
 } from "lucide-react";
 import { Project, projectsData } from "@/data/projects";
+import { PortfolioQuestBoard } from "@/components/PortfolioQuestBoard";
 import { capabilityRadarData } from "@/data/skills";
 import { experienceData } from "@/data/experience";
 import { qaMetrics, testCasesData } from "@/data/qa-report";
@@ -862,6 +863,8 @@ export function ClassicPortfolioView({
           </div>
         )}
       </section>
+
+      <PortfolioQuestBoard />
 
       {/* ─── CHAPTER III: ARSENAL TEKNIS ───────────────────────────────── */}
       <section id="skills" className="py-24 max-w-6xl mx-auto px-5 sm:px-6 border-t border-gold/15">
