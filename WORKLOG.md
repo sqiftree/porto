@@ -141,3 +141,8 @@ Kamera pengamat jauh yang menempatkan bidikan pada `(pos + 6.5, 11.5, pos + 9.5)
 ## 8. Wajah penjelajah
 
 Wajah Rani dan Damar yang disetujui kini dipasang oleh `buildExplorer`. Halaman pratinjau dan karakter yang dimainkan di kastel memakai model yang sama.
+
+## 2026-12-12 interior kesatria
+- Perbaiki rak nabrak: hapus bookshelf lama Chamber 3, hapus workbench Atelier lama, naikkan blueprint/tablet/POS ke meja joinery baru (top y 0.9).
+- Gate: tsc OK, lint bersih, 56/56 tes, diff-check OK di container.
+- Commit 61f9979 feat(castle): interior joinery dengan collider satu sumber kebenaran.
