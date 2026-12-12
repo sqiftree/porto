@@ -53,6 +53,7 @@ export const AREA_THEMES: Record<string, AreaTheme> = {
     drone: [146.83, 174.61, 220.0],
     droneTypes: ["sine", "sine", "sine"],
     filterFreq: 520,
+    arp: { freqs: [293.66, 349.23, 440.0], interval: 1.8, type: "sine", gain: 0.05, decay: 1.3 },
   },
   "GRAND MAIN HALL": {
     label: "Aula Utama",
@@ -60,6 +61,7 @@ export const AREA_THEMES: Record<string, AreaTheme> = {
     drone: [73.42, 110.0, 146.83],
     droneTypes: ["triangle", "sine", "sine"],
     filterFreq: 420,
+    arp: { freqs: [146.83, 174.61], interval: 3.2, type: "triangle", gain: 0.045, decay: 2.2 },
   },
   "CLOCKWORK OBSERVATORY": {
     label: "Observatorium Jam",
@@ -75,6 +77,7 @@ export const AREA_THEMES: Record<string, AreaTheme> = {
     drone: [98.0, 146.83, 233.08],
     droneTypes: ["sine", "sine", "sine"],
     filterFreq: 360,
+    arp: { freqs: [523.25, 659.25, 587.33], interval: 1.4, type: "sine", gain: 0.04, decay: 1.0 },
   },
   "ARTISAN ATELIER": {
     label: "Atelier Perajin",
@@ -98,10 +101,42 @@ export const AREA_THEMES: Record<string, AreaTheme> = {
     drone: [116.54, 174.61, 293.66],
     droneTypes: ["sine", "sine", "sine"],
     filterFreq: 600,
+    arp: { freqs: [349.23, 466.16, 523.25], interval: 1.1, type: "triangle", gain: 0.045, decay: 0.8 },
   },
 };
 
 export const DEFAULT_THEME_KEY = "GRAND MAIN HALL";
+
+/**
+ * Area tempat pemain mendarat setelah gerbang masuk. Tema ini yang harus
+ * berbunyi sejak gestur pertama, bukan tema aula yang hanya terdengar saat
+ * pemain berjalan ke koridor tengah.
+ */
+export const INITIAL_AREA_KEY = "CASTLE COURTYARD";
+
+export const AUDIO_MUTED_STORAGE_KEY = "castle-audio-muted";
+
+type PreferenceStore = Pick<Storage, "getItem" | "setItem"> | null | undefined;
+
+/** Baca preferensi mute tanpa pernah melempar bila storage diblokir. */
+export function readAudioMuted(store?: PreferenceStore): boolean {
+  try {
+    const target = store ?? (typeof window !== "undefined" ? window.localStorage : null);
+    return target?.getItem(AUDIO_MUTED_STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/** Simpan preferensi mute agar pilihan pemain bertahan antar kunjungan. */
+export function writeAudioMuted(muted: boolean, store?: PreferenceStore): void {
+  try {
+    const target = store ?? (typeof window !== "undefined" ? window.localStorage : null);
+    target?.setItem(AUDIO_MUTED_STORAGE_KEY, muted ? "1" : "0");
+  } catch {
+    // storage penuh atau diblokir: preferensi cukup berlaku untuk sesi ini
+  }
+}
 
 function themeForKey(key: string): AreaTheme {
   return AREA_THEMES[key] ?? AREA_THEMES[DEFAULT_THEME_KEY];
@@ -118,7 +153,7 @@ export class CastleAudioEngine {
   private masterGain: GainNode | null = null;
   private masterConnected = false;
 
-  private areaKey = "";
+  private areaKey = INITIAL_AREA_KEY;
   private droneVoices: Voice[] = [];
   private windVoice: { src: AudioBufferSourceNode; gain: GainNode } | null = null;
   private arpTimer: ReturnType<typeof setInterval> | null = null;
@@ -140,7 +175,7 @@ export class CastleAudioEngine {
     if (!this.masterGain) {
       try {
         this.masterGain = this.ctx.createGain();
-        this.masterGain.gain.value = 0.35;
+        this.masterGain.gain.value = 0.55;
         this.masterConnected = false;
       } catch {
         this.masterGain = null;
@@ -198,15 +233,34 @@ export class CastleAudioEngine {
     return this.enabled;
   }
 
-  public setEnabled(next: boolean): void {
-    if (next === this.enabled) return;
-    this.enabled = next;
-    if (next) {
-      this.startAreaTheme(this.areaKey || DEFAULT_THEME_KEY);
-    } else {
-      this.stopAreaTheme();
-      this.muteMaster();
+  /**
+   * Panggil dari gestur pengguna pertama (klik atau tombol Enter). Browser
+   * hanya mengizinkan AudioContext berbunyi setelah gestur, jadi unlock
+   * memastikan context resume dan tema area saat ini langsung dibangun.
+   * Aman dipanggil berkali-kali: voice yang sudah ada tidak digandakan.
+   */
+  public unlock(): void {
+    this.enabled = true;
+    if (!this.ctx || !this.masterGain || this.droneVoices.length === 0) {
+      this.startAreaTheme(this.areaKey || INITIAL_AREA_KEY);
+      return;
     }
+    this.wireMaster();
+    this.resumeIfSuspended();
+    if (this.ctx.state === "running" && this.arpTimer === null) {
+      this.rescheduleArpAfterResume();
+    }
+  }
+
+  public setEnabled(next: boolean): void {
+    if (next) {
+      this.unlock();
+      return;
+    }
+    if (!this.enabled) return;
+    this.enabled = false;
+    this.stopAreaTheme();
+    this.muteMaster();
   }
 
   /**
@@ -244,7 +298,7 @@ export class CastleAudioEngine {
     if (!ctx || !this.masterGain) return;
     const theme = themeForKey(key);
     const now = ctx.currentTime;
-    const fade = 1.4;
+    const fade = 1.8;
     const master = this.masterGain;
 
     try {
@@ -325,7 +379,7 @@ export class CastleAudioEngine {
     lp.type = "lowpass";
     lp.frequency.value = filterFreq;
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(0.03 / Math.cbrt(freq / 73), now + fade);
+    gain.gain.linearRampToValueAtTime(0.06 / Math.cbrt(freq / 73), now + fade);
     osc.connect(lp);
     lp.connect(gain);
     gain.connect(master);

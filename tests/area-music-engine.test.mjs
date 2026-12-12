@@ -210,7 +210,7 @@ test("sakelar audio idempoten: toggle ganda tidak menggandakan voice atau master
   engine.setEnabled(true);
   engine.setEnabled(true);
 
-  assert.equal(ctx.oscillators.length, 3, "tema default harus tiga drone, bukan enam");
+  assert.equal(ctx.oscillators.length, 4, "tiga drone dan satu nada pembuka pelataran");
   assert.equal(ctx.sources.length, 1, "angin hanya satu sumber");
   const firstMaster = latestMaster(ctx);
   assert.ok(firstMaster, "master gain harus terhubung ke destination");
@@ -343,10 +343,12 @@ test("perpindahan area membersihkan timer arp dan memutus voice lama", async () 
   const afterSwitch = ctx.oscillators.length;
   engine.setArea("GRAND LIBRARY");
   assert.equal(ctx.oscillators.length, afterSwitch, "area sama tidak membangun voice baru");
-  mock.timers.tick(5_000);
+  mock.timers.tick(1_399);
+  assert.equal(ctx.oscillators.length, afterSwitch, "atelier berhenti sebelum ketukan perpustakaan");
+  mock.timers.tick(1);
   assert.equal(
     ctx.oscillators.length,
-    afterSwitch,
+    afterSwitch + 1,
     "timer arp area lama harus dibersihkan, bukan terus berbunyi"
   );
 

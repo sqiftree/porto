@@ -54,10 +54,11 @@ test("puzzle cues connect to the master and schedule finite notes", () => {
   assert.equal(voices.length, count);
 });
 
-test("puzzle cues do not interrupt gameplay when oscillator creation fails", () => {
+test("puzzle cues do not interrupt gameplay when oscillator creation fails", (t) => {
   const { Context } = fakeContext();
   const audio = loadAudio({ AudioContext: Context });
   audio.setEnabled(true);
+  t.after(() => audio.setEnabled(false));
   Context.prototype.createOscillator = () => { throw new Error("Audio unavailable"); };
   for (const method of [...methods, "playQuestComplete"]) assert.doesNotThrow(() => audio[method]());
 });
