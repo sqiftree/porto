@@ -22,6 +22,7 @@ import { CameraMode, ExplorerController, TouchInputState } from "./ExplorerContr
 import { CastleCinematic } from "./CastleCinematic";
 import { CastleHUD } from "./CastleHUD";
 import { CastleMapModal } from "./CastleMapModal";
+import { CastleQuestBoardModal } from "./CastleQuestBoardModal";
 import { LabyrinthMiniGame } from "./LabyrinthMiniGame";
 import { CodexModal } from "@/components/CodexModal";
 import { CastleAudio } from "./audio";
@@ -82,6 +83,7 @@ export default function CastleGameRoot({
   const [audioOn, setAudioOn] = useState(false);
   const [journalOpen, setJournalOpen] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
+  const [questBoardOpen, setQuestBoardOpen] = useState(false);
   const [labyrinthOpen, setLabyrinthOpen] = useState(false);
   const [activePanel, setActivePanel] = useState<Exclude<PanelType, "labyrinth"> | null>(null);
   const [autoWalkTargetId, setAutoWalkTargetId] = useState<string | null>(null);
@@ -192,7 +194,7 @@ export default function CastleGameRoot({
     toastTimerRef.current = setTimeout(() => setToastMessage(null), 3200);
   }, []);
 
-  const anyModalOpen = mapOpen || labyrinthOpen || activePanel !== null || projectModalOpen;
+  const anyModalOpen = mapOpen || labyrinthOpen || activePanel !== null || projectModalOpen || questBoardOpen;
 
   const handleOpenChamber = useCallback(
     (chamber: ChamberDef) => {
@@ -313,14 +315,16 @@ export default function CastleGameRoot({
       if (phase === "play" && !activePanel && !labyrinthOpen && !projectModalOpen) {
         if (e.key === "m" || e.key === "M") {
           setMapOpen((v) => !v);
-        } else if ((e.key === "j" || e.key === "J") && !mapOpen) {
+        } else if (e.key === "q" || e.key === "Q") {
+          setQuestBoardOpen((v) => !v);
+        } else if ((e.key === "j" || e.key === "J") && !mapOpen && !questBoardOpen) {
           setJournalOpen((v) => !v);
         }
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [phase, hasSavedProgress, activePanel, labyrinthOpen, projectModalOpen, mapOpen, handleStartAdventure]);
+  }, [phase, hasSavedProgress, activePanel, labyrinthOpen, projectModalOpen, mapOpen, questBoardOpen, handleStartAdventure]);
 
   return (
     <div className="fixed inset-0 z-[40] bg-obsidian text-parchment overflow-hidden select-none">
@@ -572,6 +576,7 @@ export default function CastleGameRoot({
             onToggleJournal={() => setJournalOpen((v) => !v)}
             onToggleAudio={handleToggleAudio}
             onOpenMap={() => setMapOpen(true)}
+            onOpenQuestBoard={() => setQuestBoardOpen(true)}
             onSwitchToClassic={onSwitchToClassic}
             onTouchUpdate={(patch) => {
               touchInputRef.current = { ...touchInputRef.current, ...patch };
@@ -589,6 +594,11 @@ export default function CastleGameRoot({
             onSelectChamber={(id) => {
               setAutoWalkTargetId(id);
             }}
+          />
+
+          <CastleQuestBoardModal
+            open={questBoardOpen}
+            onClose={() => setQuestBoardOpen(false)}
           />
 
           <LabyrinthMiniGame
