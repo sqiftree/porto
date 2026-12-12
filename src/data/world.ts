@@ -102,17 +102,30 @@ export const CASTLE_WALLS: [number, number, number, number][] = [
   [10, -8, 8.0, 0.45],
 ];
 
-/**
- * Solid prop & column AABB obstacles: [centerX, centerZ, widthX, depthZ]
- * Checked for player movement & auto-walk routing (camera sweep uses CASTLE_WALLS only).
- */
-export const CASTLE_OBSTACLES: [number, number, number, number][] = [
-  // Courtyard Frozen Fountain
-  [-5.4, 7.5, 3.6, 3.6],
-  // Central Clockwork Labyrinth Pedestal
-  [0, -6.2, 1.35, 1.35],
-  // Main Hall Raised Dais & Lectern back edge
-  [0, -13.9, 4.8, 2.0],
+// Satu denah untuk model dan batas fisik: pusat X/Z, lebar, kedalaman.
+type Footprint = [number, number, number, number];
+export const FURNITURE = {
+  dais: [0, -13.5, 4.8, 2.6],
+  fireplace: [4.2, -15.2, 2.6, 0.8],
+  labyrinth: [0, -6.2, 1.35, 1.35],
+  skills: [-11, -3.5, 1.14, 1.14],
+  uav: [-11.2, -12.8, 2.9, 1.15],
+  projects: [11, -12.6, 2.85, 1.4],
+  experience: [11.2, -5, 2.35, 1.3],
+  contact: [11.2, -1.6, 1.95, 0.95],
+} satisfies Record<string, Footprint>;
+
+export const CABINETS: Footprint[] = [
+  [-13.15, -4, 0.8, 6.1],
+  [-13.15, -12, 0.8, 3.2],
+  [13.15, -4, 0.8, 3.4],
+  [13.15, -12, 0.8, 3.2],
+];
+
+export const CASTLE_OBSTACLES: Footprint[] = [
+  [-5.4, 7.5, 3.6, 3.6], // Courtyard fountain
+  ...Object.values(FURNITURE),
+  ...CABINETS,
   // 6 Main Hall Stone Columns
   [-4.2, -2.5, 0.95, 0.95],
   [4.2, -2.5, 0.95, 0.95],

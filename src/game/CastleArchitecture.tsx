@@ -14,7 +14,8 @@ import {
 import {
   getBlueprintTexture,
   getCobbleTextures,
-  getCrimsonCarpetTexture,
+  getColumnTextures,
+  getCrimsonCarpetTextures,
   getDarkWoodTextures,
   getMarbleFloorTextures,
   getSnowCourtyardTextures,
@@ -22,6 +23,7 @@ import {
   getStoneWallTextures,
   getTelemetryScreenTexture,
 } from "./textures";
+import { CastleInterior } from "./CastleInterior";
 
 interface CastleArchitectureProps {
   playerPosRef: React.MutableRefObject<THREE.Vector3>;
@@ -85,10 +87,11 @@ export function CastleArchitecture({
   const textures = useMemo(() => {
     return {
       stone: getStoneWallTextures(3, 2),
+      column: getColumnTextures(),
       snow: getSnowCourtyardTextures(8, 8),
       cobble: getCobbleTextures(1, 9),
       marble: getMarbleFloorTextures(7, 5),
-      carpet: getCrimsonCarpetTexture(),
+      carpet: getCrimsonCarpetTextures(),
       wood: getDarkWoodTextures(2, 2),
       stainedGlass: getStainedGlassTexture(),
       gcsScreen: getTelemetryScreenTexture(),
@@ -687,10 +690,16 @@ export function CastleArchitecture({
         <planeGeometry args={[2.6, 14.4]} />
         <meshStandardMaterial
           color="#FFFFFF"
-          map={textures.carpet || null}
+          map={textures.carpet?.map || null}
+          bumpMap={textures.carpet?.bumpMap || null}
+          bumpScale={0.012}
           roughness={0.85}
         />
       </mesh>
+
+      {/* Shared interior joinery: panelling, cabinets, desks and lancets all
+          read their footprint from world.ts so meshes match the colliders */}
+      <CastleInterior />
 
       {/* Castle Vaulted Ceiling & Oak Beams */}
       <mesh rotation-x={Math.PI / 2} position={[0, 6.4, -8]}>
@@ -700,7 +709,12 @@ export function CastleArchitecture({
       {[-12, -8, -4, 0].map((bz) => (
         <mesh key={`beam-${bz}`} position={[0, 6.15, bz]}>
           <boxGeometry args={[28, 0.42, 0.35]} />
-          <meshStandardMaterial color="#FFFFFF" map={textures.wood?.map || null} roughness={0.8} />
+          <meshStandardMaterial
+            map={textures.wood?.map || null}
+            bumpMap={textures.wood?.bumpMap || null}
+            bumpScale={0.012}
+            roughness={0.8}
+          />
         </mesh>
       ))}
 
@@ -750,7 +764,13 @@ export function CastleArchitecture({
           </mesh>
           <mesh position={[0, 3.2, 0]} castShadow receiveShadow>
             <cylinderGeometry args={[0.32, 0.38, 5.4, 12]} />
-            <meshStandardMaterial color="#F2EEE6" map={textures.stone?.map || null} roughness={0.8} />
+            <meshStandardMaterial
+              color="#F2EEE6"
+              map={textures.column?.map || null}
+              bumpMap={textures.column?.bumpMap || null}
+              bumpScale={0.035}
+              roughness={0.8}
+            />
           </mesh>
           <mesh position={[0, 6.0, 0]}>
             <boxGeometry args={[0.95, 0.45, 0.95]} />
@@ -842,13 +862,8 @@ export function CastleArchitecture({
 
       {/* ─── CHAMBER 2: CLOCKWORK OBSERVATORY (UAV & MAVLink GCS) ───────── */}
       <group position={[-11.2, 0, -12.8]}>
-        {/* Curved GCS Desk */}
-        <mesh position={[0, 0.55, 0]} castShadow receiveShadow>
-          <boxGeometry args={[3.0, 0.08, 1.1]} />
-          <meshStandardMaterial color="#FFFFFF" map={textures.wood?.map || null} />
-        </mesh>
-        {/* Dual MAVLink Telemetry Screens */}
-        <group position={[0, 0.96, -0.2]}>
+        {/* Dual MAVLink Telemetry Screens, raised onto the joinery desk */}
+        <group position={[0, 1.06, -0.2]}>
           <mesh position={[-0.65, 0, 0]} rotation-y={0.2}>
             <boxGeometry args={[1.05, 0.65, 0.05]} />
             <meshStandardMaterial color="#11151E" metalness={0.6} />
@@ -878,7 +893,7 @@ export function CastleArchitecture({
         </group>
 
         {/* Suspended Fixed-Wing Narash BUV Aircraft */}
-        <group ref={uavRef} position={[0.2, 2.55, 0.8]} rotation-y={0.45}>
+        <group ref={uavRef} position={[0.2, 2.65, 0.8]} rotation-y={0.45}>
           {/* Fuselage */}
           <mesh rotation-x={Math.PI / 2} castShadow>
             <cylinderGeometry args={[0.09, 0.05, 1.8, 12]} />
@@ -919,26 +934,7 @@ export function CastleArchitecture({
 
       {/* ─── CHAMBER 3: GRAND LIBRARY (Technical Skills) ─────────────────── */}
       <group position={[-11.0, 0, -3.5]}>
-        {/* Towering Mahogany Bookshelves against West Wall */}
-        {[-0.75, -2.85].map((bz, idx) => (
-          <group key={`shelf-${idx}`} position={[-2.2, 1.8, bz]}>
-            <mesh castShadow receiveShadow>
-              <boxGeometry args={[0.6, 3.6, 2.4]} />
-              <meshStandardMaterial color="#FFFFFF" map={textures.wood?.map || null} roughness={0.8} />
-            </mesh>
-            {/* Colored book spine bands */}
-            {[0.8, 1.6, 2.4, 3.1].map((by, bi) => (
-              <mesh key={`books-${bi}`} position={[0.25, by - 1.8, 0]}>
-                <boxGeometry args={[0.18, 0.36, 2.1]} />
-                <meshStandardMaterial
-                  color={bi % 2 === 0 ? "#6D1D24" : "#263B4D"}
-                  roughness={0.75}
-                />
-              </mesh>
-            ))}
-          </group>
-        ))}
-        {/* Astrolabe & Glowing Knowledge Orb */}
+        {/* Astrolabe & Glowing Knowledge Orb (shelves now come from CastleInterior) */}
         <mesh position={[0, 0.55, 0]} castShadow>
           <cylinderGeometry args={[0.45, 0.55, 1.1, 10]} />
           <meshStandardMaterial color="#FFFFFF" map={textures.wood?.map || null} />
@@ -958,22 +954,18 @@ export function CastleArchitecture({
 
       {/* ─── CHAMBER 4: ARTISAN ATELIER (Software Projects) ──────────────── */}
       <group position={[11.0, 0, -12.6]}>
-        {/* Drafting Blueprint Workbench */}
-        <mesh position={[0, 0.55, 0]} castShadow receiveShadow>
-          <boxGeometry args={[3.0, 0.1, 1.4]} />
-          <meshStandardMaterial color="#FFFFFF" map={textures.wood?.map || null} />
-        </mesh>
-        <mesh position={[0, 0.61, 0]} rotation-x={-Math.PI / 2}>
+        {/* Blueprint, tablet & POS now sit on the CastleInterior joinery desk */}
+        <mesh position={[0, 0.965, 0]} rotation-x={-Math.PI / 2}>
           <planeGeometry args={[1.5, 1.0]} />
           <meshStandardMaterial map={textures.blueprint || null} roughness={0.6} />
         </mesh>
         {/* TapClinic Anamnesis Tablet Pedestal */}
-        <mesh position={[-1.0, 0.8, 0.25]} rotation-x={-0.35}>
+        <mesh position={[-1.0, 1.15, 0.25]} rotation-x={-0.35}>
           <boxGeometry args={[0.22, 0.4, 0.03]} />
           <meshStandardMaterial color="#11151E" emissive="#6D44B8" emissiveIntensity={0.8} />
         </mesh>
         {/* Bingilo POS Terminal */}
-        <mesh position={[1.0, 0.82, -0.2]} rotation-x={-0.25}>
+        <mesh position={[1.0, 1.17, -0.2]} rotation-x={-0.25}>
           <boxGeometry args={[0.55, 0.36, 0.05]} />
           <meshStandardMaterial color="#11151E" emissive="#C8A252" emissiveIntensity={0.55} />
         </mesh>
