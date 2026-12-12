@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mat, add, cyl, boxG, sph, capG, loft, wedge, inst, lantern } from './geo.mjs';
 import { makeBody, Y } from './body.mjs';
+import { mantle } from './mantle.mjs';
 
 export function buildA(cfg) {
   const { group, head, arms, legs } = makeBody(cfg, { R: -0.16, L: -0.05 });
@@ -132,6 +133,16 @@ export function buildA(cfg) {
     hairM, [0, 0.012, 0.002], [0, 0, 0], [1.02, 1.10, 0.99]);
   add(head, sph(0.040, 8, 6), hairM, [-0.062, 0.052, 0.058], [0.2, 0, 0], [0.85, 0.75, 0.8]);
   add(head, sph(0.034, 8, 6), hairM, [0.060, 0.048, 0.056], [0.2, 0, 0], [0.85, 0.7, 0.8]);
+
+  /* --------------------------------------------------------------- mantle */
+  // tailored shoulder mantle over the cloak: short, open front, brass hem
+  mantle(cfg, {
+    parent: out, tag: 'mantle-rani', cloth: cfg.coatDark,
+    top: 1.488, hem: 1.245,
+    rTop: 0.150, rShoulder: 0.226, rMid: 0.258, rHem: 0.272,
+    gap: 0.95, clasp: false,
+    crest: 'compass', badgeX: -0.155, badgeY: 1.398, badgeZ: 0.120,
+  });
 
   /* ---------------------------------------------------------------- hands */
   // right hand carries the lantern, forearm slightly forward
