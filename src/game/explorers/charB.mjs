@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mat, add, cyl, boxG, sph, capG, loft, wedge, plate, inst, lantern } from './geo.mjs';
 import { makeBody, Y } from './body.mjs';
+import { mantle } from './mantle.mjs';
 
 /* B: fitted field jacket, no cloak. Compact silhouette, utility straps,
    mid-calf laced boots, short hair, lamp in the left hand. */
@@ -132,6 +133,16 @@ export function buildB(cfg) {
   add(head, new THREE.TorusGeometry(0.0985, 0.009, 5, 18), leatherDk, [0, 0.052, 0.006], [Math.PI / 2 - 0.14, 0, 0], [1.02, 1.0, 1]);
   // sideburns
   for (const s of [-1, 1]) add(head, boxG(0.014, 0.048, 0.020), hairM, [0.090 * s, -0.006, 0.010]);
+
+  /* --------------------------------------------------------------- mantle */
+  // shorter shoulder mantle, high brass clasp, relic badge on the free side
+  mantle(cfg, {
+    parent: out, tag: 'mantle-damar', cloth: cfg.lining,
+    top: 1.478, hem: 1.302,
+    rTop: 0.142, rShoulder: 0.215, rMid: 0.238, rHem: 0.246,
+    gap: 0.85, clasp: true,
+    crest: 'relic', badgeX: 0.145, badgeY: 1.365, badgeZ: 0.122,
+  });
 
   /* ---------------------------------------------------------------- hands */
   // left hand holds the lamp slightly forward and above hip height
