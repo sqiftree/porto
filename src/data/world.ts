@@ -116,10 +116,10 @@ export const FURNITURE = {
 } satisfies Record<string, Footprint>;
 
 export const CABINETS: Footprint[] = [
-  [-13.15, -4, 0.8, 6.1],
-  [-13.15, -12, 0.8, 3.2],
-  [13.15, -4, 0.8, 3.4],
-  [13.15, -12, 0.8, 3.2],
+  [-12.98, -4, 0.8, 6.1],
+  [-12.98, -12, 0.8, 3.2],
+  [12.98, -4, 0.8, 3.4],
+  [12.98, -12, 0.8, 3.2],
 ];
 
 export const CASTLE_OBSTACLES: Footprint[] = [

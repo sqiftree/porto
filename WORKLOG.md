@@ -146,3 +146,8 @@ Wajah Rani dan Damar yang disetujui kini dipasang oleh `buildExplorer`. Halaman 
 - Perbaiki rak nabrak: hapus bookshelf lama Chamber 3, hapus workbench Atelier lama, naikkan blueprint/tablet/POS ke meja joinery baru (top y 0.9).
 - Gate: tsc OK, lint bersih, 56/56 tes, diff-check OK di container.
 - Commit 61f9979 feat(castle): interior joinery dengan collider satu sumber kebenaran.
+
+## 2026-12-12 inset rak dinding
+- Geser pusat empat kabinet dinding dari `x = ±13.15` ke `x = ±12.98` di `src/data/world.ts` supaya punggung rak (panel dan tiang) tidak lagi menempel/menembus permukaan dalam tembok batu (gap jadi ~0.22 m, sebelumnya ~0.05 m yang tampak menembus dari sudut miring).
+- Sumber tunggal: `CABINETS` dipakai bersama oleh mesh `CastleInterior` dan `CASTLE_OBSTACLES`, jadi collider ikut bergeser konsisten; pemain tetap berhenti di depan rak dan tidak bisa menyusup ke celah belakang.
+- Gate: tsc bersih, lint bersih, seluruh tes node:test lulus (termasuk `interior.test.mjs` rute bebas furnitur dan pemain berhenti di depan rak).
