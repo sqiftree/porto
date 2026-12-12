@@ -239,21 +239,20 @@ class CastleAudioEngine {
   }
 
   public playQuestComplete(): void {
-    if (!this.enabled) return;
-    const ctx = this.ensureContext();
-    if (!ctx || !this.masterGain) return;
-    const now = ctx.currentTime;
-    [293.66, 349.23, 440, 587.33].forEach((f, i) => {
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(f, now + i * 0.11);
-      g.gain.setValueAtTime(0.1, now + i * 0.11);
-      g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.75);
-      osc.connect(g);
-      g.connect(this.masterGain!);
-      osc.start(now + i * 0.11);
-      osc.stop(now + i * 0.11 + 0.78);
+    this.playPuzzleCue((ctx, master) => {
+      const now = ctx.currentTime;
+      [293.66, 349.23, 440, 587.33].forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(f, now + i * 0.11);
+        g.gain.setValueAtTime(0.1, now + i * 0.11);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.75);
+        osc.connect(g);
+        g.connect(master);
+        osc.start(now + i * 0.11);
+        osc.stop(now + i * 0.11 + 0.78);
+      });
     });
   }
 
@@ -270,55 +269,55 @@ class CastleAudioEngine {
 
   public playPuzzleStart(): void {
     this.playPuzzleCue((ctx, master) => {
-    const now = ctx.currentTime;
-    [220, 277.18, 329.63].forEach((frequency, index) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      const at = now + index * 0.09;
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(frequency, at);
-      gain.gain.setValueAtTime(0.001, at);
-      gain.gain.linearRampToValueAtTime(0.07, at + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001, at + 0.34);
-      osc.connect(gain);
-      gain.connect(master);
-      osc.start(at);
-      osc.stop(at + 0.36);
-    });
+      const now = ctx.currentTime;
+      [220, 277.18, 329.63].forEach((frequency, index) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const at = now + index * 0.09;
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(frequency, at);
+        gain.gain.setValueAtTime(0.001, at);
+        gain.gain.linearRampToValueAtTime(0.07, at + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, at + 0.34);
+        osc.connect(gain);
+        gain.connect(master);
+        osc.start(at);
+        osc.stop(at + 0.36);
+      });
     });
   }
 
   public playPuzzleRune(): void {
     this.playPuzzleCue((ctx, master) => {
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(523.25, now);
-    osc.frequency.exponentialRampToValueAtTime(1046.5, now + 0.12);
-    gain.gain.setValueAtTime(0.08, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-    osc.connect(gain);
-    gain.connect(master);
-    osc.start(now);
-    osc.stop(now + 0.26);
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.exponentialRampToValueAtTime(1046.5, now + 0.12);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      osc.connect(gain);
+      gain.connect(master);
+      osc.start(now);
+      osc.stop(now + 0.26);
     });
   }
 
   public playPuzzleFail(): void {
     this.playPuzzleCue((ctx, master) => {
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "sawtooth";
-    osc.frequency.setValueAtTime(180, now);
-    osc.frequency.exponentialRampToValueAtTime(58, now + 0.32);
-    gain.gain.setValueAtTime(0.07, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
-    osc.connect(gain);
-    gain.connect(master);
-    osc.start(now);
-    osc.stop(now + 0.38);
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(180, now);
+      osc.frequency.exponentialRampToValueAtTime(58, now + 0.32);
+      gain.gain.setValueAtTime(0.07, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+      osc.connect(gain);
+      gain.connect(master);
+      osc.start(now);
+      osc.stop(now + 0.38);
     });
   }
 }

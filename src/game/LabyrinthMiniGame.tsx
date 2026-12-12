@@ -98,14 +98,15 @@ export function LabyrinthMiniGame({
     };
     tiltRef.current = { ax: 0, ay: 0 };
     setRunesCount(0);
+    statusRef.current = "playing";
     setStatus("playing");
+    CastleAudio.playPuzzleStart();
   };
 
   const openedRef = useRef(false);
   useEffect(() => {
     if (open && !openedRef.current) {
       resetBoard();
-      CastleAudio.playPuzzleStart();
     }
     openedRef.current = open;
   }, [open]);
@@ -212,6 +213,7 @@ export function LabyrinthMiniGame({
         if (Math.hypot(s.bx - GOAL.x, s.by - GOAL.y) < GOAL.r) {
           if (!s.wonTriggered) {
             s.wonTriggered = true;
+            statusRef.current = "won";
             setStatus("won");
             CastleAudio.playQuestComplete();
             onSolved();

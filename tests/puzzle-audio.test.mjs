@@ -59,7 +59,7 @@ test("puzzle cues do not interrupt gameplay when oscillator creation fails", () 
   const audio = loadAudio({ AudioContext: Context });
   audio.setEnabled(true);
   Context.prototype.createOscillator = () => { throw new Error("Audio unavailable"); };
-  for (const method of methods) assert.doesNotThrow(() => audio[method]());
+  for (const method of [...methods, "playQuestComplete"]) assert.doesNotThrow(() => audio[method]());
 });
 
 test("puzzle cues no-op without Web Audio", () => {
@@ -69,7 +69,8 @@ test("puzzle cues no-op without Web Audio", () => {
 });
 
 test("labyrinth wires distinct cues and retains the victory chime", () => {
-  assert.match(puzzleSource, /open && !openedRef\.current[\s\S]*?CastleAudio\.playPuzzleStart\(\)/);
+  assert.match(puzzleSource, /resetBoard = \(\) => \{[^]*?CastleAudio.playPuzzleStart\(\);\s*\};/);
+  assert.match(puzzleSource, /open && !openedRef\.current\) \{\s*resetBoard\(\)/);
   assert.match(puzzleSource, /setRunesCount\(count\);\s*CastleAudio\.playPuzzleRune\(\)/);
   assert.match(puzzleSource, /statusRef\.current = "fell";\s*setStatus\("fell"\);\s*CastleAudio\.playPuzzleFail\(\)/);
   assert.match(puzzleSource, /setStatus\("won"\);\s*CastleAudio\.playQuestComplete\(\)/);
