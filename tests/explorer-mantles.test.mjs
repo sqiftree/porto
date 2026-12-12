@@ -63,3 +63,25 @@ for (const id of ['rani', 'damar']) test(`${id}: face, rig, lamp and portrait un
   const size = new Box3().setFromObject(rig.model).getSize(new Vector3());
   assert.ok(size.y > 1.72 && size.y < 1.85, 'full-height model preserved');
 });
+for (const id of ['rani', 'damar']) test(`${id}: woven mantle has UVs, relief and a disposable atlas`, () => {
+  const rig = buildExplorer(id, '#ffbb44');
+  const { geometry, material } = rig.model.getObjectByName(`mantle-${id}`);
+  assert.equal(geometry.attributes.uv?.count, geometry.attributes.position.count);
+  assert.ok(material.map?.isDataTexture);
+  assert.ok(material.bumpMap?.isDataTexture);
+  const disposed = new Set();
+  for (const tex of [material.map, material.bumpMap]) tex.addEventListener('dispose', () => disposed.add(tex));
+  rig.dispose();
+  assert.equal(disposed.size, 2);
+});
+
+for (const [id, name] of [['rani', 'cloak-rani'], ['damar', 'surcoat-damar']]) {
+  test(`${id}: embroidered outer layer stays clear of the boots`, () => {
+    const garment = built.get(id).model.getObjectByName(name);
+    assert.ok(garment?.material.map?.isDataTexture, name);
+    const uv = garment.geometry.attributes.uv;
+    assert.equal(uv.count, garment.geometry.attributes.position.count);
+    const { min } = new Box3().setFromObject(garment);
+    assert.ok(min.y > 0.35 && min.y < 0.80);
+  });
+}

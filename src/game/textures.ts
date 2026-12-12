@@ -104,6 +104,37 @@ export function getStoneWallTextures(repeatX = 3, repeatY = 2): PBRTextureSet | 
   return res;
 }
 
+// One recessed flute per face. The bands line up around the full shaft.
+export function getColumnTextures(): PBRTextureSet | null {
+  const key = "limestone-column";
+  if (cache.has(key)) return cache.get(key) as PBRTextureSet;
+  const color = createCanvas(32, 512);
+  const relief = createCanvas(32, 512);
+  if (!color || !relief) return null;
+
+  for (const [, ctx] of [color, relief]) {
+    const heightMap = ctx === relief[1];
+    for (let x = 0; x < 32; x++) {
+      const depth = Math.sin(Math.PI * (x + 0.5) / 32) ** 2;
+      const v = Math.round(heightMap ? 182 - 96 * depth : 148 - 43 * depth);
+      ctx.fillStyle = heightMap ? `rgb(${v},${v},${v})` : `rgb(${v},${v + 3},${v + 10})`;
+      ctx.fillRect(x, 0, 1, 512);
+    }
+    for (const y of [22, 480]) {
+      ctx.fillStyle = heightMap ? "#515151" : "#46404A";
+      ctx.fillRect(0, y, 32, 10);
+      ctx.fillStyle = heightMap ? "#CCCCCC" : "#B39765";
+      ctx.fillRect(0, y + 2, 32, 6);
+    }
+  }
+  const result = {
+    map: finalizeTexture(color[0], 12, 1),
+    bumpMap: finalizeTexture(relief[0], 12, 1, false),
+  };
+  cache.set(key, result);
+  return result;
+}
+
 /**
  * Winter snow courtyard & cobblestone texture
  */
@@ -271,47 +302,66 @@ export function getMarbleFloorTextures(repeatX = 7, repeatY = 5): PBRTextureSet 
 /**
  * Royal crimson velvet carpet runner with antique-gold brocade edges
  */
-export function getCrimsonCarpetTexture(): THREE.CanvasTexture | null {
+export function getCrimsonCarpetTextures(): PBRTextureSet | null {
   const key = "carpet";
-  if (cache.has(key)) return cache.get(key) as THREE.CanvasTexture;
+  if (cache.has(key)) return cache.get(key) as PBRTextureSet;
+  const color = createCanvas(512, 512);
+  const relief = createCanvas(512, 512);
+  if (!color || !relief) return null;
 
-  const res = createCanvas(256, 512);
-  if (!res) return null;
-  const [canvas, ctx] = res;
+  // The runner shares its compass and diamond stitches with the explorers.
+  for (const [, ctx] of [color, relief]) {
+    const height = ctx === relief[1];
+    ctx.fillStyle = height ? "#707070" : "#801C2B";
+    ctx.fillRect(0, 0, 512, 512);
+    ctx.fillStyle = height ? "#949494" : "rgba(255,191,116,0.08)";
+    for (let y = 0; y < 512; y += 4) ctx.fillRect(0, y, 512, 1);
+    ctx.fillStyle = height ? "#585858" : "rgba(33,8,22,0.14)";
+    for (let x = 0; x < 512; x += 4) ctx.fillRect(x, 0, 1, 512);
 
-  ctx.fillStyle = "#8A2028";
-  ctx.fillRect(0, 0, 256, 512);
-
-  // Subtle velvet weave
-  for (let y = 0; y < 512; y += 8) {
-    ctx.fillStyle = y % 16 === 0 ? "rgba(0,0,0,0.10)" : "rgba(255,210,180,0.05)";
-    ctx.fillRect(0, y, 256, 4);
+    const gold = height ? "#CDCDCD" : "#CDA75D";
+    ctx.strokeStyle = gold;
+    ctx.lineWidth = 3;
+    for (const x of [48, 464]) {
+      ctx.fillStyle = height ? "#888888" : "#481927";
+      ctx.fillRect(x - 26, 0, 52, 512);
+      ctx.fillStyle = gold;
+      for (const dx of [-31, -24, 24, 31]) ctx.fillRect(x + dx - 1, 0, 3, 512);
+      for (let y = 32; y < 512; y += 64) {
+        ctx.beginPath();
+        ctx.moveTo(x, y - 32);
+        ctx.lineTo(x + 18, y);
+        ctx.lineTo(x, y + 32);
+        ctx.lineTo(x - 18, y);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.fillRect(x - 4, y - 4, 8, 8);
+      }
+    }
+    ctx.translate(256, 256);
+    ctx.strokeStyle = height ? "#AAAAAA" : "#AF6243";
+    for (const radius of [76, 86]) {
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    for (let i = 0; i < 8; i++) {
+      ctx.beginPath();
+      ctx.moveTo(0, -14);
+      ctx.lineTo(15, -38);
+      ctx.lineTo(0, i % 2 ? -66 : -126);
+      ctx.lineTo(-15, -38);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.rotate(Math.PI / 4);
+    }
   }
-
-  // Gold filigree trim bands
-  ctx.fillStyle = "#C8A252";
-  ctx.fillRect(14, 0, 6, 512);
-  ctx.fillRect(236, 0, 6, 512);
-  ctx.fillStyle = "#8C1D24";
-  ctx.fillRect(26, 0, 4, 512);
-  ctx.fillRect(226, 0, 4, 512);
-
-  // Repeating gothic diamond crest down center
-  ctx.strokeStyle = "rgba(200, 162, 82, 0.38)";
-  ctx.lineWidth = 2;
-  for (let y = 40; y < 512; y += 96) {
-    ctx.beginPath();
-    ctx.moveTo(128, y - 28);
-    ctx.lineTo(156, y);
-    ctx.lineTo(128, y + 28);
-    ctx.lineTo(100, y);
-    ctx.closePath();
-    ctx.stroke();
-  }
-
-  const tex = finalizeTexture(canvas, 1, 5, true);
-  cache.set(key, tex);
-  return tex;
+  const tile = {
+    map: finalizeTexture(color[0], 1, 5, true),
+    bumpMap: finalizeTexture(relief[0], 1, 5, false),
+  };
+  cache.set(key, tile);
+  return tile;
 }
 
 /**
@@ -333,12 +383,34 @@ export function getDarkWoodTextures(repeatX = 2, repeatY = 2): PBRTextureSet | n
   ctxB.fillStyle = "#888888";
   ctxB.fillRect(0, 0, 256, 256);
 
-  for (let i = 0; i < 64; i++) {
-    const y = i * 4;
-    ctxD.fillStyle = i % 3 === 0 ? "rgba(46,32,21,0.42)" : "rgba(136,102,70,0.30)";
-    ctxD.fillRect(0, y, 256, 2);
-    ctxB.fillStyle = i % 3 === 0 ? "#505050" : "#B0B0B0";
-    ctxB.fillRect(0, y, 256, 2);
+  // Keep the ends level so the grain wraps along each beam.
+  for (const ctx of [ctxD, ctxB]) {
+    const relief = ctx === ctxB;
+    for (let row = 0; row < 64; row++) {
+      const y = row * 4 + 2;
+      const knotX = y < 128 ? 78 : 176;
+      const distance = y - (y < 128 ? 64 : 188);
+      const bend = Math.sign(distance) * 11 * Math.exp(-Math.abs(distance) / 14);
+      const wave = 2.5 * Math.sin(row * 0.37);
+      const dark = row % 3 === 0;
+      ctx.strokeStyle = relief
+        ? (dark ? "#585858" : "#A4A4A4")
+        : (dark ? "rgba(46,32,21,0.5)" : "rgba(161,116,76,0.32)");
+      ctx.lineWidth = dark ? 1.8 : 1;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.bezierCurveTo(32, y, knotX - 26, y + wave + bend, knotX, y + bend);
+      ctx.bezierCurveTo(knotX + 26, y + bend - wave, 224, y, 256, y);
+      ctx.stroke();
+    }
+    for (const [x, y] of [[78, 64], [176, 188]]) {
+      ctx.strokeStyle = relief ? "#555555" : "#432B1D";
+      for (const radius of [5, 12, 19]) {
+        ctx.beginPath();
+        ctx.ellipse(x, y, radius, radius * 0.32, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
   }
 
   // Plank seams

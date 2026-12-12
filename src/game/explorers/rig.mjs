@@ -25,6 +25,9 @@ export function buildExplorer(id, lanternColor) {
         if (!node.isMesh) return;
         resources.add(node.geometry);
         resources.add(node.material);
+        for (const texture of [node.material.map, node.material.bumpMap]) {
+          if (texture?.isDataTexture) resources.add(texture);
+        }
         if (node.isInstancedMesh) node.dispose();
       });
       for (const resource of resources) resource.dispose();

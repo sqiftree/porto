@@ -6,7 +6,9 @@ const read = path => readFileSync(path, "utf8");
 test("arrival covers the async import and waits for the castle frame", () => {
   const home = read("src/app/page.tsx");
   const scene = read("src/game/CastleGameRoot.tsx");
-  assert.ok(home.includes("!ready && <CastleArrival"));
+  assert.ok(home.includes("showArrival && ("));
+  assert.ok(home.includes("leaving={ready}"));
+  assert.ok(home.includes('visibility: ready ? "visible" : "hidden"'));
   assert.ok(/<Canvas[\s\S]*<FirstFrame[\s\S]*<\/Canvas>/.test(scene));
   assert.ok(scene.includes("cancelAnimationFrame"));
 });

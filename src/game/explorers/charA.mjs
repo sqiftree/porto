@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mat, add, cyl, boxG, sph, capG, loft, wedge, inst, lantern } from './geo.mjs';
 import { makeBody, Y } from './body.mjs';
-import { mantle } from './mantle.mjs';
+import { brocade, mantle } from './mantle.mjs';
 
 export function buildA(cfg) {
   const { group, head, arms, legs } = makeBody(cfg, { R: -0.16, L: -0.05 });
@@ -10,7 +10,7 @@ export function buildA(cfg) {
 
   const coat = mat(cfg.coat);
   const coatDark = mat(cfg.coatDark);
-  const cloak = mat(cfg.cloak, { rough: 0.94, double: true });
+  const cloak = brocade(cfg.cloak, cfg.brass, true);
   const trim = mat(cfg.brass, { rough: 0.38, metal: 0.7 });
   const leather = mat(cfg.leather, { rough: 0.6 });
   const leatherDk = mat(cfg.leather2, { rough: 0.66 });
@@ -48,7 +48,7 @@ export function buildA(cfg) {
     { y: 0.48, rx: 0.344, rz: 0.250, z: -0.044, fold: 0.044, phase: 1.6, wave: 0.016 },
     { y: 0.425, rx: 0.350, rz: 0.255, z: -0.044, fold: 0.044, phase: 1.6, wave: 0.024 },
   ];
-  add(out, loft(cloakRings, 30, 1.42), cloak);
+  add(out, loft(cloakRings, 30, 1.42), cloak).name = 'cloak-rani';
   // stitched hem band
   add(out, loft([
     { y: 0.425, rx: 0.350, rz: 0.255, z: -0.044, fold: 0.044, phase: 1.6, wave: 0.024 },
@@ -68,7 +68,7 @@ export function buildA(cfg) {
 
   // clasp + short chain across the chest
   add(out, cyl(0.024, 0.024, 0.010, 8), trim, [0, 1.452, 0.128], [Math.PI / 2, 0, 0]);
-  add(out, sph(0.013, 8, 6), mat(cfg.brass2, { metal: 0.6, rough: 0.4 }), [0, 1.452, 0.136]);
+  add(out, sph(0.013, 8, 6), mat('#63B5A3', { metal: 0.28, rough: 0.2 }), [0, 1.452, 0.136]);
   const chain = [];
   for (let i = 0; i < 7; i++) {
     const t = i / 6;

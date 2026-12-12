@@ -25,7 +25,7 @@ import { CastleMapModal } from "./CastleMapModal";
 import { CastleQuestBoardModal } from "./CastleQuestBoardModal";
 import { LabyrinthMiniGame } from "./LabyrinthMiniGame";
 import { CodexModal } from "@/components/CodexModal";
-import { CastleAudio } from "./audio";
+import { CastleAudio, readAudioMuted, writeAudioMuted } from "./audio";
 
 function FirstFrame({ onReady }: { onReady: () => void }) {
   const frame = useRef<number | null>(null);
@@ -106,6 +106,11 @@ export default function CastleGameRoot({
   const [reducedMotion, setReducedMotion] = useState(false);
   const [quality] = useState<"high" | "medium">("high");
   const audioUserMutedRef = useRef(false);
+
+  // Preferensi mute dari kunjungan sebelumnya, dibaca sekali saat mount.
+  useEffect(() => {
+    audioUserMutedRef.current = readAudioMuted();
+  }, []);
 
   const [hudState, setHudState] = useState<{
     wing: string;
@@ -275,21 +280,32 @@ export default function CastleGameRoot({
     });
   }, [showToast]);
 
+  // Gestur masuk pertama membuka AudioContext. Tanpa ini browser menahan
+  // suara sampai pemain menyentuh kontrol lain, sehingga tema area baru
+  // terdengar saat sudah berjalan ke koridor. Preferensi mute tetap dihormati.
+  const unlockAudioFromGesture = useCallback(() => {
+    if (audioUserMutedRef.current) return;
+    CastleAudio.unlock();
+    setAudioOn(CastleAudio.isEnabled());
+  }, []);
+
   const handleToggleAudio = useCallback(() => {
     setAudioOn((prev) => {
       const next = !prev;
       audioUserMutedRef.current = !next;
-      CastleAudio.setEnabled(next);
+      writeAudioMuted(!next);
+      if (next) {
+        CastleAudio.unlock();
+      } else {
+        CastleAudio.setEnabled(false);
+      }
       return next;
     });
   }, []);
 
   const handleStartAdventure = useCallback(
     (skipCinematic = false) => {
-      if (!audioUserMutedRef.current) {
-        setAudioOn(true);
-        CastleAudio.setEnabled(true);
-      }
+      unlockAudioFromGesture();
       if (skipCinematic || reducedMotion) {
         playerPosRef.current.set(0, 0, 10.5);
         playerYawRef.current = 0;
@@ -298,7 +314,7 @@ export default function CastleGameRoot({
         setPhase("cinematic");
       }
     },
-    [reducedMotion]
+    [reducedMotion, unlockAudioFromGesture]
   );
 
   // Global keyboard shortcuts across Title, Cinematic, and Play phases
@@ -321,6 +337,7 @@ export default function CastleGameRoot({
 
       if (phase === "cinematic" && (e.key === "Escape" || e.key === " " || e.key === "Enter")) {
         e.preventDefault();
+        unlockAudioFromGesture();
         playerPosRef.current.set(0, 0, 10.5);
         playerYawRef.current = 0;
         setPhase("play");
@@ -339,7 +356,7 @@ export default function CastleGameRoot({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [phase, hasSavedProgress, activePanel, labyrinthOpen, projectModalOpen, mapOpen, questBoardOpen, handleStartAdventure]);
+  }, [phase, hasSavedProgress, activePanel, labyrinthOpen, projectModalOpen, mapOpen, questBoardOpen, handleStartAdventure, unlockAudioFromGesture]);
 
   return (
     <div className="fixed inset-0 z-[40] bg-obsidian text-parchment overflow-hidden select-none">

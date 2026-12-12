@@ -12,6 +12,20 @@ Catatan kerja ini mendokumentasikan jejak perubahan teknis, keputusan arsitektur
 
 ---
 
+## Segel, pakaian penjelajah dan aula
+
+Hermes menambahkan durasi minimum 3,2 detik sejak pembuka tampil, kecuali saat pengguna memilih pengurangan gerak. Segel tetap menunggu interaksi dan frame 3D. Rani dan Damar memakai brokat prosedural. Karpet aula memakai pola kompas dengan peta warna dan relief terpisah. Kolom batu punya alur vertikal dan cincin emas. Serat balok kayu melengkung di sekitar mata kayu.
+
+Di browser, Enter, klik mouse, dan ketukan menyalakan segel. Setelah klik di desktop, pembuka hilang dan tombol Rani serta Damar aktif. Pada lebar 390 piksel pembuka tidak meluber. Pada emulasi sentuh dengan SwiftShader, jeda dari segel menyala sampai pembuka hilang sekitar 168 detik pada uji awal dan 23,95 detik saat diuji ulang. Pada uji ulang tab tetap terlihat, frame pertama sudah siap saat segel menyala, lalu browser mencatat satu tugas sepanjang 21,39 detik di utas utama. Sumber tugas belum dipastikan. Angka ini bukan hasil pengukuran di ponsel fisik. Kedua model terlihat utuh di pratinjau. Damar berjalan dari halaman ke aula pada tampilan desktop. Docker: 74 tes lulus, TypeScript dan ESLint bersih. Pemeriksaan `git diff --check` lulus.
+
+## Pembuka dan musik kastel
+
+CastleArrival menunggu frame 3D dan tetap menyediakan akses mode baca. Musik pelataran mulai dari gestur masuk, dengan transisi per area dan preferensi mute. Uji browser: Enter menghasilkan sinyal saat sinematik sebelum bergerak. Docker: 64 tes lulus, typecheck dan lint bersih.
+
+## Sampul mode baca
+
+Hermes menghapus label edisi dari sampul dan mengganti judul navigasi menjadi Daftar Isi. Di Docker, 52 tes lulus, termasuk regresi sampul, beserta TypeScript dan ESLint komponen. Di browser pada lebar 390 dan 1440 piksel, keenam tautan bab memiliki target.
+
 ## Bukti karya dan studi di mode perekrut
 
 - Dua layar demo TapClinic dapat diperbesar dan menyertakan sumber pada revisi yang sama. HermesBot menautkan berkas pengujian publik; karya tim dan klien tanpa izin publik tidak diberi gambar pengganti.
