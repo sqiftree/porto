@@ -101,9 +101,13 @@ export function LabyrinthMiniGame({
     setStatus("playing");
   };
 
+  const openedRef = useRef(false);
   useEffect(() => {
-    if (!open) return;
-    resetBoard();
+    if (open && !openedRef.current) {
+      resetBoard();
+      CastleAudio.playPuzzleStart();
+    }
+    openedRef.current = open;
   }, [open]);
 
   useEffect(() => {
@@ -185,19 +189,21 @@ export function LabyrinthMiniGame({
         for (const rg of s.runes) {
           if (!rg.collected && Math.hypot(s.bx - rg.x, s.by - rg.y) < 18) {
             rg.collected = true;
-            CastleAudio.playLanternClick();
           }
           if (rg.collected) count++;
         }
         if (count !== s.runesCollected) {
           s.runesCollected = count;
           setRunesCount(count);
+          CastleAudio.playPuzzleRune();
         }
 
         // Abyss holes
         for (const h of HOLES) {
           if (Math.hypot(s.bx - h.x, s.by - h.y) < h.r) {
+            statusRef.current = "fell";
             setStatus("fell");
+            CastleAudio.playPuzzleFail();
             break;
           }
         }
