@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { mat, add, cyl, boxG, sph, capG, loft, wedge, plate, inst, lantern } from './geo.mjs';
 import { makeBody, Y } from './body.mjs';
-import { mantle } from './mantle.mjs';
+import { brocade, mantle } from './mantle.mjs';
 
-/* B: fitted field jacket, no cloak. Compact silhouette, utility straps,
+/* B: fitted jacket, split surcoat. Compact silhouette, utility straps,
    mid-calf laced boots, short hair, lamp in the left hand. */
 export function buildB(cfg) {
   const { group, head, arms, legs } = makeBody(cfg, { R: -0.06, L: -0.10 });
@@ -62,6 +62,14 @@ export function buildB(cfg) {
   for (let i = 0; i < 3; i++)
     add(out, sph(0.062 - i * 0.008, 10, 8), lining, [-0.055 + i * 0.055, 1.452 - i * 0.012, -0.088], [0.35, 0, 0], [1.35, 0.62, 0.85]);
 
+  // Split, hip-length surcoat tucked beneath the belt.
+  add(out, loft([
+    { y: 0.665, rx: 0.24, rz: 0.184, fold: 0.056, wave: 0.019 },
+    { y: 0.815, rx: 0.21, rz: 0.157, fold: 0.038 },
+    { y: 0.935, rx: 0.181, rz: 0.135, fold: 0.028 },
+    { y: 1.03, rx: 0.161, rz: 0.122 },
+  ], 28, 0.96, 0.9), brocade(cfg.coat, cfg.brass, true)).name = 'surcoat-damar';
+
   // waist belt + tool loops
   add(out, cyl(0.160, 0.166, 0.056, 20), leather, [0, 1.028, 0]);
   add(out, boxG(0.062, 0.046, 0.014), metalDk, [0.006, 1.028, 0.163]);
@@ -115,7 +123,7 @@ export function buildB(cfg) {
 
   /* --------------------------------------------------------------- scarf */
   const scarf = mat(cfg.scarf, { rough: 0.95 });
-  add(out, new THREE.TorusGeometry(0.089, 0.030, 6, 16), scarf, [0, 1.472, 0.006], [Math.PI / 2.1, 0, 0], [1, 0.95, 1]);
+  add(out, new THREE.TorusGeometry(0.112, 0.037, 8, 20), scarf, [0, 1.472, 0.016], [Math.PI / 2.1, 0, 0], [1, 0.95, 1]);
   add(out, boxG(0.070, 0.185, 0.026), scarf, [-0.052, 1.392, -0.078], [0.14, 0, 0.05]);
   add(out, boxG(0.062, 0.058, 0.024), scarf, [-0.058, 1.310, -0.090], [0.20, 0, 0.10]);
   inst(boxG(0.010, 0.030, 0.018), scarf, out, [

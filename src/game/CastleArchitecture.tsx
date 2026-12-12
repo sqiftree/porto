@@ -14,7 +14,8 @@ import {
 import {
   getBlueprintTexture,
   getCobbleTextures,
-  getCrimsonCarpetTexture,
+  getColumnTextures,
+  getCrimsonCarpetTextures,
   getDarkWoodTextures,
   getMarbleFloorTextures,
   getSnowCourtyardTextures,
@@ -85,10 +86,11 @@ export function CastleArchitecture({
   const textures = useMemo(() => {
     return {
       stone: getStoneWallTextures(3, 2),
+      column: getColumnTextures(),
       snow: getSnowCourtyardTextures(8, 8),
       cobble: getCobbleTextures(1, 9),
       marble: getMarbleFloorTextures(7, 5),
-      carpet: getCrimsonCarpetTexture(),
+      carpet: getCrimsonCarpetTextures(),
       wood: getDarkWoodTextures(2, 2),
       stainedGlass: getStainedGlassTexture(),
       gcsScreen: getTelemetryScreenTexture(),
@@ -687,7 +689,9 @@ export function CastleArchitecture({
         <planeGeometry args={[2.6, 14.4]} />
         <meshStandardMaterial
           color="#FFFFFF"
-          map={textures.carpet || null}
+          map={textures.carpet?.map || null}
+          bumpMap={textures.carpet?.bumpMap || null}
+          bumpScale={0.012}
           roughness={0.85}
         />
       </mesh>
@@ -700,7 +704,12 @@ export function CastleArchitecture({
       {[-12, -8, -4, 0].map((bz) => (
         <mesh key={`beam-${bz}`} position={[0, 6.15, bz]}>
           <boxGeometry args={[28, 0.42, 0.35]} />
-          <meshStandardMaterial color="#FFFFFF" map={textures.wood?.map || null} roughness={0.8} />
+          <meshStandardMaterial
+            map={textures.wood?.map || null}
+            bumpMap={textures.wood?.bumpMap || null}
+            bumpScale={0.012}
+            roughness={0.8}
+          />
         </mesh>
       ))}
 
@@ -750,7 +759,13 @@ export function CastleArchitecture({
           </mesh>
           <mesh position={[0, 3.2, 0]} castShadow receiveShadow>
             <cylinderGeometry args={[0.32, 0.38, 5.4, 12]} />
-            <meshStandardMaterial color="#F2EEE6" map={textures.stone?.map || null} roughness={0.8} />
+            <meshStandardMaterial
+              color="#F2EEE6"
+              map={textures.column?.map || null}
+              bumpMap={textures.column?.bumpMap || null}
+              bumpScale={0.035}
+              roughness={0.8}
+            />
           </mesh>
           <mesh position={[0, 6.0, 0]}>
             <boxGeometry args={[0.95, 0.45, 0.95]} />

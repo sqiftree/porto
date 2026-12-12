@@ -69,6 +69,15 @@ export function loft(rings, seg = 26, gap = 0, seed = 0) {
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+  // The opening hides the UV seam. Use actual heights so seams follow the hem.
+  if (gap) {
+    const uv = [];
+    const height = rings[rings.length - 1].y - rings[0].y;
+    for (const r of rings) for (let i = 0; i < seg; i++) {
+      uv.push(i / seg, (r.y - rings[0].y) / height);
+    }
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  }
   g.setIndex(idx);
   g.computeVertexNormals();
   return g;

@@ -38,8 +38,46 @@ function relic(out, accent, x, y, z) {
   ]);
 }
 
+// A tiny woven atlas per garment, also usable by the headless rig preview.
+export function brocade(base, thread, long = false) {
+  const w = 256, h = long ? 128 : 64;
+  const dye = new THREE.Color(base);
+  const silk = new THREE.Color(thread);
+  const rgb = new Uint8Array(w * h * 4);
+  const relief = new Uint8Array(w * h);
+  const pixel = new THREE.Color();
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x;
+    const twill = ((x + (y >> 1)) % 4) / 3;
+    const dx = Math.abs(x % 16 - 8);
+    const dy = Math.abs(y - (long ? 16 : 15));
+    const border = long ? 28 : 25;
+    const stitch = y === border || y === border + 3 || dx + dy === 7 || dx + dy <= 2;
+    const damask = Math.abs(x % 32 - 16) + Math.abs(y % 32 - 16) === 15;
+    pixel.copy(dye).multiplyScalar(0.80 + twill * 0.35)
+      .lerp(silk, stitch ? 0.82 : damask ? 0.13 : 0).convertLinearToSRGB();
+    rgb[4 * i] = pixel.r * 255;
+    rgb[4 * i + 1] = pixel.g * 255;
+    rgb[4 * i + 2] = pixel.b * 255;
+    rgb[4 * i + 3] = 255;
+    relief[i] = stitch ? 245 : 68 + twill * 60;
+  }
+  const cloth = mat('#ffffff', { rough: 0.86, double: true, flat: false });
+  cloth.map = new THREE.DataTexture(rgb, w, h);
+  cloth.map.colorSpace = THREE.SRGBColorSpace;
+  cloth.bumpMap = new THREE.DataTexture(relief, w, h, THREE.RedFormat);
+  cloth.bumpScale = 0.0015;
+  for (const texture of [cloth.map, cloth.bumpMap]) {
+    texture.generateMipmaps = true;
+    texture.minFilter = THREE.LinearMipmapLinearFilter;
+    texture.magFilter = THREE.LinearFilter;
+    texture.needsUpdate = true;
+  }
+  return cloth;
+}
+
 export function mantle(cfg, o) {
-  const cloth = mat(o.cloth, { rough: 0.9, double: true });
+  const cloth = brocade(o.cloth, cfg.brass);
   const band = mat(cfg.brass, { rough: 0.34, metal: 0.75 });
   const brass = mat(cfg.brass, { rough: 0.34, metal: 0.75 });
 
