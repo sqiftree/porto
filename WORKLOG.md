@@ -152,3 +152,11 @@ Wajah Rani dan Damar yang disetujui kini dipasang oleh `buildExplorer`. Halaman 
 - Rak barat Grand Library (`[-13.15, -12]`) yang tampak menembus tembok dihapus, sisanya 3 kabinet.
 - Titik tes `-13.2, -12` dihapus dari `tests/interior.test.mjs` karena rak di koordinat itu sudah tidak ada.
 - Gate: tsc bersih, lint bersih, 76/76 tes node:test lulus.
+
+## 2026-12-13 tabrakan menara sudut dan rak buku
+
+- Data menara sudut dipindah ke `CORNER_TOWERS` di `src/data/world.ts`, dan `CastleArchitecture.tsx` membangun kedua menara dari data itu ketimbang angka lepas `[-14, 14]`.
+- `TOWER_COLLIDERS` menambahkan tiga footprint per menara ke `CASTLE_OBSTACLES`, jadi pemain dan kamera berhenti di dinding menara saat berada di ruang.
+- Rak Grand Library digeser keluar dari badan menara: rak barat `[-13.15, -5.1, 0.8, 4.4]`, rak timur `[13.15, -4.5, 0.8, 3.4]`.
+- `tests/interior.test.mjs` menambah 6 titik tabrakan menara dan tes jarak sudut rak ke pusat menara agar tidak ada rak yang masuk ke dalam tabung menara lagi.
+- Commit `0cc4736`.
