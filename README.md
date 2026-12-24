@@ -38,6 +38,7 @@ Dibangun dengan Next.js, TypeScript, Tailwind CSS, dan Three.js.
 
 - **Mode Kastel 3D (default):** Eksplorasi ruang portofolio 3D berbasis Three.js (`@react-three/fiber` dan `@react-three/drei`) lengkap dengan HUD, peta, audio, dan mini-game labirin.
 - **Mode Klasik (`/?mode=classic`):** Tampilan halaman statis untuk membaca profil, proyek, pengalaman, dan kontak secara langsung.
+- **Ruang Orbitarium (`/orbitarium`):** Rute terpisah dari kastel yang menampilkan seluruh katalog proyek sebagai planet yang mengorbit satu bintang; drag memutar kamera, scroll memperbesar, klik planet membuka detail proyek. Rute ini tidak memuat state permainan kastel sehingga aman dibuka langsung sebagai tautan.
 - **Keahlian berbasis bukti:** setiap keahlian ditampilkan sebagai tier (`Utama`, `Aktif`, `Fondasi`) dengan daftar bukti yang menautkan ke proyek atau repositori, tanpa persentase karangan.
 
 ---
