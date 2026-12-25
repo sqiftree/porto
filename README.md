@@ -83,7 +83,7 @@ Dibangun dengan Next.js, TypeScript, Tailwind CSS, dan Three.js.
 
 ## Menjalankan Secara Lokal
 
-Semua jalan lewat Docker, tidak perlu install Node atau `npm install` di host.
+Semua jalan lewat Docker, tidak perlu install Node atau `npm install` di host. Aplikasi utama tersedia di `/`; mode klasik bisa dibuka lewat `/?mode=classic`, sedangkan Orbitarium ada di `/orbitarium`.
 
 ```bash
 make dev        # Development server (http://localhost:3000)
