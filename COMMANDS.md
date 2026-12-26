@@ -70,4 +70,8 @@ Jika ingin menambah atau mengubah data portofolio, cukup edit file di bawah ini 
 - **Data Timeline Pengalaman:** `src/data/experience.ts`
 - **Data Feed Aktivitas / Commit:** `src/data/activity.ts`
 - **Data Test Case QA Lab:** `src/data/qa-report.ts`
+- **Data Sertifikasi & Kursus:** `src/data/certifications.ts`
+- **Data Quest Portfolio:** `src/data/portfolioQuests.ts`
+- **Data Dunia 3D (kamar, pintu, titik pandu):** `src/data/world.ts`
 - **Token Warna & Desain:** `src/app/globals.css`
+- **Lintasan Orbitarium:** `src/data/orbitarium.ts` (node planet diturunkan dari `projects.ts`, jangan ubah manual isinya)
