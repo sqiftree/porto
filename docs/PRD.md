@@ -40,6 +40,7 @@ Di luar ruang lingkup:
 ```
 /                      -> Mode Kastel 3D (default)
 /?mode=classic         -> Mode Klasik, jalur cepat perekrut
+/orbitarium            -> Ruang Orbitarium, katalog proyek sebagai planet
 
 Mode Klasik:
   Profil & ringkasan       identitas, pendidikan, kontak
