@@ -160,3 +160,10 @@ Wajah Rani dan Damar yang disetujui kini dipasang oleh `buildExplorer`. Halaman 
 - Rak Grand Library digeser keluar dari badan menara: rak barat `[-13.15, -5.1, 0.8, 4.4]`, rak timur `[13.15, -4.5, 0.8, 3.4]`.
 - `tests/interior.test.mjs` menambah 6 titik tabrakan menara dan tes jarak sudut rak ke pusat menara agar tidak ada rak yang masuk ke dalam tabung menara lagi.
 - Commit `0cc4736`.
+
+## 2026-12-28 cek target make di dokumentasi
+
+- Tambah `tests/make-targets.test.mjs` (3 tes). README, COMMANDS.md, dan semua file `docs/*.md` menyebut perintah `make <target>`, tapi tidak ada tes yang membaca Makefile, jadi target yang diganti nama bisa meninggalkan perintah mati di dokumentasi.
+- Tes memungut `make <target>` hanya dari backtick atau blok kode (bukan prosa), lalu memastikan setiap target punya definisi di Makefile. Dua tes lain memastikan tiap target `.PHONY` kecuali `help` muncul di keluaran `make help`, dan bahwa target karangan tidak dianggap ada.
+- Kontrol negatif: menyisipkan `make tidak-ada` ke COMMANDS.md membuat tes gagal, lalu file dikembalikan.
+- Gate: `node --test tests/*.test.mjs` 80 lulus, 0 gagal (node lokal; Docker tidak dipakai untuk tes ini).
