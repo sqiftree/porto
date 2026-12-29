@@ -112,7 +112,7 @@ docker build --target runner -t porto-prod:verify .
 
 Stage `builder` menjalankan `next build` lengkap dengan pemeriksaan tipe TypeScript; stage `runner` menyalin hasil standalone ke image produksi non-root.
 
-Untuk mengubah adegan 3D, mulai dari [blueprint kastel](docs/CASTLE_SCENE_BLUEPRINT.md). Rencana produk dan catatan kerja ada di `docs/PRD.md`, `docs/UI_UX_PLAN.md`, dan `WORKLOG.md`.
+Untuk mengubah adegan 3D, mulai dari [blueprint kastel](docs/CASTLE_SCENE_BLUEPRINT.md). Rencana produk dan catatan kerja ada di [PRD](docs/PRD.md), [rencana UI/UX](docs/UI_UX_PLAN.md), dan [WORKLOG](WORKLOG.md). Daftar perintah operasi lengkap ada di [COMMANDS.md](COMMANDS.md).
 
 ---
 
