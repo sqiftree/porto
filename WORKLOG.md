@@ -167,3 +167,10 @@ Wajah Rani dan Damar yang disetujui kini dipasang oleh `buildExplorer`. Halaman 
 - Tes memungut `make <target>` hanya dari backtick atau blok kode (bukan prosa), lalu memastikan setiap target punya definisi di Makefile. Dua tes lain memastikan tiap target `.PHONY` kecuali `help` muncul di keluaran `make help`, dan bahwa target karangan tidak dianggap ada.
 - Kontrol negatif: menyisipkan `make tidak-ada` ke COMMANDS.md membuat tes gagal, lalu file dikembalikan.
 - Gate: `node --test tests/*.test.mjs` 80 lulus, 0 gagal (node lokal; Docker tidak dipakai untuk tes ini).
+
+## 2026-12-29 tautan dokumen di README dan tes tautan relatif
+
+- README sebelumnya hanya menyebut PRD, UI/UX plan, WORKLOG, dan COMMANDS sebagai kode, bukan tautan. Keempatnya sekarang menjadi tautan relatif.
+- Tambah `tests/docs-links.test.mjs` (3 tes): setiap tautan relatif di README, COMMANDS.md, WORKLOG.md, dan `docs/*.md` harus menunjuk berkas yang benar-benar ada, berkas yang tidak ada harus ditolak, dan tautan luar (http/https/mailto) dilewati.
+- Kontrol negatif: menaruh tautan rusak di satu dokumen membuat tes gagal, lalu file dikembalikan.
+- Gate: `node --test tests/*.test.mjs` 83 lulus, 0 gagal.
