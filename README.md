@@ -104,6 +104,8 @@ docker compose run --rm portfolio npx tsc --noEmit
 docker compose run --rm portfolio npm run build
 ```
 
+Suite tes memakai runner `node:test` bawaan Node, jadi tidak perlu Jest atau Vitest, tapi tes tetap mengimpor `three` dan `typescript` dari `node_modules`, jadi dependensinya harus sudah terpasang. Kalau Node 20 ke atas dan `node_modules` sudah ada di WSL, tes bisa dijalankan langsung tanpa Docker: `node --test tests/*.test.mjs` (lokal 1 Januari 2027: 83 tes lulus, 0 gagal). Perintah Docker di atas tetap acuan utama karena tidak butuh Node di host.
+
 Build image produksi standalone non-root:
 
 ```bash

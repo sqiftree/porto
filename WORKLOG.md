@@ -174,3 +174,8 @@ Wajah Rani dan Damar yang disetujui kini dipasang oleh `buildExplorer`. Halaman 
 - Tambah `tests/docs-links.test.mjs` (3 tes): setiap tautan relatif di README, COMMANDS.md, WORKLOG.md, dan `docs/*.md` harus menunjuk berkas yang benar-benar ada, berkas yang tidak ada harus ditolak, dan tautan luar (http/https/mailto) dilewati.
 - Kontrol negatif: menaruh tautan rusak di satu dokumen membuat tes gagal, lalu file dikembalikan.
 - Gate: `node --test tests/*.test.mjs` 83 lulus, 0 gagal.
+
+## 2027-01-01 catatan cara menjalankan tes tanpa Docker
+
+- README bilang semua jalan lewat Docker, padahal suite tes cuma butuh runner `node:test` bawaan Node plus `node_modules`. Bagian verifikasi sekarang mencatat bahwa tes bisa dijalankan lokal dengan `node --test tests/*.test.mjs` asal Node 20 ke atas dan dependensi (`three`, `typescript`) sudah terpasang.
+- Tidak ada kode yang berubah. Gate: `node --test tests/*.test.mjs` 83 lulus, 0 gagal.
