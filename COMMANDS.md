@@ -34,6 +34,8 @@ docker compose run --rm portfolio npx tsc --noEmit
 docker compose run --rm portfolio npm run build
 ```
 
+Kalau Node 20 ke atas dan `node_modules` sudah ada di WSL (misalnya untuk tes yang dijalankan lokal), dua perintah pertama juga bisa dipakai tanpa Docker: `node --test tests/*.test.mjs` dan `npx tsc --noEmit`. Docker tetap acuan utama karena tidak menuntut Node di host, dan `npm run build` memang sebaiknya lewat container.
+
 ---
 
 ## 3. Cek Status & Debugging Cepat

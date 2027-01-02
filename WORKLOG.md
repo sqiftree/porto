@@ -179,3 +179,8 @@ Wajah Rani dan Damar yang disetujui kini dipasang oleh `buildExplorer`. Halaman 
 
 - README bilang semua jalan lewat Docker, padahal suite tes cuma butuh runner `node:test` bawaan Node plus `node_modules`. Bagian verifikasi sekarang mencatat bahwa tes bisa dijalankan lokal dengan `node --test tests/*.test.mjs` asal Node 20 ke atas dan dependensi (`three`, `typescript`) sudah terpasang.
 - Tidak ada kode yang berubah. Gate: `node --test tests/*.test.mjs` 83 lulus, 0 gagal.
+
+## 2027-01-02 cara tes lokal di COMMANDS.md
+
+- README sudah menyebut tes bisa jalan tanpa Docker sejak 1 Januari, tapi COMMANDS.md masih menulis semua perintah memakai Docker. Bagian 2 sekarang mencatat bahwa `node --test tests/*.test.mjs` dan `npx tsc --noEmit` bisa dipakai lokal kalau Node 20 ke atas dan `node_modules` sudah ada, sementara `npm run build` tetap sebaiknya lewat container.
+- Tidak ada kode yang berubah. Gate: `node --test tests/*.test.mjs` 83 lulus, 0 gagal.
