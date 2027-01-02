@@ -3,18 +3,40 @@
   inset: 0;
   z-index: 100;
   display: grid;
-  place-items: center;
+  place-items: safe center;
   grid-template-columns: minmax(0, 1fr);
-  padding: clamp(2.5rem, 6vh, 4rem) 1.25rem;
+  padding-inline: 1rem;
   overflow: auto;
   isolation: isolate;
   color: #e9dfcd;
   text-align: center;
+  background: #090b10;
+  padding-block: 5rem;
+}
+
+.hall {
+  position: fixed;
+  inset: -16px;
+  z-index: -1;
   background:
-    radial-gradient(ellipse 56% 44% at 50% 32%, rgba(197, 160, 89, 0.16), transparent 70%),
-    radial-gradient(ellipse 120% 92% at 50% 118%, rgba(197, 160, 89, 0.07), transparent 64%),
-    radial-gradient(ellipse at center, #05070bea 5%, #06081099 85%),
+    linear-gradient(#070b15bb, transparent 26%, transparent 58%, #06080ef7),
+    radial-gradient(ellipse 52% 82% at center, #080a10fa 4%, #090b14d9 43%, #10182852 91%),
     #080a0e url("/castle-arrival.webp") center / cover no-repeat;
+}
+
+.arch {
+  position: absolute;
+  width: 133%;
+  left: -16.5%;
+  top: -21%;
+  color: #dcb772b3;
+  pointer-events: none;
+}
+
+.loading {
+  position: absolute;
+  top: calc(100% - 3.7rem);
+  z-index: 2;
 }
 
 .leaving {
@@ -55,11 +77,12 @@
   z-index: 3;
   display: flex;
   justify-content: space-between;
+  align-items: center;
   font-family: var(--ff-mono, "JetBrains Mono", monospace);
-  font-size: 0.58rem;
-  letter-spacing: 0.38em;
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: rgba(197, 160, 89, 0.58);
+  color: #e3c995;
   animation: metaIn 900ms ease-out 0.25s both;
 }
 
@@ -87,13 +110,15 @@
   z-index: 2;
   display: grid;
   justify-items: center;
-  width: min(100%, 32rem);
+  width: min(100%, 60rem);
   margin: auto;
   animation: panelIn 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .emblemWrap {
-  width: clamp(8rem, min(42vw, 28vh), 14rem);
+  position: relative;
+  margin-top: 2rem;
+  width: clamp(6rem, min(39vw, 23vh), 13rem);
   border-radius: 50%;
   cursor: pointer;
   touch-action: manipulation;
@@ -126,6 +151,28 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .hall { animation: approach 7s cubic-bezier(.17,.71,.23,1) both; }
+  .screen[data-lit="true"] .hall { animation: approach 7s cubic-bezier(.17,.71,.23,1) both, enterHall 1.6s ease-out forwards; }
+  .screen[data-skip="true"] *,
+  .screen[data-skip="true"]::before {
+    animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    animation-fill-mode: both !important;
+  }
+  .screen[data-lit="true"]:not(.compact) .letters {
+    animation: dissolve 800ms ease-out forwards;
+  }
+  @keyframes dissolve { to { opacity: 0; transform: scale(1.1); } }
+  .arch path[pathLength] {
+    stroke-dasharray: 1;
+    animation: draw 1.8s ease-out both;
+  }
+  .ignite { transition: transform 350ms ease, box-shadow 350ms ease; }
+  .ignite:hover { transform: translateY(-2px); box-shadow: 0 0 32px #edbd6555; }
+  @keyframes approach { from { scale: 1; opacity: 0.15; } to { scale: 1.07; opacity: 1; } }
+  @keyframes enterHall { to { transform: scale(1.24); } }
+
   .screen[data-lit="true"]:not(.compact)::before {
     content: "";
     position: absolute;
@@ -147,7 +194,9 @@
 }
 
 .ignite {
-  background: #e8c584;
+  background: linear-gradient(110deg, #bc904c, #fce4ae 48%, #cca05e);
+  outline: 1px solid #e4c17a99;
+  outline-offset: 4px;
   border-radius: 2px;
   color: #201808;
   letter-spacing: 0.2em;
@@ -204,17 +253,18 @@
 
 .title {
   margin: 0;
-  font-size: clamp(1.8rem, 7vw, 3.1rem);
-  font-weight: 500;
-  letter-spacing: 0.3em;
+  font-size: clamp(1.5rem, min(11vw, 10vh), 6.5rem);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: 0.17em;
   text-transform: uppercase;
-  color: #f0dcab;
+  color: #fff2d9;
 }
 
 .letters {
   display: flex;
   justify-content: center;
-  margin-right: -0.3em;
+  margin-right: -0.17em;
 }
 
 .letter {
@@ -226,7 +276,7 @@
 
 .rule {
   display: block;
-  width: clamp(3rem, 12vw, 4.5rem);
+  width: min(65vw, 22rem);
   height: 1px;
   margin: clamp(0.85rem, 2.4vh, 1.2rem) 0 0.85rem;
   background: linear-gradient(90deg, transparent, #c5a059, transparent);
@@ -238,17 +288,23 @@
   margin: 0;
   max-width: 23rem;
   font-family: var(--ff-serif, "Cormorant Garamond", Georgia, serif);
-  font-style: italic;
-  font-size: clamp(0.95rem, 2.6vw, 1.08rem);
-  line-height: 1.6;
-  color: rgba(233, 223, 205, 0.7);
+  font-size: clamp(1.55rem, 3.6vh, 2.35rem);
+  color: #fff3db;
+}
+
+.tagline span {
+  display: block;
+  font: 0.72rem/1.8 var(--ff-body, sans-serif);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #dfc8a4;
 }
 
 .status {
   display: grid;
   place-items: center;
   min-height: 44px;
-  margin: 1rem 0;
+  margin: 1.6rem 0 0.4rem;
   font-family: var(--ff-mono, "JetBrains Mono", monospace);
   font-size: 0.62rem;
   letter-spacing: 0.28em;
@@ -260,7 +316,7 @@
 .track {
   display: block;
   appearance: none;
-  height: 3px;
+  height: 1px;
   width: min(15rem, 72vw);
   margin: 0 auto;
   border: 0;
@@ -275,14 +331,14 @@
 .stage {
   margin-top: 0.7rem;
   color: #ead8b6;
-  font: 0.75rem/1.5 var(--ff-mono, monospace);
+  font: 0.65rem/1.5 var(--ff-mono, monospace);
 }
 
 .baca {
   display: inline-block;
-  margin-top: clamp(1.4rem, 3.5vh, 2rem);
+  min-height: 44px;
   padding: 0.72rem 1.1rem;
-  border: 1px solid rgba(197, 160, 89, 0.26);
+  border: 1px solid transparent;
   border-radius: 2px;
   color: rgba(240, 220, 171, 0.9);
   font-family: var(--ff-mono, "JetBrains Mono", monospace);
@@ -501,4 +557,35 @@
     opacity: 0;
     visibility: hidden;
   }
+}
+
+.meta a {
+  padding-block: 0.9rem;
+  color: #fff2d9;
+  border-bottom: 1px solid #bf995a99;
+}
+
+.rule::after {
+  content: "";
+  display: block;
+  width: 7px;
+  height: 7px;
+  margin: auto;
+  background: #e2bf81;
+  transform: translateY(-3px) rotate(45deg);
+}
+
+@media (prefers-reduced-motion: no-preference) and (pointer: fine) {
+  .hall {
+    translate: var(--x, 0) var(--y, 0);
+    transition: translate 850ms ease-out;
+  }
+}
+
+@media (max-height: 730px) {
+  .screen { display: flex; flex-direction: column; align-items: center; padding-bottom: 1rem; }
+  .panel { flex: none; }
+  .loading { position: relative; top: auto; margin-top: 1rem; }
+  .emblemWrap { width: 6rem; margin: 1rem 0 0.6rem; }
+  .status { margin-top: 0.9rem; }
 }

@@ -140,13 +140,19 @@ export function CastleArrival({
 }: CastleArrivalProps) {
   const step = frameReady ? 2 : canvasReady ? 1 : 0;
   const [lit, setLit] = useState(false);
+  const [skip, setSkip] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
+  const hall = useRef<HTMLDivElement>(null);
   const started = useRef(0);
 
   useEffect(() => { started.current = performance.now(); }, []);
 
   useEffect(() => {
     if (!lit || !panel.current) return;
+    if (skip) {
+      onActivate();
+      return;
+    }
     // An early tap lights the seal immediately, but never cuts off the drawing.
     const finite = Array.from(panel.current.querySelectorAll("button, h1"))
       .flatMap((node) => node.getAnimations ? node.getAnimations({ subtree: true }) : [])
@@ -165,7 +171,7 @@ export function CastleArrival({
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [lit, onActivate]);
+  }, [lit, skip, onActivate]);
 
   useEffect(() => {
     const shortcut = (event: KeyboardEvent) => {
@@ -186,13 +192,25 @@ export function CastleArrival({
     .join(" ");
 
   return (
-    <div id="castle-arrival" className={screenClass} data-lit={lit}>
+    <div
+      id="castle-arrival"
+      className={screenClass}
+      data-lit={lit}
+      data-skip={skip}
+      onPointerMove={({ pointerType, clientX, clientY }) => {
+        if (compact || lit || pointerType !== "mouse" || !hall.current) return;
+        hall.current.style.setProperty("--x", `${(0.5 - clientX / window.innerWidth) * 24}px`);
+        hall.current.style.setProperty("--y", `${(0.5 - clientY / window.innerHeight) * 16}px`);
+      }}
+      onPointerLeave={() => hall.current?.removeAttribute("style")}
+    >
+      <div ref={hall} className={styles.hall} aria-hidden="true" />
       <div className={styles.grain} aria-hidden="true" />
       <div className={styles.vignette} aria-hidden="true" />
 
-      <div className={styles.meta} aria-hidden="true">
-        <span>Portofolio</span>
-        <span>Surakarta</span>
+      <div className={styles.meta}>
+        <span>Surakarta · ID</span>
+        <a href="/Yashif-Victoriawan-CV.pdf" download>Unduh CV ↓</a>
       </div>
 
       {compact ? (
@@ -231,6 +249,14 @@ export function CastleArrival({
             onClick={() => setLit(true)}
             disabled={lit}
           >
+            <svg className={styles.arch} viewBox="0 0 300 300" fill="none" aria-hidden="true">
+              <g stroke="currentColor" strokeWidth="0.8">
+                <path pathLength="1" d="M21 255V159Q21 63 150 4Q279 63 279 159V255" />
+                <path pathLength="1" d="M30 242V159Q30 68 150 14Q270 68 270 159V242" />
+                <path d="M12 169H39M261 169H288M18 177H33M267 177H282M150 0V46" />
+              </g>
+              <path fill="currentColor" d="M150 19l4 10-4 10-4-10zM25 216l4 9-4 9-4-9zM275 216l4 9-4 9-4-9z" />
+            </svg>
             <SqiftreeEmblem />
           </button>
         )}
@@ -257,23 +283,23 @@ export function CastleArrival({
         <span className={styles.rule} aria-hidden="true" />
 
         <p className={styles.tagline}>
-          Yashif Victoriawan · Frontend Developer
+          Yashif Victoriawan
+          <span>Frontend Developer</span>
         </p>
 
         <div role="status" className={styles.status}>
           {compact || lit ? (
-            frameReady ? "Segel menyala" : "Segel aktif"
+            compact || skip ? "Segel aktif" : (
+              <button type="button" className={styles.baca} onClick={() => setSkip(true)}>
+                Lewati animasi
+              </button>
+            )
           ) : (
             <button className={styles.ignite} type="button" onClick={() => setLit(true)}>
               Masuk kastel 3D <kbd>Enter</kbd>
             </button>
           )}
         </div>
-        <progress className={styles.track} aria-label="Kesiapan kastel" max={2} value={step} />
-        <p className={styles.stage} role="status">
-          {frameReady ? "2/2 · Kastel siap" : canvasReady ? "1/2 · Merender tampilan awal" : "0/2 · Memuat mesin 3D"}
-        </p>
-
         <a
           href="?mode=classic"
           className={styles.baca}
@@ -285,6 +311,12 @@ export function CastleArrival({
         >
           Langsung ke mode baca <span aria-hidden="true">↗</span>
         </a>
+      </div>
+      <div className={styles.loading}>
+        <progress className={styles.track} aria-label="Kesiapan kastel" max={2} value={step} />
+        <p className={styles.stage} role="status">
+          {frameReady ? "2/2 · Kastel siap" : canvasReady ? "1/2 · Merender tampilan awal" : "0/2 · Memuat mesin 3D"}
+        </p>
       </div>
     </div>
   );

@@ -23,3 +23,12 @@ test("arrival offers a direct reading route and respects reduced motion", () => 
   assert.ok(read("src/components/CastleArrival.tsx").includes('href="?mode=classic"'));
   assert.ok(read("src/components/CastleArrival.module.css").includes("prefers-reduced-motion"));
 });
+
+test("CV can be downloaded without entering the castle", () => {
+  assert.ok(read("src/components/CastleArrival.tsx").includes('href="/Yashif-Victoriawan-CV.pdf" download'));
+});
+test("arrival depth is optional and does not track touch gestures", () => {
+  const css = read("src/components/CastleArrival.module.css");
+  assert.ok(css.includes("(prefers-reduced-motion: no-preference) and (pointer: fine)"));
+  assert.ok(read("src/components/CastleArrival.tsx").includes('pointerType !== "mouse"'));
+});

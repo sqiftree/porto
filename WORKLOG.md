@@ -164,3 +164,9 @@ Docker: 79 tes lulus, typecheck dan lint bersih. Browser: mode baca 390 px tanpa
 Hermes mengganti font CV dengan Times New Roman hitam tanpa mengubah teks. Layar masuk menyebut nama dan peran, tombol menyebut kastel 3D, dan segel memancarkan cahaya ketika diaktifkan. Empat ringkasan proyek diperpendek. Nama area di HUD mendapat transisi pendek.
 
 Docker: 80 tes lulus, typecheck dan lint bersih. Browser: cek lebar 390 dan 1180 px, aktivasi segel, dan pemilih karakter. Transisi HUD saat berjalan antarruang belum diuji secara visual.
+
+## Pembuka kastel: lengkung dan segel
+
+- Bingkai lancip mengikuti segel pohon. Latar aula bergerak perlahan dan merespons mouse. Tautan unduh CV tersedia sebelum masuk.
+- Perbarui tangkapan layar desktop dan ponsel di `docs/entry`. Cek batas elemen sampai 320 × 568. Emulasi reduced motion di browser tidak menyisakan animasi pembuka.
+- Docker: 82 tes lulus, TypeScript dan ESLint bersih. Pratinjau gerak hanya merekam CSS, bukan performa WebGL. Transisi penuh sampai karakter belum divalidasi ulang.
