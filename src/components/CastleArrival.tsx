@@ -129,14 +129,16 @@ function SqiftreeEmblem() {
 type CastleArrivalProps = {
   onClassic: () => void;
   onActivate: () => void;
+  canvasReady: boolean;
   frameReady: boolean;
   leaving?: boolean;
   compact?: boolean;
 };
 
 export function CastleArrival({
-  onClassic, onActivate, frameReady, leaving = false, compact = false,
+  onClassic, onActivate, canvasReady, frameReady, leaving = false, compact = false,
 }: CastleArrivalProps) {
+  const step = frameReady ? 2 : canvasReady ? 1 : 0;
   const [lit, setLit] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
   const started = useRef(0);
@@ -260,19 +262,17 @@ export function CastleArrival({
 
         <div role="status" className={styles.status}>
           {compact || lit ? (
-            frameReady ? "Segel menyala" : "Menyiapkan kastel…"
+            frameReady ? "Segel menyala" : "Segel aktif"
           ) : (
             <button className={styles.ignite} type="button" onClick={() => setLit(true)}>
               Nyalakan segel <kbd>Enter</kbd>
             </button>
           )}
         </div>
-        <div className={styles.track} aria-hidden="true" />
-        {!frameReady && (
-          <p className={styles.slowNote}>
-            Pemandangan 3D masih disiapkan. Mode baca bisa dibuka sekarang.
-          </p>
-        )}
+        <progress className={styles.track} aria-label="Kesiapan kastel" max={2} value={step} />
+        <p className={styles.stage} role="status">
+          {frameReady ? "2/2 · Kastel siap" : canvasReady ? "1/2 · Merender tampilan awal" : "0/2 · Memuat mesin 3D"}
+        </p>
 
         <a
           href="?mode=classic"

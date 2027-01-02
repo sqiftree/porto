@@ -492,6 +492,13 @@ export function ClassicPortfolioView({
               </MagneticWrap>
 
               <MagneticWrap>
+                <a href="/Yashif-Victoriawan-CV.pdf" download
+                  className="btn-filigree-glass px-6 py-3 text-xs">
+                  UNDUH CV (PDF)
+                </a>
+              </MagneticWrap>
+
+              <MagneticWrap>
                 <button
                   type="button"
                   onClick={onEnterCastle}

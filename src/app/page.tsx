@@ -25,6 +25,8 @@ function CastleEntry({ onClassic, ...props }: {
   projectModalOpen: boolean;
   onOpenProject: (project: Project) => void;
 }) {
+  const [canvasReady, setCanvasReady] = useState(false);
+  const markCanvas = useCallback(() => setCanvasReady(true), []);
   const [frameReady, setFrameReady] = useState(false);
   const [activated, setActivated] = useState(false);
   const [showArrival, setShowArrival] = useState(true);
@@ -46,6 +48,7 @@ function CastleEntry({ onClassic, ...props }: {
         <CastleArrival
           onClassic={onClassic}
           onActivate={activate}
+          canvasReady={canvasReady}
           frameReady={frameReady}
           leaving={ready}
           compact={compact}
@@ -53,7 +56,7 @@ function CastleEntry({ onClassic, ...props }: {
       )}
 
       <div style={{ visibility: ready ? "visible" : "hidden" }}>
-        <CastleGameRoot {...props} onSwitchToClassic={onClassic} onReady={reveal} />
+        <CastleGameRoot {...props} onSwitchToClassic={onClassic} onCanvasReady={markCanvas} onReady={reveal} />
       </div>
     </>
   );

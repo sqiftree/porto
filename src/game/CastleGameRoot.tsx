@@ -40,6 +40,7 @@ function FirstFrame({ onReady }: { onReady: () => void }) {
 }
 
 interface CastleGameRootProps {
+  onCanvasReady?: () => void;
   onReady?: () => void;
   onSwitchToClassic: () => void;
   onOpenProject: (project: Project) => void;
@@ -77,6 +78,7 @@ function readSave(): SaveData | null {
 }
 
 export default function CastleGameRoot({
+  onCanvasReady,
   onReady,
   onSwitchToClassic,
   onOpenProject,
@@ -362,6 +364,7 @@ export default function CastleGameRoot({
     <div className="fixed inset-0 z-[40] bg-obsidian text-parchment overflow-hidden select-none">
       {/* ─── LIVE 3D CASTLE CANVAS (Active across Title, Cinematic & Play) ───── */}
       <Canvas
+        onCreated={onCanvasReady}
         shadows={quality === "high"}
         camera={{ fov: 56, near: 0.1, far: 110, position: [0, 2.4, 21.5] }}
         dpr={[1, 1.75]}
