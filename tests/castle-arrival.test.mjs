@@ -2,6 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
+test("entry names the 3D route and motion is optional", () => {
+  const arrival = read("src/components/CastleArrival.tsx");
+  assert.match(arrival, /Masuk kastel 3D/);
+  assert.match(read("src/components/CastleArrival.module.css"), /prefers-reduced-motion: no-preference[\s\S]*sealLight/);
+  assert.match(read("src/game/CastleHUD.tsx"), /key=\{currentWing\}/);
+});
+
 const read = path => readFileSync(path, "utf8");
 test("arrival covers the async import and waits for the castle frame", () => {
   const home = read("src/app/page.tsx");

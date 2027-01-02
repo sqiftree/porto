@@ -55,7 +55,7 @@ export const projectsData: Project[] = [
     id: "narash-buv",
     title: "Narash BUV: Ground Control Station",
     tagline:
-      "Dashboard stasiun darat untuk tim UAV Bengawan UV UNS. Attitude, posisi GPS, altitude, dan tegangan baterai terbaca dalam satu layar.",
+      "Saat uji darat, tim Bengawan UV UNS bisa melihat posisi GPS, orientasi pesawat, ketinggian, dan tegangan baterai di satu layar.",
     category: "Robotics & UAV",
     year: "2025 - Sekarang",
     role: "Aero GCS Programming",
@@ -89,7 +89,7 @@ export const projectsData: Project[] = [
     id: "bingilo-ledger",
     title: "Bingilo: Pembukuan Kas untuk Klien UMKM",
     tagline:
-      "Aplikasi pencatatan kas harian untuk klien usaha mikro, termasuk identitas merek yang dipakai di produknya.",
+      "Saya membuat formulir kas dan buku transaksi untuk usaha mikro, sekaligus merancang logo dan warna aplikasinya.",
     category: "Client & Public Sector",
     year: "2024 - Sekarang",
     role: "Frontend Developer dan desain merek",
@@ -123,7 +123,7 @@ export const projectsData: Project[] = [
     id: "tapclinic",
     title: "TapClinic: Prototipe Antarmuka Klinik",
     tagline:
-      "Prototipe anamnesis pra-konsultasi berbasis peta tubuh interaktif bebas papan ketik yang diturunkan langsung dari studi kebergunaan klinik kampus.",
+      "Sebelum konsultasi, pasien bisa menunjukkan bagian tubuh yang sakit dengan mengetuk gambar tanpa perlu mengetik.",
     category: "Frontend & Web",
     year: "2026",
     role: "UI/UX dan frontend",
@@ -176,7 +176,7 @@ export const projectsData: Project[] = [
     id: "hermesbot",
     title: "HermesBot: Remote Control untuk Agent Lokal",
     tagline:
-      "Menjembatani agent lokal di WSL2 ke Telegram, jadi perintah bisa dikirim dari HP tanpa membuka terminal.",
+      "Saya bisa mengirim perintah dari Telegram di ponsel ke agen yang berjalan di WSL2.",
     category: "Personal & Tooling",
     year: "2026",
     role: "Personal project",

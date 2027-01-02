@@ -230,7 +230,10 @@ export function CastleHUD({
           <div className="gothic-panel castle-corner-frame px-3 py-1.5 sm:px-3.5 sm:py-2 backdrop-blur-md">
             <div className="flex items-center gap-2 min-w-0">
               <Compass className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-gold flex-shrink-0" />
-              <span className="font-display text-xs sm:text-sm lg:text-base tracking-[0.14em] text-parchment truncate">
+              <span
+                key={currentWing}
+                className="castle-wing-name font-display text-xs sm:text-sm lg:text-base tracking-[0.14em] text-parchment truncate"
+              >
                 {currentWing}
               </span>
             </div>

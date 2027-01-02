@@ -192,7 +192,7 @@ export function CastleArrival({
 
       <div className={styles.meta} aria-hidden="true">
         <span>Portofolio</span>
-        <span>2026</span>
+        <span>Surakarta</span>
       </div>
 
       {compact ? (
@@ -246,7 +246,7 @@ export function CastleArrival({
               <span
                 key={`${letter}-${index}`}
                 className={styles.letter}
-                style={{ animationDelay: `${compact ? 0 : 1.05 + index * 0.12}s` }}
+                style={{ animationDelay: `${compact ? 0 : 0.38 + index * 0.065}s` }}
               >
                 {letter}
               </span>
@@ -257,7 +257,7 @@ export function CastleArrival({
         <span className={styles.rule} aria-hidden="true" />
 
         <p className={styles.tagline}>
-          Kastel kecil untuk karya, catatan, dan hal yang sedang dipelajari.
+          Yashif Victoriawan · Frontend Developer
         </p>
 
         <div role="status" className={styles.status}>
@@ -265,7 +265,7 @@ export function CastleArrival({
             frameReady ? "Segel menyala" : "Segel aktif"
           ) : (
             <button className={styles.ignite} type="button" onClick={() => setLit(true)}>
-              Nyalakan segel <kbd>Enter</kbd>
+              Masuk kastel 3D <kbd>Enter</kbd>
             </button>
           )}
         </div>
