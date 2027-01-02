@@ -36,6 +36,8 @@ Dibangun dengan Next.js, TypeScript, Tailwind CSS, dan Three.js.
 
 ## Fitur Utama
 
+Di [layar masuk kastel](docs/entry/castle-review.png), pilih **Langsung ke mode baca** untuk membuka [profil](docs/entry/classic-review.png) dan [mengunduh CV (PDF)](public/Yashif-Victoriawan-CV.pdf) tanpa menunggu tampilan 3D siap.
+
 - **Mode Kastel 3D (default):** Eksplorasi ruang portofolio 3D berbasis Three.js (`@react-three/fiber` dan `@react-three/drei`) lengkap dengan HUD, peta, audio, dan mini-game labirin.
 - **Mode Klasik (`/?mode=classic`):** Tampilan halaman statis untuk membaca profil, proyek, pengalaman, dan kontak secara langsung.
 - **Keahlian berbasis bukti:** setiap keahlian ditampilkan sebagai tier (`Utama`, `Aktif`, `Fondasi`) dengan daftar bukti yang menautkan ke proyek atau repositori, tanpa persentase karangan.

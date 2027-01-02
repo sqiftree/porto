@@ -12,7 +12,8 @@
   background:
     radial-gradient(ellipse 56% 44% at 50% 32%, rgba(197, 160, 89, 0.16), transparent 70%),
     radial-gradient(ellipse 120% 92% at 50% 118%, rgba(197, 160, 89, 0.07), transparent 64%),
-    linear-gradient(180deg, #0a0c11 0%, #080a0e 54%, #05060a 100%);
+    radial-gradient(ellipse at center, #05070bea 5%, #06081099 85%),
+    #080a0e url("/castle-arrival.webp") center / cover no-repeat;
 }
 
 .leaving {
@@ -233,35 +234,24 @@
 }
 
 .track {
-  position: relative;
-  height: 1px;
+  display: block;
+  appearance: none;
+  height: 3px;
   width: min(15rem, 72vw);
   margin: 0 auto;
-  overflow: hidden;
-  background: rgba(197, 160, 89, 0.18);
+  border: 0;
+  background: #493f30;
+  accent-color: #edcd8c;
 }
 
-.track::before {
-  content: "";
-  display: block;
-  width: 50%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, #ffe1a0, transparent);
-  animation: shine 2s ease-in-out infinite alternate;
-}
+.track::-webkit-progress-bar { background: #493f30; }
+.track::-webkit-progress-value { background: #edcd8c; }
+.track::-moz-progress-bar { background: #edcd8c; }
 
-.slowNote {
-  position: absolute;
-  top: 100%;
-  max-width: 20rem;
-  margin: 1rem auto 0;
-  font-family: var(--ff-mono, "JetBrains Mono", monospace);
-  font-size: 0.58rem;
-  line-height: 1.7;
-  letter-spacing: 0.12em;
-  color: rgba(197, 160, 89, 0.6);
-  opacity: 0;
-  animation: slowNoteIn 700ms ease 12s forwards;
+.stage {
+  margin-top: 0.7rem;
+  color: #ead8b6;
+  font: 0.75rem/1.5 var(--ff-mono, monospace);
 }
 
 .baca {
@@ -408,15 +398,6 @@
   }
 }
 
-@keyframes slowNoteIn {
-  0% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-
 @keyframes draw {
   0% {
     stroke-dashoffset: 1;
@@ -441,15 +422,6 @@
   }
   100% {
     transform: rotate(360deg);
-  }
-}
-
-@keyframes shine {
-  from {
-    transform: translateX(-110%);
-  }
-  to {
-    transform: translateX(210%);
   }
 }
 
@@ -480,8 +452,6 @@
   .letter,
   .rule,
   .particle,
-  .track::before,
-  .slowNote,
   .leaving {
     animation: none !important;
     transition: none !important;
@@ -499,8 +469,7 @@
     transform: none;
   }
 
-  .particle,
-  .slowNote {
+  .particle {
     opacity: 0;
   }
 

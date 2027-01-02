@@ -152,3 +152,9 @@ Wajah Rani dan Damar yang disetujui kini dipasang oleh `buildExplorer`. Halaman 
 - Rak barat Grand Library (`[-13.15, -12]`) yang tampak menembus tembok dihapus, sisanya 3 kabinet.
 - Titik tes `-13.2, -12` dihapus dari `tests/interior.test.mjs` karena rak di koordinat itu sudah tidak ada.
 - Gate: tsc bersih, lint bersih, 76/76 tes node:test lulus.
+
+## CV dan layar masuk kastel
+
+Hermes menyunting CV satu halaman dengan margin 18 mm dan contoh pekerjaan konkret dari data proyek dan profil, menambahkan tautan unduh di mode baca, serta memotong render aula menjadi poster WebP. Indikator mengikuti inisialisasi Canvas dan frame pertama, bukan waktu atau persentase unduhan.
+
+Docker: 79 tes lulus, typecheck dan lint bersih. Browser: mode baca 390 px tanpa overflow horizontal, PDF identik dengan aset lokal, pemilih karakter terbuka ketika tab aktif.
