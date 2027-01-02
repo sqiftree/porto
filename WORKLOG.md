@@ -158,3 +158,9 @@ Wajah Rani dan Damar yang disetujui kini dipasang oleh `buildExplorer`. Halaman 
 Hermes menyunting CV satu halaman dengan margin 18 mm dan contoh pekerjaan konkret dari data proyek dan profil, menambahkan tautan unduh di mode baca, serta memotong render aula menjadi poster WebP. Indikator mengikuti inisialisasi Canvas dan frame pertama, bukan waktu atau persentase unduhan.
 
 Docker: 79 tes lulus, typecheck dan lint bersih. Browser: mode baca 390 px tanpa overflow horizontal, PDF identik dengan aset lokal, pemilih karakter terbuka ketika tab aktif.
+
+## Pintu masuk dan ringkasan proyek
+
+Hermes mengganti font CV dengan Times New Roman hitam tanpa mengubah teks. Layar masuk menyebut nama dan peran, tombol menyebut kastel 3D, dan segel memancarkan cahaya ketika diaktifkan. Empat ringkasan proyek diperpendek. Nama area di HUD mendapat transisi pendek.
+
+Docker: 80 tes lulus, typecheck dan lint bersih. Browser: cek lebar 390 dan 1180 px, aktivasi segel, dan pemilih karakter. Transisi HUD saat berjalan antarruang belum diuji secara visual.
